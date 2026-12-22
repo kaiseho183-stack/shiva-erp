@@ -162,8 +162,8 @@ if not st.session_state.user:
     col_l1, col_l2, col_l3 = st.columns([1, 1.5, 1])
     with col_l2:
         with st.form("login_form"):
-                        sel_user = st.radio("Select User / उपयोगकर्ता चुनें", list(USERS.keys()), horizontal=True)
-            pwd = st.text_input("Password (Press Enter to Login)", type="password")
+    sel_user = st.radio("Select User / उपयोगकर्ता चुनें", list(USERS.keys()), horizontal=True)
+    pwd = st.text_input("Password (Press Enter to Login)", type="password")
             if st.form_submit_button("Sign In / प्रवेश करें", use_container_width=True, type="primary"):
                 correct_pwd, role = USERS[sel_user]
                 if pwd == correct_pwd:
