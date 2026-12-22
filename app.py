@@ -168,19 +168,19 @@ if not st.session_state.user:
     try:
         _encoded = get_bg_base64("paddy_bg.png")
         st.markdown(
-                f"""
-                <style>
-                .stApp {{
-                    background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
-                                url("data:image/png;base64,{_encoded}");
-                    background-size: cover;
-                    background-position: center;
-                    background-attachment: fixed;
-                }}
-                </style>
-                """,
-                unsafe_allow_html=True
-            )
+            f"""
+            <style>
+            .stApp {{
+                background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
+                            url("data:image/png;base64,{_encoded}") !important;
+                background-size: cover !important;
+                background-position: center !important;
+                background-attachment: fixed !important;
+            }}
+            </style>
+            """,
+            unsafe_allow_html=True
+        )
     except FileNotFoundError:
             pass
     col_l1, col_l2, col_l3 = st.columns([1, 2, 1])
