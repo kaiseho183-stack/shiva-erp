@@ -46,7 +46,7 @@ st.markdown("""
     </style>
     <div class="ticker-bar">
         <div class="ticker-text">
-            🌾 RiceMill ERP &nbsp;•&nbsp; SHIVA ENTERPRISES &nbsp;|&nbsp; SHIVA AGRO &nbsp;|&nbsp; RADHEY AGRO INDUSTRIES &nbsp;•&nbsp; Smart Billing, Stock &amp; Labour Management System
+            🌾 RiceMill ERP &nbsp;•&nbsp; SHIVA ENTERPRISES &nbsp;|&nbsp; SHIVA AGRO &nbsp;|&nbsp; RADHEY AGRO INDUSTRIES &nbsp;•&nbsp; JAI SHREE RAM
         </div>
     </div>
 """, unsafe_allow_html=True)
