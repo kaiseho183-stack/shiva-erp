@@ -178,6 +178,7 @@ if not st.session_state.user:
             * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein ➔ **Add to Home Screen** par click karein.
             """)
     st.stop()
+@st.cache_data(ttl=60, show_spinner=False)
 def load_sheet(sheet_name, firm_filter=None):
     try:
         res = requests.get(SHEET_API_URL, params={"action": "read", "sheet": sheet_name}, timeout=15)
@@ -193,9 +194,12 @@ def load_sheet(sheet_name, firm_filter=None):
 
 def append_sheet(sheet_name, row_list):
     requests.get(SHEET_API_URL, params={"action": "append", "sheet": sheet_name, "row": json.dumps(row_list)}, timeout=15)
+    st.cache_data.clear()
 
 def delete_bill_sheet(sheet_name, inv_no):
     requests.get(SHEET_API_URL, params={"action": "delete_bill", "sheet": sheet_name, "inv_no": inv_no}, timeout=15)
+    st.cache_data.clear()
+
 def amount_in_words(num):
     return num2words(int(round(num)), lang='en_IN').capitalize() + " only"
 
@@ -206,9 +210,14 @@ def safe_write(ws, coord, val):
             return
     ws[coord] = val
 
+@st.cache_data(show_spinner=False)
+def get_template_bytes():
+    with open("template.xlsx", "rb") as f:
+        return f.read()
+
 def generate_shiva_excel(data, firm_name):
     f = FIRMS[firm_name]
-    wb = openpyxl.load_workbook("template.xlsx")
+    wb = openpyxl.load_workbook(io.BytesIO(get_template_bytes()))
     ws = wb["BILL"] if "BILL" in wb.sheetnames else wb.active
     safe_write(ws, 'B2', firm_name)
     safe_write(ws, 'B3', f['addr'])
