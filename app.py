@@ -426,7 +426,19 @@ def render_attendance_portal(firm_name):
                     "Qty": qty_val,
                     "Amount": amount
                 }
-                # Yahan apna existing Google Sheet save function call karein
+                row_list = [
+                    str(att_date),          # A: Date
+                    firm_name,              # B: Firm Name
+                    staff_name.strip(),     # C: Staff Name
+                    rate_val,               # D: Monthly Salary / Rate
+                    clean_status,           # E: Status
+                    note,                   # F: Note
+                    st.session_state.user,  # G: Marked By
+                    clean_type,             # H: Type (Monthly / Dihadi / Milk)
+                    qty_val,                # I: QTY
+                    amount                  # J: Amount
+                ]
+                append_sheet("Attendance", row_list)
                 st.success(f"✅ {clean_type} entry saved for {staff_name}!")
                 st.cache_data.clear()
             else:
