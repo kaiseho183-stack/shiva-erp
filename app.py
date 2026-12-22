@@ -473,7 +473,9 @@ if role == "munim":
 elif role == "labour":
     render_labour_portal(active_firm)
     st.stop()
-
+elif role == "attendance":
+    render_attendance_portal(active_firm)
+    st.stop()
 bills_tab = f"{f_code}_bills"
 pay_tab = f"{f_code}_payments"
 
