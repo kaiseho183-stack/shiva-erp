@@ -117,9 +117,12 @@ if "user" not in st.session_state:
 if not st.session_state.user:
     st.markdown("""
         <style>
-        .stApp {
-            background: linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #b45309 100%) !important;
-        }
+                .stApp {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url("https://wikimedia.org") !important;
+            background-size: cover !important;
+            background-position: center !important;
+            background-attachment: fixed !important;}
+
         [data-testid="stForm"] {
             background-color: #ffffff !important;
             border-radius: 18px !important;
@@ -341,7 +344,7 @@ elif role == "labour":
 bills_tab = f"{f_code}_bills"
 pay_tab = f"{f_code}_payments"
 
-st.title(f"🌾 {active_firm} ({f_code}) — ERP")
+st.markdown(f"<h2 style='font-size: clamp(18px, 4.2vw, 30px); white-space: nowrap; margin-bottom: 5px;'>🌾 {active_firm} ({f_code}) — ERP</h2>", unsafe_allow_html=True)
 menu = st.selectbox("📌 Select Section / विभाग चुनें", ["🧾 Create Tax Invoice", "🏦 Banking & PDF Statement", "📒 Party Ledger", "🚛 Munim Loading Log", "👷 Labour Hisab", "📂 Tally.ERP 9 Data & XML"])
 if menu == "🧾 Create Tax Invoice":
     st.subheader(f"New Invoice — {active_firm} (Sheet: {bills_tab})")
