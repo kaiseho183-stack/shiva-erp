@@ -66,7 +66,8 @@ USERS = {
     "Anil (Accountant)": ("anil2026", "accountant"),
     "Pardeep (Munim)": ("pardeep2026", "munim"),
     "Ravi (Munim)": ("ravi2026", "munim"),
-    "Labour / Contractor": ("labour2026", "labour")
+    "Labour / Contractor": ("labour2026", "labour"),
+    "Attendance": ("attendancedone", "attendance")
 }
 
 FIRMS = {
