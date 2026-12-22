@@ -333,140 +333,154 @@ def render_labour_portal(firm_name):
 import streamlit.components.v1 as components
 
 def render_attendance_portal(firm_name):
-    st.subheader(f"📋 {firm_name} — Staff Attendance / स्टाफ हाज़िरी")
-    att_tab = f"{FIRMS[firm_name]['code']}_attendance"
+    st.subheader(f"📋 {firm_name} — Attendance, Dihadi & Milk / हाज़िरी, दिहाड़ी और दूध")
+    att_tab = "Attendance"
 
-    # --- MIC (VOICE-TO-TEXT) HELPER ---
-    st.markdown("#### 🎤 Voice Input / बोलकर लिखें (Hindi / English)")
-    lang_choice = st.radio(
-        "Voice Language / आवाज़ की भाषा",
-        ["hi-IN (Hindi / हिंदी)", "en-IN (English)"],
+    # --- 1. ENTRY TYPE SELECT ---
+    entry_type = st.radio(
+        "Entry Type / प्रकार चुनें",
+        ["Monthly Staff / मासिक स्टाफ", "Dihadi / दिहाड़ी", "Milk / दूध"],
         horizontal=True
     )
-    lang_code = "hi-IN" if "hi-IN" in lang_choice else "en-IN"
 
-    # Browser built-in Mic Button (Chrome/Safari par free aur instant chalta hai)
-    mic_html = f"""
-    <div style="margin-bottom: 10px;">
-        <button id="mic-btn" style="
-            background-color: #0f766e; color: white; border: none;
-            padding: 10px 18px; border-radius: 8px; font-size: 16px;
-            cursor: pointer; font-weight: bold;">
-            🎤 Mic Dabayein & Bolein / Tap to Speak
-        </button>
-        <p id="mic-status" style="color: #9ca3af; font-size: 13px; margin: 5px 0;">
-            Bolein: Staff ka naam ya note (Click & Speak)
-        </p>
-        <input id="mic-output" type="text" readonly placeholder="Yahan bolne ke baad text dikhega..."
-            style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #4b5563;
-            background: #1f2937; color: white; font-size: 15px;" />
-        <button onclick="copyText()" style="
-            margin-top: 6px; background: #374151; color: white; border: none;
-            padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;">
-            📋 Copy Text / कॉपी करें
-        </button>
-    </div>
+    # --- 2. MIC (VOICE-TO-TEXT) HELPER ---
+    with st.expander("🎤 Voice Input / बोलकर लिखें (Hindi / English)"):
+        lang_choice = st.radio("Language", ["hi-IN (Hindi)", "en-IN (English)"], horizontal=True)
+        lang_code = "hi-IN" if "hi-IN" in lang_choice else "en-IN"
+        mic_html = f"""
+        <div style="margin-bottom: 5px;">
+            <button id="mic-btn" style="background-color: #0f766e; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-size: 14px; cursor: pointer;">
+                🎤 Mic Dabayein & Bolein
+            </button>
+            <span id="mic-status" style="color: #9ca3af; font-size: 12px; margin-left: 8px;">Tap & Speak</span>
+            <input id="mic-output" type="text" readonly placeholder="Bolne ke baad text yahan dikhega..."
+                style="width: 100%; padding: 6px; margin-top: 6px; border-radius: 5px; border: 1px solid #4b5563; background: #1f2937; color: white;" />
+        </div>
+        <script>
+        const btn = document.getElementById('mic-btn');
+        const status = document.getElementById('mic-status');
+        const output = document.getElementById('mic-output');
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {{
+            const recognition = new SpeechRecognition();
+            recognition.lang = '{lang_code}';
+            btn.onclick = () => {{ recognition.start(); status.innerText = '🔴 Sun raha hai...'; }};
+            recognition.onresult = (e) => {{ output.value = e.results[0][0].transcript; status.innerText = '✅ Copy karke neeche paste karein'; }};
+        }} else {{
+            status.innerText = 'Browser mein Mic support nahi hai.';
+        }}
+        </script>
+        """
+        components.html(mic_html, height=110)
 
-    <script>
-    const btn = document.getElementById('mic-btn');
-    const status = document.getElementById('mic-status');
-    const output = document.getElementById('mic-output');
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {{
-        const recognition = new SpeechRecognition();
-        recognition.lang = '{lang_code}';
-        recognition.interimResults = false;
-
-        btn.onclick = () => {{
-            recognition.start();
-            status.innerText = '🔴 Sun raha hai... Bolein (Listening...)';
-        }};
-
-        recognition.onresult = (event) => {{
-            const text = event.results[0][0].transcript;
-            output.value = text;
-            status.innerText = '✅ Done! Copy karke neeche paste karein.';
-        }};
-
-        recognition.onerror = (event) => {{
-            status.innerText = '❌ Error: ' + event.error;
-        }};
-    }} else {{
-        status.innerText = 'Is browser mein Mic support nahi hai. Chrome ya Safari use karein.';
-    }}
-
-    function copyText() {{
-        output.select();
-        document.execCommand('copy');
-        status.innerText = '📋 Copied! Ab neeche wale box mein paste kar dein.';
-    }}
-    </script>
-    """
-    components.html(mic_html, height=160)
-
-    # --- 1. ATTENDANCE ADD FORM (Sabko dikhega / Visible to all) ---
+    # --- 3. ADD FORM ---
     with st.form("attendance_form"):
         c1, c2, c3 = st.columns(3)
         with c1:
             att_date = st.date_input("Date / तारीख", value=date.today())
         with c2:
-            staff_name = st.text_input("Staff Name / कर्मचारी का नाम")
+            if "Milk" in entry_type:
+                staff_name = st.text_input("Vendor / दूध वाले का नाम")
+            else:
+                staff_name = st.text_input("Name / नाम")
         with c3:
-            monthly_sal = st.number_input("Monthly Salary / मासिक सैलरी (₹)", min_value=0, step=500, value=32000)
+            if "Monthly" in entry_type:
+                rate_val = st.number_input("Monthly Salary (₹)", min_value=0.0, step=500.0, value=32000.0)
+                qty_val = 1.0
+            elif "Dihadi" in entry_type:
+                rate_val = st.number_input("Daily Rate / दिहाड़ी (₹)", min_value=0.0, step=50.0, value=500.0)
+                qty_val = st.number_input("No. of Days / Labour (संख्या)", min_value=0.5, step=0.5, value=1.0)
+            else:
+                rate_val = st.number_input("Rate per Litre / भाव (₹)", min_value=0.0, step=2.0, value=60.0)
+                qty_val = st.number_input("Quantity (Litre / लीटर)", min_value=0.25, step=0.25, value=1.0)
 
-        status = st.selectbox(
-            "Status / हाज़िरी चुनें",
-            ["Present / उपस्थित", "Half Day / आधा दिन", "Absent / अनुपस्थित"]
-        )
-        note = st.text_input("Note / Overtime / टिप्पणी (Optional)")
+        if "Monthly" in entry_type:
+            status = st.selectbox("Status / हाज़िरी", ["Present / उपस्थित", "Half Day / आधा दिन", "Absent / अनुपस्थित"])
+            clean_status = status.split(" / ")[0]
+            clean_type = "Monthly"
+            amount = 0.0
+        elif "Dihadi" in entry_type:
+            clean_status = "Present"
+            clean_type = "Dihadi"
+            amount = round(rate_val * qty_val, 2)
+            st.info(f"💰 Total Dihadi Amount: ₹{amount}")
+        else:
+            clean_status = "Delivered"
+            clean_type = "Milk"
+            amount = round(rate_val * qty_val, 2)
+            st.info(f"🥛 Total Milk Amount: ₹{amount}")
 
-        if st.form_submit_button("✅ Save Attendance / हाज़िरी सेव करें", use_container_width=True):
+        note = st.text_input("Note / टिप्पणी (Optional)")
+
+        if st.form_submit_button("✅ Save Entry / सेव करें", use_container_width=True):
             if staff_name.strip():
-                # Clean status value for sheet calculation
-                clean_status = status.split(" / ")[0]
                 row = {
-                    "date": str(att_date),
-                    "firm": firm_name,
-                    "staff_name": staff_name.strip(),
-                    "monthly_salary": monthly_sal,
-                    "status": clean_status,
-                    "note": note,
-                    "marked_by": st.session_state.user
+                    "Date": str(att_date),
+                    "Firm Name": firm_name,
+                    "Staff Name": staff_name.strip(),
+                    "Monthly Salary": rate_val,
+                    "Status": clean_status,
+                    "Note": note,
+                    "Marked By": st.session_state.user,
+                    "Type": clean_type,
+                    "Qty": qty_val,
+                    "Amount": amount
                 }
                 # Yahan apna existing Google Sheet save function call karein
-                st.success(f"✅ Attendance saved for {staff_name} ({clean_status}) / हाज़िरी सेव हो गई!")
+                st.success(f"✅ {clean_type} entry saved for {staff_name}!")
                 st.cache_data.clear()
             else:
-                st.error("⚠️ Please enter Staff Name / कृपया नाम दर्ज करें!")
+                st.error("⚠️ Please enter Name / कृपया नाम लिखें!")
 
     st.markdown("---")
-    st.markdown("### 📊 Monthly Salary Calculation / मासिक सैलरी हिसाब (30-Day Cap)")
+    st.markdown("### 📊 Monthly Summary / मासिक हिसाब")
 
-    # Sheet se data load karna
-    df = load_sheet(att_tab, firm_filter=firm_name)
+    df = load_sheet(att_tab)
     if df is not None and not df.empty:
+        if 'Firm Name' in df.columns:
+            df = df[df['Firm Name'] == firm_name]
         st.dataframe(df, use_container_width=True)
 
-        # Auto 31-day cap calculation: min(salary, (salary / 30) * days)
-        if 'status' in df.columns and 'staff_name' in df.columns:
-            df['days'] = df['status'].map({"Present": 1.0, "Half Day": 0.5, "Absent": 0.0}).fillna(0.0)
-            summary = df.groupby(['staff_name', 'monthly_salary'], as_index=False)['days'].sum()
-            summary['payable_salary'] = summary.apply(
-                lambda r: min(float(r['monthly_salary']), round((float(r['monthly_salary']) / 30.0) * float(r['days']), 2)),
-                axis=1
-            )
-            summary.columns = ["Staff Name / नाम", "Monthly Salary / सैलरी (₹)", "Total Days / कुल दिन", "Payable Salary / देय सैलरी (₹)"]
-            st.dataframe(summary, use_container_width=True)
+        if 'Type' in df.columns:
+            # 1) Monthly Staff Calculation (30-Day Cap)
+            df_m = df[df['Type'] == 'Monthly'].copy()
+            if not df_m.empty:
+                st.markdown("#### 👷 Monthly Staff (30-Day Cap)")
+                df_m['days'] = df_m['Status'].map({"Present": 1.0, "Half Day": 0.5, "Absent": 0.0}).fillna(0.0)
+                df_m['Monthly Salary'] = pd.to_numeric(df_m['Monthly Salary'], errors='coerce').fillna(0.0)
+                sum_m = df_m.groupby(['Staff Name', 'Monthly Salary'], as_index=False)['days'].sum()
+                sum_m['Payable (₹)'] = sum_m.apply(
+                    lambda r: min(r['Monthly Salary'], round((r['Monthly Salary'] / 30.0) * r['days'], 2)),
+                    axis=1
+                )
+                st.dataframe(sum_m, use_container_width=True)
 
-        # --- 2. DELETE OPTION (SIRF Owner ko dikhega / Only Owner) ---
+            # 2) Dihadi Summary
+            df_d = df[df['Type'] == 'Dihadi'].copy()
+            if not df_d.empty:
+                st.markdown("#### 🔨 Dihadi Total / दिहाड़ी का हिसाब")
+                df_d['Qty'] = pd.to_numeric(df_d['Qty'], errors='coerce').fillna(0.0)
+                df_d['Amount'] = pd.to_numeric(df_d['Amount'], errors='coerce').fillna(0.0)
+                sum_d = df_d.groupby('Staff Name', as_index=False)[['Qty', 'Amount']].sum()
+                st.dataframe(sum_d, use_container_width=True)
+
+            # 3) Milk Summary
+            df_milk = df[df['Type'] == 'Milk'].copy()
+            if not df_milk.empty:
+                st.markdown("#### 🥛 Milk Total / दूध का हिसाब")
+                df_milk['Qty'] = pd.to_numeric(df_milk['Qty'], errors='coerce').fillna(0.0)
+                df_milk['Amount'] = pd.to_numeric(df_milk['Amount'], errors='coerce').fillna(0.0)
+                sum_milk = df_milk.groupby('Staff Name', as_index=False)[['Qty', 'Amount']].sum()
+                sum_milk.columns = ['Vendor Name', 'Total Litres', 'Total Amount (₹)']
+                st.dataframe(sum_milk, use_container_width=True)
+
+        # --- OWNER ONLY DELETE ---
         if st.session_state.role == "owner":
             st.warning("🔒 Owner Controls / मालिक के लिए")
             if st.button("🗑️ Delete Last Entry / आखिरी एंट्री डिलीट करें"):
-                # Apna existing delete function yahan call karein
                 st.info("Delete action triggered (Owner only).")
     else:
-        st.info("Abhi koi attendance entry nahi hai / No attendance entries yet.")
+        st.info("Abhi koi entry nahi hai / No entries yet.")
 if role == "munim":
     render_munim_portal(active_firm)
     st.stop()
