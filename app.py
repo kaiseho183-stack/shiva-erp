@@ -181,24 +181,24 @@ try:
     )
 except FileNotFoundError:
     pass
-    with col_l2:
-        with st.form("login_form"):
-            sel_user = st.selectbox("Select User / उपयोगकर्ता चुनें", list(USERS.keys()))
-            pwd = st.text_input("Password (Press Enter to Login)", type="password")
-            if st.form_submit_button("Sign In / प्रवेश करें", use_container_width=True, type="primary"):
-                correct_pwd, role = USERS[sel_user]
-                if pwd == correct_pwd:
-                    st.session_state.user = sel_user
-                    st.session_state.role = role
-                    st.rerun()
-                else:
-                    st.error("Invalid Password!")
-        with st.expander("📲 Install Mobile App (Android / iPhone)"):
-            st.markdown("""
-            * **Android (Chrome):** Upar **3 dots (⋮)** dabayein ➔ **Add to Home screen / Install app** par click karein.
-            * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein ➔ **Add to Home Screen** par click karein.
-            """)
-    st.stop()
+with col_l2:
+    with st.form("login_form"):
+        sel_user = st.selectbox("Select User / उपयोगकर्ता चुनें", list(USERS.keys()))
+        pwd = st.text_input("Password (Press Enter to Login)", type="password")
+        if st.form_submit_button("Sign In / प्रवेश करें", use_container_width=True, type="primary"):
+            correct_pwd, role = USERS[sel_user]
+            if pwd == correct_pwd:
+                st.session_state.user = sel_user
+                st.session_state.role = role
+                st.rerun()
+            else:
+                st.error("Invalid Password!")
+    with st.expander("📲 Install Mobile App (Android / iPhone)"):
+        st.markdown("""
+        * **Android (Chrome):** Upar **3 dots (⋮)** dabayein ➔ **Add to Home screen / Install app** par click karein.
+        * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein ➔ **Add to Home Screen** par click karein.
+        """)
+st.stop()
 @st.cache_data(ttl=60, show_spinner=False)
 def load_sheet(sheet_name, firm_filter=None):
     try:
