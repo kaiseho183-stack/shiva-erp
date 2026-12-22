@@ -679,7 +679,7 @@ def render_munim_portal(firm_name):
                 st.session_state.lu_ai_data = {}
                 st.rerun()
             else:
-            st.warning("Party Name / पार्टी का नाम bharna zaroori hai.")
+                st.warning("Party Name / पार्टी का नाम bharna zaroori hai.")
 
     df_l = load_sheet("loading", firm_name)
     if not df_l.empty:
