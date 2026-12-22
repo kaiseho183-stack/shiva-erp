@@ -16,27 +16,40 @@ st.markdown("""
     header {visibility: hidden;}
     footer {visibility: hidden;}
     .stDeployButton {display:none;}
-    .custom-brand-badge {
+    .ticker-bar {
         position: fixed;
         bottom: 0px;
-        right: 0px;
-        background-color: #ffffff;
-        color: #1f2937;
-        padding: 10px 22px;
-        font-size: 13px;
+        left: 0px;
+        width: 100%;
+        height: 44px;
+        background-color: #111827;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        z-index: 99999999;
+        border-top: 2px solid #16a34a;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.15);
+    }
+    .ticker-text {
+        display: inline-block;
+        white-space: nowrap;
+        font-size: 14px;
         font-weight: 600;
-        border-top-left-radius: 12px;
-        border-top: 1px solid #e5e7eb;
-        border-left: 1px solid #e5e7eb;
-        box-shadow: -2px -2px 8px rgba(0,0,0,0.06);
-        z-index: 9999999;
+        padding-left: 100%;
+        animation: scroll-left 18s linear infinite;
+    }
+    @keyframes scroll-left {
+        0% { transform: translateX(0%); }
+        100% { transform: translateX(-100%); }
     }
     </style>
-    <div class="custom-brand-badge">🌾 RiceMill ERP • Shiva Group</div>
+    <div class="ticker-bar">
+        <div class="ticker-text">
+            🌾 RiceMill ERP &nbsp;•&nbsp; SHIVA ENTERPRISES &nbsp;|&nbsp; SHIVA AGRO &nbsp;|&nbsp; RADHEY AGRO INDUSTRIES &nbsp;•&nbsp; Smart Billing, Stock &amp; Labour Management System
+        </div>
+    </div>
 """, unsafe_allow_html=True)
-
-SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzacdy75-J8n2hvu-U5Lx3PgxO1WhbsAbouhqRLc_q-rQeQpwUNP_8zHtIbYxbyVwGy/exec"
-
 USERS = {
     "Birbal Sharma (Owner)": ("birbal2026", "owner"),
     "Vivek Sharma (Owner)": ("vivek2026", "owner"),
