@@ -208,46 +208,69 @@ if not st.session_state.user:
             * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein → **Add to Home Screen** par click karein.
             """)
     st.stop()
-# --- AI Help Assistant (Sidebar mein) ---
-with st.sidebar:
-    st.markdown("---")
-    with st.expander("🤖 AI Help Assistant / सहायता", expanded=False):
-        st.caption("App use karne ya entry karne mein koi bhi madad yahan poochein (Hindi/English).")
+# --- Floating Bottom-Right AI Help Assistant ---
+st.markdown(
+    """
+    <style>
+    div[data-testid="stPopover"] {
+        position: fixed !important;
+        bottom: 24px !important;
+        right: 24px !important;
+        z-index: 9999 !important;
+    }
+    div[data-testid="stPopover"] button {
+        border-radius: 50px !important;
+        padding: 10px 18px !important;
+        background-color: #064e3b !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.25) !important;
+        border: none !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
 
-        if "ai_chat" not in st.session_state:
-            st.session_state.ai_chat = []
+with st.popover("🤖 AI Help", use_container_width=False):
+    st.markdown("**RiceMill ERP Assistant**")
+    st.caption("App use karne mein koi bhi madad yahan poochein (Hindi/English).")
 
+    if "ai_chat" not in st.session_state:
+        st.session_state.ai_chat = []
+
+    chat_box = st.container(height=280)
+    with chat_box:
         for msg in st.session_state.ai_chat:
             with st.chat_message(msg["role"]):
                 st.markdown(msg["content"])
 
-        user_q = st.text_input("Apna sawaal likhein...", key="ai_input")
-        if st.button("Poochhein / Ask", use_container_width=True):
-            if user_q.strip():
-                st.session_state.ai_chat.append({"role": "user", "content": user_q})
-                try:
-                    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-                    system_info = """
-                    Aap Shiva Group RiceMill ERP ke AI Help Assistant hain.
-                    Simple Hindi ya Hinglish mein chhote, clear jawab dein.
-                    Is app mein:
-                    - Attendance tab mein Monthly Staff (30-day salary cap), Dihadi (QTY x rate), aur Milk deliveries (QTY x rate) ki entry hoti hai.
-                    - Voice typing Hindi aur English dono support karti hai.
-                    - Delete buttons sirf Owner role ke paas hain.
-                    - Standard staff sirf attendance portal use kar sakte hain.
-                    """
-                    response = client.models.generate_content(
-                        model="gemini-2.5-flash",
-                        contents=f"{system_info}\n\nUser Question: {user_q}"
-                    )
-                    reply = response.text
-                except Exception as e:
-                    reply = f"AI se connect karne mein dikkat aayi: {e}"
+    user_q = st.text_input("Apna sawaal likhein...", key="ai_input", placeholder="Dihadi entry kaise karein?")
+    if st.button("Poochhein / Ask", use_container_width=True, key="ai_ask_btn"):
+        if user_q.strip():
+            st.session_state.ai_chat.append({"role": "user", "content": user_q})
+            try:
+                client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+                system_info = """
+                Aap Shiva Group RiceMill ERP ke AI Help Assistant hain.
+                Simple Hindi ya Hinglish mein chhote, clear jawab dein.
+                Is app mein:
+                - Attendance tab mein Monthly Staff (30-day salary cap), Dihadi (QTY x rate), aur Milk deliveries (QTY x rate) ki entry hoti hai.
+                - Voice typing Hindi aur English dono support karti hai.
+                - Delete buttons sirf Owner role ke paas hain.
+                - Standard staff sirf attendance portal use kar sakte hain.
+                """
+                response = client.models.generate_content(
+                    model="gemini-3.5-flash-lite",
+                    contents=f"{system_info}\n\nUser Question: {user_q}"
+                )
+                reply = response.text
+            except Exception as e:
+                reply = f"AI se connect karne mein dikkat aayi: {e}"
 
-                st.session_state.ai_chat.append({"role": "assistant", "content": reply})
-                
-                st.rerun()
-                
+            st.session_state.ai_chat.append({"role": "assistant", "content": reply})
+            st.rerun()
+            
 @st.cache_data(ttl=60, show_spinner=False)
 def load_sheet(sheet_name, firm_filter=None):
     try:
