@@ -117,22 +117,21 @@ if "user" not in st.session_state:
 if not st.session_state.user:
     st.markdown("""
         <style>
-            .stApp, [data-testid="stAppViewContainer"], .main {
+        .stApp, [data-testid="stAppViewContainer"], .main {
             background: linear-gradient(135deg, #d1fae5 0%, #fef3c7 100%) !important;
         }
-
         [data-testid="stForm"] {
             background-color: #ffffff !important;
             border-radius: 18px !important;
             padding: 22px 20px !important;
             border: none !important;
-            box-shadow: 0 14px 35px rgba(0,0,0,0.28) !important;
+            box-shadow: 0 14px 35px rgba(0,0,0,0.18) !important;
         }
         [data-testid="stForm"] label, [data-testid="stForm"] p {
             color: #111827 !important;
             font-weight: 600 !important;
         }
-        [data-testid="stForm"] input, [data-testid="stForm"] div[data-baseweb="select"] > div {
+        [data-testid="stForm"] input {
             background-color: #f3f4f6 !important;
             color: #111827 !important;
             border: 1px solid #d1d5db !important;
@@ -142,22 +141,15 @@ if not st.session_state.user:
             background-color: #ffffff !important;
             border-radius: 14px !important;
             border: none !important;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.18) !important;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12) !important;
         }
         [data-testid="stExpander"] summary, [data-testid="stExpander"] p, [data-testid="stExpander"] li {
             color: #111827 !important;
             font-weight: 500 !important;
         }
-        @media (max-width: 768px) {
-            .block-container {
-                padding-left: 1rem !important;
-                padding-right: 1rem !important;
-                padding-top: 60px !important;
-            }
-        }
         </style>
     """, unsafe_allow_html=True)
-        st.markdown("<div style='margin-top: 25px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='margin-top: 25px;'></div>", unsafe_allow_html=True)
     st.markdown("<h1 style='text-align: center; color: #064e3b; font-weight: 800;'>🌾 RiceMill ERP</h1>", unsafe_allow_html=True)
     st.markdown("<p style='text-align: center; color: #374151; font-weight: 600;'>Smart Billing, Stock & Labour Management System</p>", unsafe_allow_html=True)
     col_l1, col_l2, col_l3 = st.columns([1, 2, 1])
