@@ -117,8 +117,8 @@ if "user" not in st.session_state:
 if not st.session_state.user:
     st.markdown("""
         <style>
-                        .stApp {
-            background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 100%) !important;
+            .stApp, [data-testid="stAppViewContainer"], .main {
+            background: linear-gradient(135deg, #d1fae5 0%, #fef3c7 100%) !important;
         }
 
         [data-testid="stForm"] {
