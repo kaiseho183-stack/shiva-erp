@@ -211,14 +211,17 @@ if not st.session_state.user:
 import time
 import html
 
-# --- Modern WhatsApp-Style Floating AI Assistant ---
+import time
+import html
+
+# --- Modern WhatsApp-Style Floating AI Assistant (Laptop + Mobile Fixed) ---
 st.markdown(
     """
     <style>
     /* 1. Bottom-Right Circular Green Floating Button */
     div[data-testid="stPopover"] {
         position: fixed !important;
-        bottom: 90px !important;
+        bottom: 85px !important;
         right: 20px !important;
         left: auto !important;
         width: auto !important;
@@ -226,56 +229,53 @@ st.markdown(
     }
     div[data-testid="stPopover"] button[kind="secondary"],
     div[data-testid="stPopover"] > button {
-        width: 58px !important;
-        height: 58px !important;
-        min-width: 58px !important;
-        max-width: 58px !important;
+        width: 56px !important;
+        height: 56px !important;
+        min-width: 56px !important;
+        max-width: 56px !important;
         border-radius: 50% !important;
         padding: 0 !important;
         background: linear-gradient(135deg, #065f46 0%, #10b981 100%) !important;
         color: #ffffff !important;
-        font-size: 26px !important;
+        font-size: 25px !important;
         box-shadow: 0 8px 24px rgba(6, 95, 70, 0.45) !important;
         border: 2.5px solid #ffffff !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
     }
-    /* Dropdown chevron arrow (^ / v) ko poori tarah hatane ke liye */
     div[data-testid="stPopover"] button svg {
         display: none !important;
     }
-    div[data-testid="stPopover"] button:hover {
-        transform: scale(1.07) !important;
-        transition: all 0.2s ease !important;
-    }
 
-    /* 2. Chat Popup Box */
+    /* 2. Chat Popup Box (Never cuts off on Laptop or Mobile) */
     div[data-testid="stPopoverBody"] {
         width: min(350px, 92vw) !important;
+        max-height: 75vh !important;
+        overflow-y: auto !important;
         border-radius: 18px !important;
-        padding: 0 !important;
-        overflow: hidden !important;
+        padding: 10px !important;
         box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28) !important;
         border: 1px solid #d1d5db !important;
         background: #f8fafc !important;
+        color: #1e293b !important;
     }
-    div[data-testid="stPopoverBody"] > div {
-        padding: 12px !important;
-        gap: 0.4rem !important;
+    /* Force dark readable text inside white popover even in Phone Dark Mode */
+    div[data-testid="stPopoverBody"] label,
+    div[data-testid="stPopoverBody"] p {
+        color: #1e293b !important;
     }
 
     /* 3. Close (X) button style */
     .close-btn-wrap button {
-        background: rgba(255, 255, 255, 0.18) !important;
+        background: #ef4444 !important;
         color: #ffffff !important;
         border: none !important;
-        border-radius: 50% !important;
-        width: 30px !important;
-        height: 30px !important;
-        min-height: 30px !important;
-        padding: 0 !important;
-        font-size: 14px !important;
+        border-radius: 8px !important;
+        min-height: 32px !important;
+        padding: 2px 10px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
     }
     </style>
     """,
@@ -335,9 +335,8 @@ def ai_chat_timer_view():
             })
             st.session_state.ai_reminder_sent = True
 
-    chat_box = st.container(height=270, border=False)
+    chat_box = st.container(height=200, border=False)
     with chat_box:
-        # Welcome bubble
         if not st.session_state.ai_chat:
             st.markdown(
                 """
@@ -348,7 +347,6 @@ def ai_chat_timer_view():
                 """,
                 unsafe_allow_html=True
             )
-        # Styled Chat Bubbles
         for msg in st.session_state.ai_chat:
             safe_text = html.escape(msg["content"]).replace("\n", "<br>")
             if msg["role"] == "user":
@@ -375,29 +373,26 @@ def ai_chat_timer_view():
                 )
 
 with st.popover("💬", help="AI Help Assistant"):
-    # Modern Green Header Banner
-    col_h1, col_h2 = st.columns([5, 1])
-    with col_h1:
-        st.markdown(
-            """
-            <div style="background:linear-gradient(135deg,#064e3b,#047857); padding:10px 14px; border-radius:12px; color:#ffffff; margin-bottom:6px;">
-                <div style="font-size:15px; font-weight:700; line-height:1.2;">🌾 RiceMill AI Help</div>
-                <div style="font-size:11px; color:#a7f3d0; margin-top:2px;">● Online • Hindi / English</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-    with col_h2:
-        st.markdown('<div class="close-btn-wrap">', unsafe_allow_html=True)
-        if st.button("✖", key="close_ai_chat", help="Chat band karein"):
-            st.session_state.ai_chat = []
-            st.session_state.ai_reminder_sent = False
-            st.session_state.ai_chat_ended = False
-            st.rerun()
-        st.markdown('</div>', unsafe_allow_html=True)
+    # Header Banner + Compact Close Button
+    st.markdown(
+        """
+        <div style="background:linear-gradient(135deg,#064e3b,#047857); padding:10px 14px; border-radius:12px; color:#ffffff; margin-bottom:6px;">
+            <div style="font-size:15px; font-weight:700; line-height:1.2;">🌾 RiceMill AI Help</div>
+            <div style="font-size:11px; color:#a7f3d0; margin-top:2px;">● Online • Hindi / English</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
     ai_chat_timer_view()
 
+    # Typing box upar taaki hamesha visible rahe
+    user_q = st.chat_input("Type karein & Enter dabayein...", key="ai_chat_input")
+    if user_q:
+        ask_erp_ai(user_q)
+        st.rerun()
+
+    # Mic option + End/Close button ek line mein (compact)
     audio_val = st.audio_input("🎤 Bol kar poochein", key="ai_mic_input")
     if audio_val is not None:
         audio_bytes = audio_val.read()
@@ -423,10 +418,13 @@ with st.popover("💬", help="AI Help Assistant"):
             st.session_state.ai_chat.append({"role": "assistant", "content": reply})
             st.rerun()
 
-    user_q = st.chat_input("Type karein & Enter dabayein...", key="ai_chat_input")
-    if user_q:
-        ask_erp_ai(user_q)
+    st.markdown('<div class="close-btn-wrap">', unsafe_allow_html=True)
+    if st.button("✖ Chat Band / Reset", key="close_ai_chat", use_container_width=True):
+        st.session_state.ai_chat = []
+        st.session_state.ai_reminder_sent = False
+        st.session_state.ai_chat_ended = False
         st.rerun()
+    st.markdown('</div>', unsafe_allow_html=True)
             
 @st.cache_data(ttl=60, show_spinner=False)
 def load_sheet(sheet_name, firm_filter=None):
