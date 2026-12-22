@@ -343,7 +343,7 @@ pay_tab = f"{f_code}_payments"
 
 st.title(f"🌾 {active_firm} ({f_code}) — ERP")
 menu = st.selectbox("📌 Select Section / विभाग चुनें", ["🧾 Create Tax Invoice", "🏦 Banking & PDF Statement", "📒 Party Ledger", "🚛 Munim Loading Log", "👷 Labour Hisab", "📂 Tally.ERP 9 Data & XML"])
- if menu == "🧾 Create Tax Invoice":
+if menu == "🧾 Create Tax Invoice":
     st.subheader(f"New Invoice — {active_firm} (Sheet: {bills_tab})")
     c1, c2, c3 = st.columns(3)
     with c1:
