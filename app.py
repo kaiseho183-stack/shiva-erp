@@ -261,13 +261,22 @@ def generate_shiva_excel(data, firm_name):
     wb.save(out)
     return out.getvalue()
 
-st.sidebar.success(f"👤 {st.session_state.user}")
-active_firm = st.sidebar.selectbox("🏢 Select Firm / फर्म चुनें", list(FIRMS.keys()))
-f_code = FIRMS[active_firm]["code"]
-if st.sidebar.button("Logout / बाहर निकलें"):
-    st.session_state.user = None
-    st.rerun()
+# --- TOP MOBILE & DESKTOP CONTROL BAR ---
+col_u1, col_u2, col_u3, col_u4 = st.columns([2.5, 3, 1.5, 1.5])
+with col_u1:
+    st.markdown(f"**👤 {st.session_state.user}**")
+with col_u2:
+    active_firm = st.selectbox("🏢 Firm / फर्म", list(FIRMS.keys()), label_visibility="collapsed")
+with col_u3:
+    if st.button("🔄 Sync", use_container_width=True):
+        st.cache_data.clear()
+        st.rerun()
+with col_u4:
+    if st.button("🚪 Logout", use_container_width=True):
+        st.session_state.user = None
+        st.rerun()
 
+f_code = FIRMS[active_firm]["code"]
 role = st.session_state.role
 
 def render_munim_portal(firm_name):
@@ -321,6 +330,7 @@ def render_labour_portal(firm_name):
         v_df = df_lab if sel_t == "All" else df_lab[df_lab['thekedar'] == sel_t]
         st.metric("Total Payable (कुल मजदूरी)", f"₹{v_df['total_amount'].sum():,.2f}")
         st.dataframe(v_df, use_container_width=True)
+
 if role == "munim":
     render_munim_portal(active_firm)
     st.stop()
@@ -331,8 +341,9 @@ elif role == "labour":
 bills_tab = f"{f_code}_bills"
 pay_tab = f"{f_code}_payments"
 
-st.title(f"🌾 {active_firm} ({f_code}) — Separate Ledger & ERP")
-menu = st.sidebar.radio("Navigation", ["🧾 Create Tax Invoice", "🏦 Banking & PDF Statement", "📒 Party Ledger", "🚛 Munim Loading Log", "👷 Labour Hisab", "📂 Tally.ERP 9 Data & XML"])
+st.title(f"🌾 {active_firm} ({f_code}) — ERP")
+menu = st.selectbox("📌 Select Section / विभाग चुनें", ["🧾 Create Tax Invoice", "🏦 Banking & PDF Statement", "📒 Party Ledger", "🚛 Munim Loading Log", "👷 Labour Hisab", "📂 Tally.ERP 9 Data & XML"])
+ ["🧾 Create Tax Invoice", "🏦 Banking & PDF Statement", "📒 Party Ledger", "🚛 Munim Loading Log", "👷 Labour Hisab", "📂 Tally.ERP 9 Data & XML"])
 
 if menu == "🧾 Create Tax Invoice":
     st.subheader(f"New Invoice — {active_firm} (Sheet: {bills_tab})")
