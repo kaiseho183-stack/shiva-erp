@@ -21,21 +21,6 @@ st.markdown("""
         top: 0px;
         left: 0px;
         width: 100%;
-        height: 40px;
-        background: linear-gradient(90deg, #1f2937, #111827, #1f2937);
-        color: #fbbf24;
-        display: flex;
-        align-items: center;
-        overflow: hidden;
-        z-index: 99999999;
-        border-bottom: 2px solid #f59e0b;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    }
-    .bottom-ticker-bar {
-        position: fixed;
-        bottom: 0px;
-        left: 0px;
-        width: 100%;
         height: 44px;
         background: linear-gradient(90deg, #111827, #064e3b, #111827);
         color: #ffffff;
@@ -43,8 +28,8 @@ st.markdown("""
         align-items: center;
         overflow: hidden;
         z-index: 99999999;
-        border-top: 2px solid #16a34a;
-        box-shadow: 0 -2px 10px rgba(0,0,0,0.15);
+        border-bottom: 2px solid #16a34a;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
     }
     .ticker-text {
         display: inline-block;
@@ -53,24 +38,25 @@ st.markdown("""
         font-weight: 700;
         letter-spacing: 0.5px;
         padding-left: 100%;
-        animation: scroll-left 16s linear infinite;
+        animation: scroll-left 18s linear infinite;
     }
     @keyframes scroll-left {
         0% { transform: translateX(0%); }
         100% { transform: translateX(-100%); }
     }
+    .block-container {
+        padding-top: 75px !important;
+    }
     </style>
     <div class="top-ticker-bar">
         <div class="ticker-text">
-            🕉️ &nbsp; श्री गणेशाय नमः &nbsp; 🕉️ &nbsp;&nbsp;&nbsp;&nbsp;✨&nbsp;&nbsp;&nbsp;&nbsp; 🕉️ &nbsp; Om Shree Ganeshay Namah &nbsp; 🕉️
-        </div>
-    </div>
-    <div class="bottom-ticker-bar">
-        <div class="ticker-text">
-            <span style="color: #fbbf24;">🙏 जय श्री राम 🙏</span> &nbsp;&nbsp;&nbsp;✨&nbsp;&nbsp;&nbsp; 🌾 <b>Shiva Group</b>
+            <span style="color: #fbbf24;">🕉️ श्री गणेशाय नमः 🕉️</span> &nbsp;&nbsp;&nbsp;✨&nbsp;&nbsp;&nbsp; <span style="color: #fbbf24;">🙏 जय श्री राम 🙏</span> &nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp; 🌾 <b>Shiva Group</b>
         </div>
     </div>
 """, unsafe_allow_html=True)
+
+SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzacdy75-J8n2hvu-U5Lx3PgxO1WhbsAbouhqRLc_q-rQeQpwUNP_8zHtIbYxbyVwGy/exec"
+
 USERS = {
     "Birbal Sharma (Owner)": ("birbal2026", "owner"),
     "Vivek Sharma (Owner)": ("vivek2026", "owner"),
@@ -127,8 +113,24 @@ if "user" not in st.session_state:
     st.session_state.role = None
 
 if not st.session_state.user:
-    st.markdown("<h2 style='text-align: center;'>🌾 RiceMill ERP</h2>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align: center; color: gray;'>Smart Billing, Stock & Labour Management System</p>", unsafe_allow_html=True)
+    st.markdown("""
+        <style>
+        .stApp {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72)), url("https://unsplash.com");
+            background-size: cover;
+            background-position: center;
+        }
+        [data-testid="stForm"] {
+            background-color: rgba(255, 255, 255, 0.96);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+        </style>
+    """, unsafe_allow_html=True)
+    st.markdown("<div style='margin-top: 30px;'></div>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align: center; color: #111827; text-shadow: 1px 1px 4px #ffffff;'>🌾 RiceMill ERP</h1>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align: center; color: #1f2937; font-weight: 600;'>Smart Billing, Stock & Labour Management System</p>", unsafe_allow_html=True)
     col_l1, col_l2, col_l3 = st.columns([1, 1.5, 1])
     with col_l2:
         with st.form("login_form"):
@@ -146,10 +148,8 @@ if not st.session_state.user:
             st.markdown("""
             * **Android (Chrome):** Upar **3 dots (⋮)** dabayein ➔ **Add to Home screen / Install app** par click karein.
             * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein ➔ **Add to Home Screen** par click karein.
-            * **Direct App Link:** `https://streamlit.app`
             """)
     st.stop()
-
 def load_sheet(sheet_name, firm_filter=None):
     try:
         res = requests.get(SHEET_API_URL, params={"action": "read", "sheet": sheet_name}, timeout=15)
