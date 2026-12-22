@@ -208,68 +208,124 @@ if not st.session_state.user:
             * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein → **Add to Home Screen** par click karein.
             """)
     st.stop()
-# --- Floating Bottom-Right AI Help Assistant ---
+# --- Professional Floating Bottom-Right AI Assistant ---
 st.markdown(
     """
     <style>
+    /* Circular Floating Button (Bottom-Right) */
     div[data-testid="stPopover"] {
         position: fixed !important;
         bottom: 24px !important;
         right: 24px !important;
         z-index: 9999 !important;
     }
-    div[data-testid="stPopover"] button {
-        border-radius: 50px !important;
-        padding: 10px 18px !important;
-        background-color: #064e3b !important;
+    div[data-testid="stPopover"] > button {
+        width: 58px !important;
+        height: 58px !important;
+        border-radius: 50% !important;
+        padding: 0 !important;
+        background: linear-gradient(135deg, #065f46, #047857) !important;
         color: #ffffff !important;
-        font-weight: 600 !important;
-        box-shadow: 0 4px 14px rgba(0,0,0,0.25) !important;
-        border: none !important;
+        font-size: 26px !important;
+        box-shadow: 0 6px 20px rgba(6, 78, 59, 0.45) !important;
+        border: 2px solid #ffffff !important;
+        transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    div[data-testid="stPopover"] > button:hover {
+        transform: scale(1.08) !important;
+        box-shadow: 0 8px 24px rgba(6, 78, 59, 0.6) !important;
+    }
+    /* Dropdown arrow hide karne ke liye */
+    div[data-testid="stPopover"] > button svg {
+        display: none !important;
+    }
+    /* Chat popup box styling */
+    div[data-testid="stPopoverBody"] {
+        width: 340px !important;
+        border-radius: 16px !important;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2) !important;
+        border: 1px solid #e5e7eb !important;
+        padding: 12px !important;
     }
     </style>
     """,
     unsafe_allow_html=True
 )
 
-with st.popover("🤖 AI Help", use_container_width=False):
-    st.markdown("**RiceMill ERP Assistant**")
-    st.caption("App use karne mein koi bhi madad yahan poochein (Hindi/English).")
+def ask_erp_ai(question_text):
+    if not question_text or not question_text.strip():
+        return
+    st.session_state.ai_chat.append({"role": "user", "content": question_text})
+    try:
+        client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+        system_info = """
+        Aap Shiva Group RiceMill ERP ke AI Help Assistant hain.
+        Simple Hindi ya Hinglish mein chhote, clear jawab dein.
+        Is app mein:
+        - Attendance tab mein Monthly Staff (30-day salary cap), Dihadi (QTY x rate), aur Milk deliveries (QTY x rate) ki entry hoti hai.
+        - Voice typing Hindi aur English dono support karti hai.
+        - Delete buttons sirf Owner role ke paas hain.
+        - Standard staff sirf attendance portal use kar sakte hain.
+        """
+        response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=f"{system_info}\n\nUser Question: {question_text}"
+        )
+        reply = response.text
+    except Exception as e:
+        reply = f"AI se connect karne mein dikkat aayi: {e}"
+    st.session_state.ai_chat.append({"role": "assistant", "content": reply})
 
-    if "ai_chat" not in st.session_state:
-        st.session_state.ai_chat = []
+if "ai_chat" not in st.session_state:
+    st.session_state.ai_chat = []
 
-    chat_box = st.container(height=280)
+with st.popover("🎧", help="AI Help Assistant / सहायता"):
+    col_h1, col_h2 = st.columns([4, 1])
+    with col_h1:
+        st.markdown("### RiceMill AI Help")
+        st.caption("Hindi ya English mein poochein")
+    with col_h2:
+        if st.button("🗑️", key="clear_ai_chat", help="Clear chat"):
+            st.session_state.ai_chat = []
+            st.rerun()
+
+    # Chat messages area
+    chat_box = st.container(height=280, border=True)
     with chat_box:
+        if not st.session_state.ai_chat:
+            st.info("Namaste! App use karne ya entry karne mein koi bhi madad yahan poochein.")
         for msg in st.session_state.ai_chat:
             with st.chat_message(msg["role"]):
                 st.markdown(msg["content"])
 
-    user_q = st.text_input("Apna sawaal likhein...", key="ai_input", placeholder="Dihadi entry kaise karein?")
-    if st.button("Poochhein / Ask", use_container_width=True, key="ai_ask_btn"):
-        if user_q.strip():
-            st.session_state.ai_chat.append({"role": "user", "content": user_q})
+    # Mic / Voice Input (Streamlit built-in)
+    audio_val = st.audio_input("🎤 Bol kar poochein", key="ai_mic_input")
+    if audio_val is not None:
+        audio_bytes = audio_val.read()
+        if audio_bytes and st.session_state.get("last_audio_len") != len(audio_bytes):
+            st.session_state.last_audio_len = len(audio_bytes)
+            st.session_state.ai_chat.append({"role": "user", "content": "🎤 [Voice Message]"})
             try:
                 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-                system_info = """
-                Aap Shiva Group RiceMill ERP ke AI Help Assistant hain.
-                Simple Hindi ya Hinglish mein chhote, clear jawab dein.
-                Is app mein:
-                - Attendance tab mein Monthly Staff (30-day salary cap), Dihadi (QTY x rate), aur Milk deliveries (QTY x rate) ki entry hoti hai.
-                - Voice typing Hindi aur English dono support karti hai.
-                - Delete buttons sirf Owner role ke paas hain.
-                - Standard staff sirf attendance portal use kar sakte hain.
-                """
+                from google.genai import types
                 response = client.models.generate_content(
                     model="gemini-3.5-flash-lite",
-                    contents=f"{system_info}\n\nUser Question: {user_q}"
+                    contents=[
+                        "Aap Shiva Group RiceMill ERP ke AI Help Assistant hain. Is voice message ka jawab simple Hindi ya Hinglish mein chhota aur clear dein.",
+                        types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
+                    ]
                 )
                 reply = response.text
             except Exception as e:
-                reply = f"AI se connect karne mein dikkat aayi: {e}"
-
+                reply = f"Voice samajhne mein dikkat aayi: {e}"
             st.session_state.ai_chat.append({"role": "assistant", "content": reply})
             st.rerun()
+
+    # Enter dabate hi message send hoga
+    user_q = st.chat_input("Type karein & Enter dabayein...", key="ai_chat_input")
+    if user_q:
+        ask_erp_ai(user_q)
+        st.rerun()
             
 @st.cache_data(ttl=60, show_spinner=False)
 def load_sheet(sheet_name, firm_filter=None):
