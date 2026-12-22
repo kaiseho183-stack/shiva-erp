@@ -116,6 +116,8 @@ if "user" not in st.session_state:
 
 if not st.session_state.user:
     st.markdown("""
+    if not st.session_state.user:
+    st.markdown("""
         <style>
         .stApp, [data-testid="stAppViewContainer"], .main {
             background: linear-gradient(135deg, #d1fae5 0%, #fef3c7 100%) !important;
@@ -127,15 +129,18 @@ if not st.session_state.user:
             border: none !important;
             box-shadow: 0 14px 35px rgba(0,0,0,0.18) !important;
         }
-        [data-testid="stForm"] label, [data-testid="stForm"] p {
+        [data-testid="stForm"] label, [data-testid="stForm"] p, [data-testid="stForm"] span {
             color: #111827 !important;
             font-weight: 600 !important;
         }
-        [data-testid="stForm"] input {
+        [data-testid="stForm"] input, div[data-baseweb="select"] > div {
             background-color: #f3f4f6 !important;
             color: #111827 !important;
             border: 1px solid #d1d5db !important;
             border-radius: 10px !important;
+        }
+        div[data-baseweb="select"] svg {
+            fill: #111827 !important;
         }
         [data-testid="stExpander"] {
             background-color: #ffffff !important;
@@ -146,6 +151,9 @@ if not st.session_state.user:
         [data-testid="stExpander"] summary, [data-testid="stExpander"] p, [data-testid="stExpander"] li {
             color: #111827 !important;
             font-weight: 500 !important;
+        }
+        footer, [data-testid="stBottom"] {
+            display: none !important;
         }
         </style>
     """, unsafe_allow_html=True)
