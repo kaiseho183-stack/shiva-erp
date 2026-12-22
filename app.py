@@ -214,7 +214,10 @@ import html
 import time
 import html
 
-# --- Modern WhatsApp-Style Floating AI Assistant (Laptop + Mobile Fixed) ---
+import time
+import html
+
+# --- Gemini-Style Clean Floating AI Assistant ---
 st.markdown(
     """
     <style>
@@ -227,7 +230,6 @@ st.markdown(
         width: auto !important;
         z-index: 999999 !important;
     }
-    div[data-testid="stPopover"] button[kind="secondary"],
     div[data-testid="stPopover"] > button {
         width: 56px !important;
         height: 56px !important;
@@ -248,34 +250,48 @@ st.markdown(
         display: none !important;
     }
 
-    /* 2. Chat Popup Box (Never cuts off on Laptop or Mobile) */
+    /* 2. Chat Popup Box */
     div[data-testid="stPopoverBody"] {
-        width: min(350px, 92vw) !important;
-        max-height: 75vh !important;
+        width: min(360px, 92vw) !important;
+        max-height: 78vh !important;
         overflow-y: auto !important;
-        border-radius: 18px !important;
-        padding: 10px !important;
+        border-radius: 20px !important;
+        padding: 10px 12px !important;
         box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28) !important;
         border: 1px solid #d1d5db !important;
-        background: #f8fafc !important;
+        background: #ffffff !important;
         color: #1e293b !important;
     }
-    /* Force dark readable text inside white popover even in Phone Dark Mode */
     div[data-testid="stPopoverBody"] label,
     div[data-testid="stPopoverBody"] p {
         color: #1e293b !important;
     }
 
-    /* 3. Close (X) button style */
-    .close-btn-wrap button {
+    /* 3. Small Red X Button (Top-Right) */
+    div[data-testid="stPopoverBody"] .red-cut-btn button {
         background: #ef4444 !important;
         color: #ffffff !important;
         border: none !important;
-        border-radius: 8px !important;
-        min-height: 32px !important;
-        padding: 2px 10px !important;
+        border-radius: 50% !important;
+        width: 28px !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        min-width: 28px !important;
+        padding: 0 !important;
         font-size: 13px !important;
-        font-weight: 600 !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        margin-top: 6px !important;
+    }
+    div[data-testid="stPopoverBody"] .red-cut-btn button:hover {
+        background: #dc2626 !important;
+    }
+
+    /* 4. Compact Gemini-Style Chat Input Bar */
+    div[data-testid="stPopoverBody"] div[data-testid="stChatInput"] {
+        border-radius: 24px !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #f8fafc !important;
     }
     </style>
     """,
@@ -335,12 +351,12 @@ def ai_chat_timer_view():
             })
             st.session_state.ai_reminder_sent = True
 
-    chat_box = st.container(height=200, border=False)
+    chat_box = st.container(height=250, border=False)
     with chat_box:
         if not st.session_state.ai_chat:
             st.markdown(
                 """
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px 14px 14px 4px; padding:10px 13px; margin:4px 0; font-size:13px; color:#1e293b; box-shadow:0 1px 3px rgba(0,0,0,0.06); line-height:1.45;">
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px 14px 14px 4px; padding:10px 13px; margin:4px 0; font-size:13px; color:#1e293b; line-height:1.45;">
                     <b>Namaste! 🙏</b><br>
                     RiceMill ERP use karne ya entry karne mein koi bhi madad yahan Hindi ya English mein poochein.
                 </div>
@@ -353,7 +369,7 @@ def ai_chat_timer_view():
                 st.markdown(
                     f"""
                     <div style="display:flex; justify-content:flex-end; margin:6px 0;">
-                        <div style="background:linear-gradient(135deg,#065f46,#059669); color:#ffffff; border-radius:14px 14px 4px 14px; padding:8px 12px; max-width:85%; font-size:13px; line-height:1.4; box-shadow:0 2px 6px rgba(6,95,70,0.2);">
+                        <div style="background:linear-gradient(135deg,#065f46,#059669); color:#ffffff; border-radius:14px 14px 4px 14px; padding:8px 12px; max-width:85%; font-size:13px; line-height:1.4;">
                             {safe_text}
                         </div>
                     </div>
@@ -364,7 +380,7 @@ def ai_chat_timer_view():
                 st.markdown(
                     f"""
                     <div style="display:flex; justify-content:flex-start; margin:6px 0;">
-                        <div style="background:#ffffff; color:#1e293b; border:1px solid #e2e8f0; border-radius:14px 14px 14px 4px; padding:8px 12px; max-width:88%; font-size:13px; line-height:1.45; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+                        <div style="background:#f1f5f9; color:#1e293b; border:1px solid #e2e8f0; border-radius:14px 14px 14px 4px; padding:8px 12px; max-width:88%; font-size:13px; line-height:1.45;">
                             {safe_text}
                         </div>
                     </div>
@@ -373,58 +389,66 @@ def ai_chat_timer_view():
                 )
 
 with st.popover("💬", help="AI Help Assistant"):
-    # Header Banner + Compact Close Button
-    st.markdown(
-        """
-        <div style="background:linear-gradient(135deg,#064e3b,#047857); padding:10px 14px; border-radius:12px; color:#ffffff; margin-bottom:6px;">
-            <div style="font-size:15px; font-weight:700; line-height:1.2;">🌾 RiceMill AI Help</div>
-            <div style="font-size:11px; color:#a7f3d0; margin-top:2px;">● Online • Hindi / English</div>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    # Top Header + Chhota Red Cut Button (Right side mein)
+    col_h1, col_h2 = st.columns([6, 1], vertical_alignment="center")
+    with col_h1:
+        st.markdown(
+            """
+            <div style="padding:2px 4px;">
+                <div style="font-size:15px; font-weight:700; color:#064e3b; line-height:1.2;">🌾 RiceMill AI Help</div>
+                <div style="font-size:11px; color:#10b981; margin-top:1px;">● Online • Hindi / English</div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+    with col_h2:
+        st.markdown('<div class="red-cut-btn">', unsafe_allow_html=True)
+        if st.button("✖", key="close_ai_chat", help="Chat band karein"):
+            st.session_state.ai_chat = []
+            st.session_state.ai_reminder_sent = False
+            st.session_state.ai_chat_ended = False
+            st.rerun()
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    st.markdown("<hr style='margin:6px 0 8px 0; border:none; border-top:1px solid #e2e8f0;'>", unsafe_allow_html=True)
 
     ai_chat_timer_view()
 
-    # Typing box upar taaki hamesha visible rahe
-    user_q = st.chat_input("Type karein & Enter dabayein...", key="ai_chat_input")
-    if user_q:
-        ask_erp_ai(user_q)
-        st.rerun()
+    # Gemini-Style Single Input Bar (Text + Mic + Send ek saath)
+    user_input = st.chat_input(
+        "Ask RiceMill AI...",
+        key="ai_chat_input",
+        accept_audio=True
+    )
 
-    # Mic option + End/Close button ek line mein (compact)
-    audio_val = st.audio_input("🎤 Bol kar poochein", key="ai_mic_input")
-    if audio_val is not None:
-        audio_bytes = audio_val.read()
-        if audio_bytes and st.session_state.get("last_audio_len") != len(audio_bytes):
-            st.session_state.last_audio_len = len(audio_bytes)
-            st.session_state.ai_last_active = time.time()
-            st.session_state.ai_reminder_sent = False
-            st.session_state.ai_chat_ended = False
-            st.session_state.ai_chat.append({"role": "user", "content": "🎤 [Voice Message]"})
-            try:
-                client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-                from google.genai import types
-                response = client.models.generate_content(
-                    model="gemini-3.5-flash-lite",
-                    contents=[
-                        "Aap Shiva Group RiceMill ERP ke AI Help Assistant hain. Is voice message ka jawab simple Hindi ya Hinglish mein chhota aur clear dein.",
-                        types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
-                    ]
-                )
-                reply = response.text
-            except Exception as e:
-                reply = f"Voice samajhne mein dikkat aayi: {e}"
-            st.session_state.ai_chat.append({"role": "assistant", "content": reply})
+    if user_input:
+        # Agar user ne voice record karke bheja hai
+        if getattr(user_input, "audio", None) is not None:
+            audio_bytes = user_input.audio.read()
+            if audio_bytes:
+                st.session_state.ai_last_active = time.time()
+                st.session_state.ai_reminder_sent = False
+                st.session_state.ai_chat_ended = False
+                st.session_state.ai_chat.append({"role": "user", "content": "🎤 [Voice Message]"})
+                try:
+                    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+                    from google.genai import types
+                    response = client.models.generate_content(
+                        model="gemini-3.5-flash-lite",
+                        contents=[
+                            "Aap Shiva Group RiceMill ERP ke AI Help Assistant hain. Is voice message ka jawab simple Hindi ya Hinglish mein chhota aur clear dein.",
+                            types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
+                        ]
+                    )
+                    reply = response.text
+                except Exception as e:
+                    reply = f"Voice samajhne mein dikkat aayi: {e}"
+                st.session_state.ai_chat.append({"role": "assistant", "content": reply})
+                st.rerun()
+        # Agar user ne type karke Enter / Send dabaya hai
+        elif getattr(user_input, "text", None):
+            ask_erp_ai(user_input.text)
             st.rerun()
-
-    st.markdown('<div class="close-btn-wrap">', unsafe_allow_html=True)
-    if st.button("✖ Chat Band / Reset", key="close_ai_chat", use_container_width=True):
-        st.session_state.ai_chat = []
-        st.session_state.ai_reminder_sent = False
-        st.session_state.ai_chat_ended = False
-        st.rerun()
-    st.markdown('</div>', unsafe_allow_html=True)
             
 @st.cache_data(ttl=60, show_spinner=False)
 def load_sheet(sheet_name, firm_filter=None):
