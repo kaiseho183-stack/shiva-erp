@@ -44,10 +44,13 @@ def load_sheet(sheet_name):
     return pd.DataFrame()
 
 def append_sheet(sheet_name, row_list):
-    requests.post(SHEET_API_URL, json={"action": "append", "sheet": sheet_name, "row": row_list}, timeout=15)
+    res = requests.post(SHEET_API_URL, data=pd.io.json.dumps({"action": "append", "sheet": sheet_name, "row": row_list}), headers={"Content-Type": "text/plain"}, timeout=15)
+    if res.status_code != 200:
+        st.error(f"Sheet Error: {res.text}")
 
 def delete_bill_sheet(inv_no):
-    requests.post(SHEET_API_URL, json={"action": "delete_bill", "sheet": "bills", "inv_no": inv_no}, timeout=15)
+    requests.post(SHEET_API_URL, data=pd.io.json.dumps({"action": "delete_bill", "sheet": "bills", "inv_no": inv_no}), headers={"Content-Type": "text/plain"}, timeout=15)
+
 
 def amount_in_words(num):
     return num2words(int(round(num)), lang='en_IN').capitalize() + " only"
