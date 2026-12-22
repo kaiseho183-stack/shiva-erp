@@ -8,7 +8,8 @@ import openpyxl
 import pdfplumber
 import io
 
-st.set_page_config(page_title="SHIVA GROUP | Multi-Firm ERP", page_icon="🌾", layout="wide")
+st.set_page_config(page_title="RiceMill ERP | Smart Mill Management", page_icon="🌾", layout="wide")
+
 st.markdown("""
     <style>
     #MainMenu {visibility: hidden;}
@@ -76,7 +77,8 @@ if "user" not in st.session_state:
     st.session_state.role = None
 
 if not st.session_state.user:
-    st.markdown("<h2 style='text-align: center;'>🌾 SHIVA GROUP — Enterprise ERP</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 style='text-align: center;'>🌾 RiceMill ERP</h2>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align: center; color: gray;'>Smart Billing, Stock & Labour Management System</p>", unsafe_allow_html=True)
     col_l1, col_l2, col_l3 = st.columns([1, 1.5, 1])
     with col_l2:
         with st.form("login_form"):
@@ -90,6 +92,12 @@ if not st.session_state.user:
                     st.rerun()
                 else:
                     st.error("Invalid Password!")
+        with st.expander("📲 Install Mobile App (Android / iPhone)"):
+            st.markdown("""
+            * **Android (Chrome):** Upar **3 dots (⋮)** dabayein ➔ **Add to Home screen / Install app** par click karein.
+            * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein ➔ **Add to Home Screen** par click karein.
+            * **Direct App Link:** `https://streamlit.app`
+            """)
     st.stop()
 
 def load_sheet(sheet_name, firm_filter=None):
