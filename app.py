@@ -16,12 +16,24 @@ st.markdown("""
     header {visibility: hidden;}
     footer {visibility: hidden;}
     .stDeployButton {display:none;}
-    [data-testid="stToolbar"] {display: none !important;}
-    [data-testid="stDecoration"] {display: none !important;}
-    [data-testid="stStatusWidget"] {display: none !important;}
-    .viewerBadge_container__r5tak {display: none !important;}
-    .viewerBadge_link__qRIco {display: none !important;}
+    .custom-brand-badge {
+        position: fixed;
+        bottom: 0px;
+        right: 0px;
+        background-color: #ffffff;
+        color: #1f2937;
+        padding: 10px 22px;
+        font-size: 13px;
+        font-weight: 600;
+        border-top-left-radius: 12px;
+        border-top: 1px solid #e5e7eb;
+        border-left: 1px solid #e5e7eb;
+        box-shadow: -2px -2px 8px rgba(0,0,0,0.06);
+        z-index: 9999999;
+    }
     </style>
+    <div class="custom-brand-badge">🌾 RiceMill ERP • Shiva Group</div>
+""", unsafe_allow_html=True)
 """, unsafe_allow_html=True)
 
 SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzacdy75-J8n2hvu-U5Lx3PgxO1WhbsAbouhqRLc_q-rQeQpwUNP_8zHtIbYxbyVwGy/exec"
