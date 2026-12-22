@@ -552,29 +552,138 @@ f_code = FIRMS[active_firm]["code"]
 role = st.session_state.role
 
 def render_munim_portal(firm_name):
-    st.subheader(f"🚛 {firm_name} — Loading / Unloading (लोडिंग / उतराई)")
+    import json
+    from google.genai import types
+    from datetime import datetime
+
+    st.subheader(f"🚚 {firm_name} — Loading / Unloading (लोडिंग / उतराई)")
+
+    # --- AI Parchi / Slip Scanner (Kanta Parchi + Munim Handwritten Parchi) ---
+    if "lu_ai_data" not in st.session_state:
+        st.session_state.lu_ai_data = {}
+
+    with st.expander("📸 AI se Parchi Read Karein (Auto-Fill)", expanded=True):
+        uploaded_slip = st.file_uploader(
+            "Kanta parchi, builty, ya haath se likhi munim parchi ki photo upload karein",
+            type=["jpg", "jpeg", "png"],
+            key="lu_slip_upload"
+        )
+        if uploaded_slip is not None:
+            if st.button("🤖 AI se Photo Read Karein", type="primary", key="lu_scan_btn"):
+                with st.spinner("AI parchi padh raha hai (Hindi/English)..."):
+                    try:
+                        client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+                        prompt = """
+                        Aap ek Indian Rice Mill ke expert Munim / AI Assistant hain.
+                        Is photo (chahe computer kanta parchi ho, builty ho, ya haath se likhi munim ki simple/kachi parchi) ko dhyan se padho.
+                        Photo mein Hindi, English, Hinglish, ya tuti-futi bhasha aur short forms ho sakte hain.
+
+                        Common mill terms:
+                        - date: tareekh, dt (YYYY-MM-DD format mein do; na mile to "" chhodo).
+                        - type: "Loading (लदाई)" ya "Unloading (उतराई)" (agar pata na chale to "").
+                        - truck_no: gadi no, vehicle, trk (jaise HR58E6864 ya 6864).
+                        - bags: katte, bori, bag, nag (sirf number do, jaise 520; na mile to "").
+                        - weight: wajan, wt, net wt, qtl, quintal (sirf number do, jaise 260.5; na mile to "").
+                        - party_name: party, firm, trader, mandi, naam.
+                        - item: dhan, paddy, chawal, rice, 1121, 1718, 1509, PR, etc.
+                        - remarks: koi aur zaroori detail.
+
+                        Sirf valid JSON return karo, koi extra text nahi. Unclear/missing value ke liye "" do:
+                        {
+                          "date": "",
+                          "type": "",
+                          "party_name": "",
+                          "truck_no": "",
+                          "item": "",
+                          "bags": "",
+                          "weight": "",
+                          "remarks": ""
+                        }
+                        """
+                        response = client.models.generate_content(
+                            model="gemini-3.5-flash-lite",
+                            contents=[
+                                prompt,
+                                types.Part.from_bytes(
+                                    data=uploaded_slip.getvalue(),
+                                    mime_type=uploaded_slip.type or "image/jpeg"
+                                )
+                            ]
+                        )
+                        raw = response.text.strip()
+                        if raw.startswith("```"):
+                            raw = raw.split("```")[1]
+                            if raw.startswith("json"):
+                                raw = raw[4:]
+                        st.session_state.lu_ai_data = json.loads(raw.strip())
+                        st.success("Parchi read ho gayi! Neeche details check karein.")
+                    except Exception as e:
+                        st.error(f"Photo read karne mein dikkat aayi: {e}")
+
+    d = st.session_state.lu_ai_data
+
+    # Safe defaults from AI data
+    ai_date = date.today()
+    if d.get("date"):
+        try:
+            ai_date = datetime.strptime(d["date"], "%Y-%m-%d").date()
+        except Exception:
+            ai_date = date.today()
+
+    ai_type_idx = 0
+    if "unload" in str(d.get("type", "")).lower() or "उतराई" in str(d.get("type", "")):
+        ai_type_idx = 1
+
+    def req_label(label, val):
+        if d and not str(val).strip():
+            return f"{label} :red[* (Pending)]"
+        return label
+
+    try:
+        ai_bags = int(float(d.get("bags", 0))) if str(d.get("bags", "")).strip() else 0
+    except Exception:
+        ai_bags = 0
+
+    try:
+        ai_wt = float(d.get("weight", 0.0)) if str(d.get("weight", "")).strip() else 0.0
+    except Exception:
+        ai_wt = 0.0
+
+    # --- Existing Loading / Unloading Form (Auto-filled) ---
     with st.form("munim_form"):
         c1, c2 = st.columns(2)
         with c1:
-            m_date = st.date_input("Date / दिनांक", value=date.today())
-            m_type = st.selectbox("Type / प्रकार", ["Loading (लदाई)", "Unloading (उतराई)"])
-            m_party = st.text_input("Party Name / पार्टी का नाम")
+            m_date = st.date_input(req_label("Date / दिनांक", d.get("date", "")), value=ai_date)
+            m_type = st.selectbox("Type / प्रकार", ["Loading (लदाई)", "Unloading (उतराई)"], index=ai_type_idx)
+            m_party = st.text_input("Party Name / पार्टी का नाम", value=d.get("party_name", ""))
         with c2:
-            m_truck = st.text_input("Truck No. / गाड़ी नंबर")
-            m_item = st.text_input("Item / माल", value="Paddy / Rice")
-            m_bags = st.number_input("Bags / बोरी-कट्टा", min_value=1, value=100)
-            m_wt = st.number_input("Weight (Qtl) / वजन", min_value=0.0, value=50.0)
-        m_rem = st.text_input("Remarks / विवरण")
+            m_truck = st.text_input(req_label("Truck No. / गाड़ी नंबर", d.get("truck_no", "")), value=d.get("truck_no", ""))
+            m_item = st.text_input("Item / माल", value=d.get("item", "") or "Paddy / Rice")
+            m_bags = st.number_input(req_label("Bags / बोरी-कट्टा", d.get("bags", "")), min_value=0, value=ai_bags)
+            m_wt = st.number_input(req_label("Weight (Qtl) / वज़न", d.get("weight", "")), min_value=0.0, value=ai_wt)
+
+        m_rem = st.text_input("Remarks / विवरण", value=d.get("remarks", ""))
+
         if st.form_submit_button("Save Entry / प्रविष्टि सुरक्षित करें", type="primary"):
-            if m_party:
-                append_sheet("loading", [firm_name, str(m_date), st.session_state.user, m_type, m_party.upper(), m_truck.upper(), m_item, int(m_bags), float(m_wt), m_rem])
-                st.success("Saved! / प्रविष्टि दर्ज हो गई है!")
+            missing = []
+            if not str(m_date).strip(): missing.append("Date")
+            if not str(m_truck).strip(): missing.append("Truck No.")
+            if m_bags <= 0: missing.append("Bags")
+            if m_wt <= 0: missing.append("Weight")
+
+            if missing:
+                st.error(f"⚠️ Yeh zaroori details pending hain: **{', '.join(missing)}** — save karne se pehle inhein bharein.")
+            elif m_party:
+                append_sheet("loading", [firm_name, str(m_date), st.session_state.user, m_type, m_party.upper(), m_truck.upper(), m_item, m_bags, m_wt, m_rem])
+                st.success("✅ Loading/Unloading entry Google Sheet mein save ho gayi!")
+                st.session_state.lu_ai_data = {}
+                st.rerun()
             else:
-                st.error("Party Name required.")
+            st.warning("Party Name / पार्टी का नाम bharna zaroori hai.")
+
     df_l = load_sheet("loading", firm_name)
     if not df_l.empty:
         st.dataframe(df_l, use_container_width=True)
-
 def render_labour_portal(firm_name):
     st.subheader(f"👷 {firm_name} — Labour & Thekedar Hisab (लेबर हिसाब)")
     df_lab = load_sheet("labour", firm_name)
