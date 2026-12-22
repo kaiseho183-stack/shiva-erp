@@ -208,20 +208,25 @@ if not st.session_state.user:
             * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein → **Add to Home Screen** par click karein.
             """)
     st.stop()
-# --- Professional Floating Bottom-Right AI Assistant ---
+import time
+
+# --- Professional Floating Bottom-Right AI Assistant (Auto-Reminder + Close) ---
 st.markdown(
     """
     <style>
-    /* Circular Floating Button (Bottom-Right) */
+    /* Gol Chat Icon bottom-right mein fix karne ke liye */
     div[data-testid="stPopover"] {
         position: fixed !important;
         bottom: 24px !important;
         right: 24px !important;
+        left: auto !important;
+        width: auto !important;
         z-index: 9999 !important;
     }
     div[data-testid="stPopover"] > button {
         width: 58px !important;
         height: 58px !important;
+        min-width: 58px !important;
         border-radius: 50% !important;
         padding: 0 !important;
         background: linear-gradient(135deg, #065f46, #047857) !important;
@@ -229,21 +234,19 @@ st.markdown(
         font-size: 26px !important;
         box-shadow: 0 6px 20px rgba(6, 78, 59, 0.45) !important;
         border: 2px solid #ffffff !important;
-        transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
     }
-    div[data-testid="stPopover"] > button:hover {
-        transform: scale(1.08) !important;
-        box-shadow: 0 8px 24px rgba(6, 78, 59, 0.6) !important;
-    }
-    /* Dropdown arrow hide karne ke liye */
+    /* Dropdown arrow hide karein */
     div[data-testid="stPopover"] > button svg {
         display: none !important;
     }
-    /* Chat popup box styling */
+    /* Chat popup size */
     div[data-testid="stPopoverBody"] {
         width: 340px !important;
         border-radius: 16px !important;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2) !important;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22) !important;
         border: 1px solid #e5e7eb !important;
         padding: 12px !important;
     }
@@ -252,9 +255,21 @@ st.markdown(
     unsafe_allow_html=True
 )
 
+if "ai_chat" not in st.session_state:
+    st.session_state.ai_chat = []
+if "ai_last_active" not in st.session_state:
+    st.session_state.ai_last_active = time.time()
+if "ai_reminder_sent" not in st.session_state:
+    st.session_state.ai_reminder_sent = False
+if "ai_chat_ended" not in st.session_state:
+    st.session_state.ai_chat_ended = False
+
 def ask_erp_ai(question_text):
     if not question_text or not question_text.strip():
         return
+    st.session_state.ai_last_active = time.time()
+    st.session_state.ai_reminder_sent = False
+    st.session_state.ai_chat_ended = False
     st.session_state.ai_chat.append({"role": "user", "content": question_text})
     try:
         client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
@@ -276,20 +291,24 @@ def ask_erp_ai(question_text):
         reply = f"AI se connect karne mein dikkat aayi: {e}"
     st.session_state.ai_chat.append({"role": "assistant", "content": reply})
 
-if "ai_chat" not in st.session_state:
-    st.session_state.ai_chat = []
+@st.fragment(run_every=10)
+def ai_chat_timer_view():
+    # Auto reminder (2 min = 120s) & Auto end (3 min = 180s)
+    if st.session_state.ai_chat and not st.session_state.ai_chat_ended:
+        idle = time.time() - st.session_state.ai_last_active
+        if idle >= 180:
+            st.session_state.ai_chat.append({
+                "role": "assistant",
+                "content": "⏱️ Koi jawab na milne par yeh chat session end kar diya gaya hai. Naya sawaal poochhne ke liye message bhejein."
+            })
+            st.session_state.ai_chat_ended = True
+        elif idle >= 120 and not st.session_state.ai_reminder_sent:
+            st.session_state.ai_chat.append({
+                "role": "assistant",
+                "content": "👋 Kya aapko aur koi madad chahiye? Agar 1 minute mein koi reply nahi aata, toh yeh chat end ho jayegi."
+            })
+            st.session_state.ai_reminder_sent = True
 
-with st.popover("🎧", help="AI Help Assistant / सहायता"):
-    col_h1, col_h2 = st.columns([4, 1])
-    with col_h1:
-        st.markdown("### RiceMill AI Help")
-        st.caption("Hindi ya English mein poochein")
-    with col_h2:
-        if st.button("🗑️", key="clear_ai_chat", help="Clear chat"):
-            st.session_state.ai_chat = []
-            st.rerun()
-
-    # Chat messages area
     chat_box = st.container(height=280, border=True)
     with chat_box:
         if not st.session_state.ai_chat:
@@ -298,12 +317,28 @@ with st.popover("🎧", help="AI Help Assistant / सहायता"):
             with st.chat_message(msg["role"]):
                 st.markdown(msg["content"])
 
-    # Mic / Voice Input (Streamlit built-in)
+with st.popover("💬", help="AI Help Assistant / सहायता"):
+    col_h1, col_h2 = st.columns([5, 1])
+    with col_h1:
+        st.markdown("**RiceMill AI Help**")
+        st.caption("Hindi ya English mein poochein")
+    with col_h2:
+        if st.button("✖", key="close_ai_chat", help="Chat band karein"):
+            st.session_state.ai_chat = []
+            st.session_state.ai_reminder_sent = False
+            st.session_state.ai_chat_ended = False
+            st.rerun()
+
+    ai_chat_timer_view()
+
     audio_val = st.audio_input("🎤 Bol kar poochein", key="ai_mic_input")
     if audio_val is not None:
         audio_bytes = audio_val.read()
         if audio_bytes and st.session_state.get("last_audio_len") != len(audio_bytes):
             st.session_state.last_audio_len = len(audio_bytes)
+            st.session_state.ai_last_active = time.time()
+            st.session_state.ai_reminder_sent = False
+            st.session_state.ai_chat_ended = False
             st.session_state.ai_chat.append({"role": "user", "content": "🎤 [Voice Message]"})
             try:
                 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
@@ -321,7 +356,6 @@ with st.popover("🎧", help="AI Help Assistant / सहायता"):
             st.session_state.ai_chat.append({"role": "assistant", "content": reply})
             st.rerun()
 
-    # Enter dabate hi message send hoga
     user_q = st.chat_input("Type karein & Enter dabayein...", key="ai_chat_input")
     if user_q:
         ask_erp_ai(user_q)
