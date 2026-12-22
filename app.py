@@ -214,25 +214,25 @@ import time
 st.markdown(
     """
     <style>
-    /* Gol Chat Icon bottom-right mein fix karne ke liye */
+    /* Gol Chat Icon Streamlit ke bottom badges se UPAR rakhne ke liye */
     div[data-testid="stPopover"] {
         position: fixed !important;
-        bottom: 24px !important;
-        right: 24px !important;
+        bottom: 90px !important;
+        right: 18px !important;
         left: auto !important;
         width: auto !important;
-        z-index: 9999 !important;
+        z-index: 999999 !important;
     }
     div[data-testid="stPopover"] > button {
-        width: 58px !important;
-        height: 58px !important;
-        min-width: 58px !important;
+        width: 56px !important;
+        height: 56px !important;
+        min-width: 56px !important;
         border-radius: 50% !important;
         padding: 0 !important;
         background: linear-gradient(135deg, #065f46, #047857) !important;
         color: #ffffff !important;
-        font-size: 26px !important;
-        box-shadow: 0 6px 20px rgba(6, 78, 59, 0.45) !important;
+        font-size: 25px !important;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
         border: 2px solid #ffffff !important;
         display: flex !important;
         align-items: center !important;
@@ -242,12 +242,12 @@ st.markdown(
     div[data-testid="stPopover"] > button svg {
         display: none !important;
     }
-    /* Chat popup size */
+    /* Chat popup size (mobile-friendly) */
     div[data-testid="stPopoverBody"] {
-        width: 340px !important;
+        width: min(340px, 90vw) !important;
         border-radius: 16px !important;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22) !important;
-        border: 1px solid #e5e7eb !important;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+        border: 1px solid #374151 !important;
         padding: 12px !important;
     }
     </style>
