@@ -117,11 +117,9 @@ if "user" not in st.session_state:
 if not st.session_state.user:
     st.markdown("""
         <style>
-                .stApp {
-            background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url("https://wikimedia.org") !important;
-            background-size: cover !important;
-            background-position: center !important;
-            background-attachment: fixed !important;}
+                        .stApp {
+            background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 100%) !important;
+        }
 
         [data-testid="stForm"] {
             background-color: #ffffff !important;
