@@ -161,27 +161,26 @@ if not st.session_state.user:
     st.markdown("<h1 style='text-align: center; color: #064e3b; font-weight: 800;'>🌾 RiceMill ERP</h1>", unsafe_allow_html=True)
     st.markdown("<p style='text-align: center; color: #374151; font-weight: 600;'>Smart Billing, Stock & Labour Management System</p>", unsafe_allow_html=True)
     col_l1, col_l2, col_l3 = st.columns([1, 2, 1])
-    import base64
 
-try:
-    with open("paddy_bg.png", "rb") as _f:
-        _encoded = base64.b64encode(_f.read()).decode()
-    st.markdown(
-        f"""
-        <style>
-        .stApp {{
-            background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
-                        url("data:image/png;base64,{_encoded}");
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-        }}
-        </style>
-        """,
-        unsafe_allow_html=True
-    )
-except FileNotFoundError:
-    pass
+    try:
+        with open("paddy_bg.png", "rb") as _f:
+            _encoded = base64.b64encode(_f.read()).decode()
+        st.markdown(
+            f"""
+            <style>
+            .stApp {{
+                background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
+                            url("data:image/png;base64,{_encoded}");
+                background-size: cover;
+                background-position: center;
+                background-attachment: fixed;
+            }}
+            </style>
+            """,
+            unsafe_allow_html=True
+        )
+    except FileNotFoundError:
+        pass
 with col_l2:
     with st.form("login_form"):
         sel_user = st.selectbox("Select User / उपयोगकर्ता चुनें", list(USERS.keys()))
