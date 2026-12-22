@@ -157,30 +157,37 @@ if not st.session_state.user:
         }
         </style>
     """, unsafe_allow_html=True)
-    st.markdown("<div style='margin-top: 25px;'></div>", unsafe_allow_html=True)
-    st.markdown("<h1 style='text-align: center; color: #064e3b; font-weight: 800;'>🌾 RiceMill ERP</h1>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align: center; color: #374151; font-weight: 600;'>Smart Billing, Stock & Labour Management System</p>", unsafe_allow_html=True)
-    col_l1, col_l2, col_l3 = st.columns([1, 2, 1])
     @st.cache_data
     def get_bg_base64(image_file):
         with open(image_file, "rb") as f:
             return base64.b64encode(f.read()).decode()
-    
-        _encoded = get_bg_base64("paddy_bg.png")
-    st.markdown(
-        """
-        <style>
-        .stApp {
-            background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
-                        url("https://raw.githubusercontent.com/kaiseho183-stack/shiva-erp/main/paddy_bg.png") !important;
-            background-size: cover !important;
-            background-position: center !important;
-            background-attachment: fixed !important;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True
-    )
+
+    try:
+        _encoded = get_bg_base64("paddy_bg.jpg")
+        st.markdown(
+            f"""
+            <style>
+            [data-testid="stAppViewContainer"], .stApp {{
+                background: linear-gradient(rgba(0, 0, 0, 0.40), rgba(0, 0, 0, 0.40)),
+                            url("data:image/jpeg;base64,{_encoded}") !important;
+                background-size: cover !important;
+                background-position: center !important;
+                background-attachment: fixed !important;
+            }}
+            [data-testid="stHeader"] {{
+                background: transparent !important;
+            }}
+            </style>
+            """,
+            unsafe_allow_html=True
+        )
+    except FileNotFoundError:
+        pass
+
+    st.markdown("<div style='margin-top: 25px;'></div>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align: center; color: #ffffff; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,0.6);'>🌾 RiceMill ERP</h1>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align: center; color: #f3f4f6; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,0.6);'>Smart Billing, Stock & Labour Management System</p>", unsafe_allow_html=True)
+
     col_l1, col_l2, col_l3 = st.columns([1, 2, 1])
     with col_l2:
         with st.form("login_form"):
@@ -194,10 +201,10 @@ if not st.session_state.user:
                     st.rerun()
                 else:
                     st.error("Invalid Password!")
-        with st.expander("📲 Install Mobile App (Android / iPhone)"):
+        with st.expander("📱 Install Mobile App (Android / iPhone)"):
             st.markdown("""
-            * **Android (Chrome):** Upar **3 dots (⋮)** dabayein ➔ **Add to Home screen / Install app** par click karein.
-            * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein ➔ **Add to Home Screen** par click karein.
+            * **Android (Chrome):** Upar **3 dots (⋮)** dabayein → **Add to Home screen / Install app** par click karein.
+            * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein → **Add to Home Screen** par click karein.
             """)
     st.stop()
 @st.cache_data(ttl=60, show_spinner=False)
