@@ -181,6 +181,7 @@ if not st.session_state.user:
         )
     except FileNotFoundError:
         pass
+col_l1, col_l2, col_l3 = st.columns([1, 2, 1])
 with col_l2:
     with st.form("login_form"):
         sel_user = st.selectbox("Select User / उपयोगकर्ता चुनें", list(USERS.keys()))
