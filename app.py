@@ -209,46 +209,73 @@ if not st.session_state.user:
             """)
     st.stop()
 import time
+import html
 
-# --- Professional Floating Bottom-Right AI Assistant (Auto-Reminder + Close) ---
+# --- Modern WhatsApp-Style Floating AI Assistant ---
 st.markdown(
     """
     <style>
-    /* Gol Chat Icon Streamlit ke bottom badges se UPAR rakhne ke liye */
+    /* 1. Bottom-Right Circular Green Floating Button */
     div[data-testid="stPopover"] {
         position: fixed !important;
         bottom: 90px !important;
-        right: 18px !important;
+        right: 20px !important;
         left: auto !important;
         width: auto !important;
         z-index: 999999 !important;
     }
+    div[data-testid="stPopover"] button[kind="secondary"],
     div[data-testid="stPopover"] > button {
-        width: 56px !important;
-        height: 56px !important;
-        min-width: 56px !important;
+        width: 58px !important;
+        height: 58px !important;
+        min-width: 58px !important;
+        max-width: 58px !important;
         border-radius: 50% !important;
         padding: 0 !important;
-        background: linear-gradient(135deg, #065f46, #047857) !important;
+        background: linear-gradient(135deg, #065f46 0%, #10b981 100%) !important;
         color: #ffffff !important;
-        font-size: 25px !important;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
-        border: 2px solid #ffffff !important;
+        font-size: 26px !important;
+        box-shadow: 0 8px 24px rgba(6, 95, 70, 0.45) !important;
+        border: 2.5px solid #ffffff !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
     }
-    /* Dropdown arrow hide karein */
-    div[data-testid="stPopover"] > button svg {
+    /* Dropdown chevron arrow (^ / v) ko poori tarah hatane ke liye */
+    div[data-testid="stPopover"] button svg {
         display: none !important;
     }
-    /* Chat popup size (mobile-friendly) */
+    div[data-testid="stPopover"] button:hover {
+        transform: scale(1.07) !important;
+        transition: all 0.2s ease !important;
+    }
+
+    /* 2. Chat Popup Box */
     div[data-testid="stPopoverBody"] {
-        width: min(340px, 90vw) !important;
-        border-radius: 16px !important;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
-        border: 1px solid #374151 !important;
+        width: min(350px, 92vw) !important;
+        border-radius: 18px !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28) !important;
+        border: 1px solid #d1d5db !important;
+        background: #f8fafc !important;
+    }
+    div[data-testid="stPopoverBody"] > div {
         padding: 12px !important;
+        gap: 0.4rem !important;
+    }
+
+    /* 3. Close (X) button style */
+    .close-btn-wrap button {
+        background: rgba(255, 255, 255, 0.18) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 50% !important;
+        width: 30px !important;
+        height: 30px !important;
+        min-height: 30px !important;
+        padding: 0 !important;
+        font-size: 14px !important;
     }
     </style>
     """,
@@ -293,41 +320,81 @@ def ask_erp_ai(question_text):
 
 @st.fragment(run_every=10)
 def ai_chat_timer_view():
-    # Auto reminder (2 min = 120s) & Auto end (3 min = 180s)
     if st.session_state.ai_chat and not st.session_state.ai_chat_ended:
         idle = time.time() - st.session_state.ai_last_active
         if idle >= 180:
             st.session_state.ai_chat.append({
                 "role": "assistant",
-                "content": "⏱️ Koi jawab na milne par yeh chat session end kar diya gaya hai. Naya sawaal poochhne ke liye message bhejein."
+                "content": "⏱️ Koi jawab na milne par yeh chat end ho gayi hai. Naya sawaal poochhne ke liye message bhejein."
             })
             st.session_state.ai_chat_ended = True
         elif idle >= 120 and not st.session_state.ai_reminder_sent:
             st.session_state.ai_chat.append({
                 "role": "assistant",
-                "content": "👋 Kya aapko aur koi madad chahiye? Agar 1 minute mein koi reply nahi aata, toh yeh chat end ho jayegi."
+                "content": "👋 Kya aapko aur koi madad chahiye? 1 minute mein reply na milne par chat band ho jayegi."
             })
             st.session_state.ai_reminder_sent = True
 
-    chat_box = st.container(height=280, border=True)
+    chat_box = st.container(height=270, border=False)
     with chat_box:
+        # Welcome bubble
         if not st.session_state.ai_chat:
-            st.info("Namaste! App use karne ya entry karne mein koi bhi madad yahan poochein.")
+            st.markdown(
+                """
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px 14px 14px 4px; padding:10px 13px; margin:4px 0; font-size:13px; color:#1e293b; box-shadow:0 1px 3px rgba(0,0,0,0.06); line-height:1.45;">
+                    <b>Namaste! 🙏</b><br>
+                    RiceMill ERP use karne ya entry karne mein koi bhi madad yahan Hindi ya English mein poochein.
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+        # Styled Chat Bubbles
         for msg in st.session_state.ai_chat:
-            with st.chat_message(msg["role"]):
-                st.markdown(msg["content"])
+            safe_text = html.escape(msg["content"]).replace("\n", "<br>")
+            if msg["role"] == "user":
+                st.markdown(
+                    f"""
+                    <div style="display:flex; justify-content:flex-end; margin:6px 0;">
+                        <div style="background:linear-gradient(135deg,#065f46,#059669); color:#ffffff; border-radius:14px 14px 4px 14px; padding:8px 12px; max-width:85%; font-size:13px; line-height:1.4; box-shadow:0 2px 6px rgba(6,95,70,0.2);">
+                            {safe_text}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+            else:
+                st.markdown(
+                    f"""
+                    <div style="display:flex; justify-content:flex-start; margin:6px 0;">
+                        <div style="background:#ffffff; color:#1e293b; border:1px solid #e2e8f0; border-radius:14px 14px 14px 4px; padding:8px 12px; max-width:88%; font-size:13px; line-height:1.45; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+                            {safe_text}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
 
-with st.popover("💬", help="AI Help Assistant / सहायता"):
+with st.popover("💬", help="AI Help Assistant"):
+    # Modern Green Header Banner
     col_h1, col_h2 = st.columns([5, 1])
     with col_h1:
-        st.markdown("**RiceMill AI Help**")
-        st.caption("Hindi ya English mein poochein")
+        st.markdown(
+            """
+            <div style="background:linear-gradient(135deg,#064e3b,#047857); padding:10px 14px; border-radius:12px; color:#ffffff; margin-bottom:6px;">
+                <div style="font-size:15px; font-weight:700; line-height:1.2;">🌾 RiceMill AI Help</div>
+                <div style="font-size:11px; color:#a7f3d0; margin-top:2px;">● Online • Hindi / English</div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
     with col_h2:
+        st.markdown('<div class="close-btn-wrap">', unsafe_allow_html=True)
         if st.button("✖", key="close_ai_chat", help="Chat band karein"):
             st.session_state.ai_chat = []
             st.session_state.ai_reminder_sent = False
             st.session_state.ai_chat_ended = False
             st.rerun()
+        st.markdown('</div>', unsafe_allow_html=True)
 
     ai_chat_timer_view()
 
