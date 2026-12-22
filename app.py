@@ -116,7 +116,7 @@ if not st.session_state.user:
     st.markdown("""
         <style>
         .stApp {
-            background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url("https://wikimedia.org");
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.90), rgba(180, 83, 9, 0.80));
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
@@ -144,7 +144,6 @@ if not st.session_state.user:
     st.markdown("<div style='margin-top: 25px;'></div>", unsafe_allow_html=True)
     st.markdown("<h1 style='text-align: center; color: #ffffff; text-shadow: 2px 2px 8px rgba(0,0,0,0.8);'>🌾 RiceMill ERP</h1>", unsafe_allow_html=True)
     st.markdown("<p style='text-align: center; color: #fef08a; font-weight: 600; text-shadow: 1px 1px 6px rgba(0,0,0,0.8);'>Smart Billing, Stock & Labour Management System</p>", unsafe_allow_html=True)
- color: #1f2937; font-weight: 600;'>Smart Billing, Stock & Labour Management System</p>", unsafe_allow_html=True)
     col_l1, col_l2, col_l3 = st.columns([1, 1.5, 1])
     with col_l2:
         with st.form("login_form"):
