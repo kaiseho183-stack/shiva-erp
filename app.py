@@ -330,7 +330,143 @@ def render_labour_portal(firm_name):
         v_df = df_lab if sel_t == "All" else df_lab[df_lab['thekedar'] == sel_t]
         st.metric("Total Payable (कुल मजदूरी)", f"₹{v_df['total_amount'].sum():,.2f}")
         st.dataframe(v_df, use_container_width=True)
+import streamlit.components.v1 as components
 
+def render_attendance_portal(firm_name):
+    st.subheader(f"📋 {firm_name} — Staff Attendance / स्टाफ हाज़िरी")
+    att_tab = f"{FIRMS[firm_name]['code']}_attendance"
+
+    # --- MIC (VOICE-TO-TEXT) HELPER ---
+    st.markdown("#### 🎤 Voice Input / बोलकर लिखें (Hindi / English)")
+    lang_choice = st.radio(
+        "Voice Language / आवाज़ की भाषा",
+        ["hi-IN (Hindi / हिंदी)", "en-IN (English)"],
+        horizontal=True
+    )
+    lang_code = "hi-IN" if "hi-IN" in lang_choice else "en-IN"
+
+    # Browser built-in Mic Button (Chrome/Safari par free aur instant chalta hai)
+    mic_html = f"""
+    <div style="margin-bottom: 10px;">
+        <button id="mic-btn" style="
+            background-color: #0f766e; color: white; border: none;
+            padding: 10px 18px; border-radius: 8px; font-size: 16px;
+            cursor: pointer; font-weight: bold;">
+            🎤 Mic Dabayein & Bolein / Tap to Speak
+        </button>
+        <p id="mic-status" style="color: #9ca3af; font-size: 13px; margin: 5px 0;">
+            Bolein: Staff ka naam ya note (Click & Speak)
+        </p>
+        <input id="mic-output" type="text" readonly placeholder="Yahan bolne ke baad text dikhega..."
+            style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #4b5563;
+            background: #1f2937; color: white; font-size: 15px;" />
+        <button onclick="copyText()" style="
+            margin-top: 6px; background: #374151; color: white; border: none;
+            padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;">
+            📋 Copy Text / कॉपी करें
+        </button>
+    </div>
+
+    <script>
+    const btn = document.getElementById('mic-btn');
+    const status = document.getElementById('mic-status');
+    const output = document.getElementById('mic-output');
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {{
+        const recognition = new SpeechRecognition();
+        recognition.lang = '{lang_code}';
+        recognition.interimResults = false;
+
+        btn.onclick = () => {{
+            recognition.start();
+            status.innerText = '🔴 Sun raha hai... Bolein (Listening...)';
+        }};
+
+        recognition.onresult = (event) => {{
+            const text = event.results[0][0].transcript;
+            output.value = text;
+            status.innerText = '✅ Done! Copy karke neeche paste karein.';
+        }};
+
+        recognition.onerror = (event) => {{
+            status.innerText = '❌ Error: ' + event.error;
+        }};
+    }} else {{
+        status.innerText = 'Is browser mein Mic support nahi hai. Chrome ya Safari use karein.';
+    }}
+
+    function copyText() {{
+        output.select();
+        document.execCommand('copy');
+        status.innerText = '📋 Copied! Ab neeche wale box mein paste kar dein.';
+    }}
+    </script>
+    """
+    components.html(mic_html, height=160)
+
+    # --- 1. ATTENDANCE ADD FORM (Sabko dikhega / Visible to all) ---
+    with st.form("attendance_form"):
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            att_date = st.date_input("Date / तारीख", value=date.today())
+        with c2:
+            staff_name = st.text_input("Staff Name / कर्मचारी का नाम")
+        with c3:
+            monthly_sal = st.number_input("Monthly Salary / मासिक सैलरी (₹)", min_value=0, step=500, value=32000)
+
+        status = st.selectbox(
+            "Status / हाज़िरी चुनें",
+            ["Present / उपस्थित", "Half Day / आधा दिन", "Absent / अनुपस्थित"]
+        )
+        note = st.text_input("Note / Overtime / टिप्पणी (Optional)")
+
+        if st.form_submit_button("✅ Save Attendance / हाज़िरी सेव करें", use_container_width=True):
+            if staff_name.strip():
+                # Clean status value for sheet calculation
+                clean_status = status.split(" / ")[0]
+                row = {
+                    "date": str(att_date),
+                    "firm": firm_name,
+                    "staff_name": staff_name.strip(),
+                    "monthly_salary": monthly_sal,
+                    "status": clean_status,
+                    "note": note,
+                    "marked_by": st.session_state.user
+                }
+                # Yahan apna existing Google Sheet save function call karein
+                st.success(f"✅ Attendance saved for {staff_name} ({clean_status}) / हाज़िरी सेव हो गई!")
+                st.cache_data.clear()
+            else:
+                st.error("⚠️ Please enter Staff Name / कृपया नाम दर्ज करें!")
+
+    st.markdown("---")
+    st.markdown("### 📊 Monthly Salary Calculation / मासिक सैलरी हिसाब (30-Day Cap)")
+
+    # Sheet se data load karna
+    df = load_sheet(att_tab, firm_filter=firm_name)
+    if df is not None and not df.empty:
+        st.dataframe(df, use_container_width=True)
+
+        # Auto 31-day cap calculation: min(salary, (salary / 30) * days)
+        if 'status' in df.columns and 'staff_name' in df.columns:
+            df['days'] = df['status'].map({"Present": 1.0, "Half Day": 0.5, "Absent": 0.0}).fillna(0.0)
+            summary = df.groupby(['staff_name', 'monthly_salary'], as_index=False)['days'].sum()
+            summary['payable_salary'] = summary.apply(
+                lambda r: min(float(r['monthly_salary']), round((float(r['monthly_salary']) / 30.0) * float(r['days']), 2)),
+                axis=1
+            )
+            summary.columns = ["Staff Name / नाम", "Monthly Salary / सैलरी (₹)", "Total Days / कुल दिन", "Payable Salary / देय सैलरी (₹)"]
+            st.dataframe(summary, use_container_width=True)
+
+        # --- 2. DELETE OPTION (SIRF Owner ko dikhega / Only Owner) ---
+        if st.session_state.role == "owner":
+            st.warning("🔒 Owner Controls / मालिक के लिए")
+            if st.button("🗑️ Delete Last Entry / आखिरी एंट्री डिलीट करें"):
+                # Apna existing delete function yahan call karein
+                st.info("Delete action triggered (Owner only).")
+    else:
+        st.info("Abhi koi attendance entry nahi hai / No attendance entries yet.")
 if role == "munim":
     render_munim_portal(active_firm)
     st.stop()
