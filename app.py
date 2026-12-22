@@ -1,58 +1,107 @@
 import streamlit as st
 import pandas as pd
 import requests
+import json
 from datetime import date
 from num2words import num2words
 import openpyxl
 import pdfplumber
 import io
 
-st.set_page_config(page_title="SHIVA ENTERPRISES | Enterprise ERP", page_icon="🌾", layout="wide")
+st.set_page_config(page_title="SHIVA GROUP | Multi-Firm ERP", page_icon="🌾", layout="wide")
 
-APP_PASSWORD = "shiva2026"
-SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzacdy75-J8n2hvu-U5Lx3PgxO1WhbsAbouhqRLc_q-rQeQpwUNP_8zHtIbYxbyVwGy/exec"
+SHEET_API_URL = https://script.google.com/macros/s/AKfycbzacdy75-J8n2hvu-U5Lx3PgxO1WhbsAbouhqRLc_q-rQeQpwUNP_8zHtIbYxbyVwGy/exec
 
+USERS = {
+    "Birbal Sharma (Owner)": ("birbal2026", "owner"),
+    "Vivek Sharma (Owner)": ("vivek2026", "owner"),
+    "Rajesh (Accountant)": ("rajesh2026", "accountant"),
+    "Anil (Accountant)": ("anil2026", "accountant"),
+    "Pardeep (Munim)": ("pardeep2026", "munim"),
+    "Ravi (Munim)": ("ravi2026", "munim"),
+    "Labour / Contractor": ("labour2026", "labour")
+}
 
-if "authenticated" not in st.session_state:
-    st.session_state.authenticated = False
+FIRMS = {
+    "SHIVA ENTERPRISES": {
+        "code": "SE", "prefix": "SE/2026-27/", "addr": "Rice Mill - Ladwa Road Village Sirsma",
+        "tax_id": "GSTIN:- 06ARCPS1616F2Z1", "bank": "Bank: PUNJAB NATIONAL BANK, THANESAR",
+        "ac": "A/C No. 0873008710003326", "ifsc": "IFSC Code:- PUNB0087300",
+        "from": "Ladwa Road Village, Sirsma", "sign": "For SHIVA ENTERPRISES"
+    },
+    "SHIVA AGRO": {
+        "code": "SA", "prefix": "SA/2026-27/", "addr": "Anaj Mandi Lukhi, Distt. Kurukshetra",
+        "tax_id": "PAN: MYAPS4685M", "bank": "Bank: UNION BANK OF INDIA",
+        "ac": "A/C No. 386201010075803", "ifsc": "IFSC Code:- UBIN0538621",
+        "from": "Anaj Mandi Lukhi", "sign": "For SHIVA AGRO"
+    },
+    "RADHEY AGRO INDUSTRIES": {
+        "code": "RAI", "prefix": "RAI/2026-27/", "addr": "Salarpur Road, Kurukshetra",
+        "tax_id": "PAN:- AQPPS9253C", "bank": "Bank: PUNJAB NATIONAL BANK, THANESAR",
+        "ac": "A/C No. 0873008710004033", "ifsc": "IFSC Code:- PUNB0087300",
+        "from": "Ladwa Road MATHANA", "sign": "For Radhey Agro Industries"
+    }
+}
 
-if not st.session_state.authenticated:
-    st.markdown("<h2 style='text-align: center;'>🌾 SHIVA ENTERPRISES</h2>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align: center; color: gray;'>Enterprise Accounting & Billing Portal</p>", unsafe_allow_html=True)
+LABOUR_RATES = {
+    "Jeeri Ladai / जीरी लदाई": {"Katta (कट्टा)": 3.00, "Bori (बोरी)": 3.70},
+    "Jeeri Utrai / जीरी उतराई": {"Katta (कट्टा)": 3.00, "Bori (बोरी)": 3.70},
+    "Paddy Cup, Dhang, Silai, Dara, Bharai etc. / जीरी कप, ढांग, सिलाई, दरा, भराई": {"Katta (कट्टा)": 10.50, "Bori (बोरी)": 12.00},
+    "Chawal Ladai / चावल लदाई": {"Standard": 3.70},
+    "Chawal Utrai / चावल उतराई": {"Standard": 3.70},
+    "Polish Silai + Ladai / पॉलिश सिलाई + लदाई": {"Standard": 4.50},
+    "Chawal Bharai, Silai, Dhang / चावल भराई, सिलाई, ढांग": {"Standard": 6.80},
+    "Ganth Utrai (Unloading) / गांठ उतराई": {"Standard": 60.00},
+    "Ganth Loading / गांठ लदाई": {"Standard": 60.00},
+    "Chawal Dara / चावल दरा": {"Standard": 3.70},
+    "Chawal Govt. Complete / चावल Govt. Complete": {"Standard": 8.80},
+    "Crate Loading / कैरेट लदाई": {"Standard": 5.00},
+    "Crate Unloading / कैरेट उतराई": {"Standard": 5.00},
+    "Fak Bharai, Silai, Stack / फक भराई, सिलाई, स्टैक": {"Standard": 7.00},
+    "Bundle Ladai / बंडल लदाई": {"Standard": 3.00},
+    "Bundle Utrai / बंडल उतराई": {"Standard": 3.00},
+    "Chawal Katta Packing 25kg (Bharai, Tulai, Cup, Ladai)": {"25kg Katta": 5.50}
+}
+
+if "user" not in st.session_state:
+    st.session_state.user = None
+    st.session_state.role = None
+
+if not st.session_state.user:
+    st.markdown("<h2 style='text-align: center;'>🌾 SHIVA GROUP — Enterprise ERP</h2>", unsafe_allow_html=True)
     col_l1, col_l2, col_l3 = st.columns([1, 1.5, 1])
     with col_l2:
         with st.form("login_form"):
-            pwd = st.text_input("Access Password (Press Enter to Login)", type="password")
-            if st.form_submit_button("Sign In", use_container_width=True, type="primary"):
-                if pwd == APP_PASSWORD:
-                    st.session_state.authenticated = True
+            sel_user = st.selectbox("Select User / उपयोगकर्ता चुनें", list(USERS.keys()))
+            pwd = st.text_input("Password (Press Enter to Login)", type="password")
+            if st.form_submit_button("Sign In / प्रवेश करें", use_container_width=True, type="primary"):
+                correct_pwd, role = USERS[sel_user]
+                if pwd == correct_pwd:
+                    st.session_state.user = sel_user
+                    st.session_state.role = role
                     st.rerun()
                 else:
-                    st.error("Invalid Access Password.")
+                    st.error("Invalid Password!")
     st.stop()
 
-def load_sheet(sheet_name):
+def load_sheet(sheet_name, firm_filter=None):
     try:
         res = requests.get(SHEET_API_URL, params={"action": "read", "sheet": sheet_name}, timeout=15)
         data = res.json()
         if len(data) > 1:
-            return pd.DataFrame(data[1:], columns=data[0])
-        elif len(data) == 1:
-            return pd.DataFrame(columns=data[0])
-    except Exception as e:
-        st.error(f"Sheet connection error: {e}")
+            df = pd.DataFrame(data[1:], columns=data[0])
+            if firm_filter and 'firm' in df.columns:
+                return df[df['firm'] == firm_filter].reset_index(drop=True)
+            return df
+    except Exception:
+        pass
     return pd.DataFrame()
 
 def append_sheet(sheet_name, row_list):
-    import json
-    res = requests.get(SHEET_API_URL, params={"action": "append", "sheet": sheet_name, "row": json.dumps(row_list)}, timeout=15)
-    if res.status_code != 200 or "OK" not in res.text:
-        st.error(f"Sheet Error: {res.text}")
+    requests.get(SHEET_API_URL, params={"action": "append", "sheet": sheet_name, "row": json.dumps(row_list)}, timeout=15)
 
-def delete_bill_sheet(inv_no):
-    requests.get(SHEET_API_URL, params={"action": "delete_bill", "sheet": "bills", "inv_no": inv_no}, timeout=15)
-
-
+def delete_bill_sheet(sheet_name, inv_no):
+    requests.get(SHEET_API_URL, params={"action": "delete_bill", "sheet": sheet_name, "inv_no": inv_no}, timeout=15)
 def amount_in_words(num):
     return num2words(int(round(num)), lang='en_IN').capitalize() + " only"
 
@@ -63,9 +112,19 @@ def safe_write(ws, coord, val):
             return
     ws[coord] = val
 
-def generate_shiva_excel(data):
+def generate_shiva_excel(data, firm_name):
+    f = FIRMS[firm_name]
     wb = openpyxl.load_workbook("template.xlsx")
     ws = wb["BILL"] if "BILL" in wb.sheetnames else wb.active
+    safe_write(ws, 'B2', firm_name)
+    safe_write(ws, 'B3', f['addr'])
+    safe_write(ws, 'G6', f['tax_id'])
+    safe_write(ws, 'H13', f['bank'])
+    safe_write(ws, 'H14', f['ac'])
+    safe_write(ws, 'H15', f['ifsc'])
+    safe_write(ws, 'C17', f['from'])
+    safe_write(ws, 'J45', f['sign'])
+
     safe_write(ws, 'C9', data['party_name'])
     addr_lines = [line.strip() for line in str(data['address']).split('\n') if line.strip()]
     safe_write(ws, 'C10', addr_lines[0] if len(addr_lines) > 0 else "")
@@ -99,187 +158,201 @@ def generate_shiva_excel(data):
     wb.save(out)
     return out.getvalue()
 
-def parse_pdf_statement(file):
-    rows = []
-    with pdfplumber.open(file) as pdf:
-        for page in pdf.pages:
-            table = page.extract_table()
-            if table:
-                for row in table:
-                    clean_row = [cell.replace('\n', ' ').strip() if cell else "" for cell in row]
-                    if any(clean_row):
-                        rows.append(clean_row)
-    return pd.DataFrame(rows) if rows else pd.DataFrame()
+st.sidebar.success(f"👤 {st.session_state.user}")
+active_firm = st.sidebar.selectbox("🏢 Select Firm / फर्म चुनें", list(FIRMS.keys()))
+f_code = FIRMS[active_firm]["code"]
+if st.sidebar.button("Logout / बाहर निकलें"):
+    st.session_state.user = None
+    st.rerun()
 
-def generate_tally_xml(bills_df):
-    xml = "<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>"
-    for _, r in bills_df.iterrows():
-        dt = str(r['inv_date']).replace("-", "")
-        xml += f"<TALLYMESSAGE><VOUCHER VCHTYPE='Sales' ACTION='Create'><DATE>{dt}</DATE><VOUCHERNUMBER>{r['inv_no']}</VOUCHERNUMBER><PARTYLEDGERNAME>{r['party_name']}</PARTYLEDGERNAME><ALLLEDGERENTRIES.LIST><LEDGERNAME>{r['party_name']}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>-{r['total_amount']}</AMOUNT></ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>Sales Account</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>{r['total_amount']}</AMOUNT></ALLLEDGERENTRIES.LIST></VOUCHER></TALLYMESSAGE>"
-    xml += "</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>"
-    return xml.encode('utf-8')
+role = st.session_state.role
 
-TEXT = {
-    "English": {
-        "title": "SHIVA ENTERPRISES — Enterprise ERP",
-        "nav": ["Create Tax Invoice", "Banking & PDF Statement", "Party Ledger & Invoices", "AI Financial Assistant", "Tally & Data Backup"],
-        "inv_hdr": "Generate New Cash / Credit Tax Invoice",
-        "inv_no": "Invoice Number", "inv_date": "Invoice Date", "mode": "Payment Terms",
-        "p_name": "Customer / Party Name", "p_addr": "Billing Address (Line by line)",
-        "s_code": "State Code", "gstin": "Party GSTIN", "dest": "Destination / Station To",
-        "truck": "Vehicle / Truck No.", "item": "Item Description & HSN",
-        "bags": "Total Bags", "wt": "Net Weight (Qtl)", "rate": "Rate per Qtl (₹)",
-        "tax": "GST Applicability", "save_btn": "Save Invoice & Generate Excel",
-        "bank_hdr": "Bank Receipts & PDF Statement Reconciliation",
-        "ledger_hdr": "Customer Ledger & Invoice Archive",
-        "ai_hdr": "AI Financial Analyst & Smart Assistant",
-        "tally_hdr": "Tally Prime XML & Master Backup"
-    },
-    "हिंदी": {
-        "title": "शिवा एंटरप्राइजेज — एकाउंटिंग एवं बिलिंग प्रणाली",
-        "nav": ["नया इनवॉइस बनाएं", "बैंक एवं PDF स्टेटमेंट", "पार्टी खाता बही (लेजर)", "AI वित्तीय सहायक", "टैली एवं डेटा बैकअप"],
-        "inv_hdr": "नया कैश / क्रेडिट टैक्स इनवॉइस तैयार करें",
-        "inv_no": "इनवॉइस संख्या", "inv_date": "इनवॉइस दिनांक", "mode": "भुगतान का प्रकार",
-        "p_name": "पार्टी का नाम", "p_addr": "पार्टी का पता (प्रत्येक पंक्ति अलग लिखें)",
-        "s_code": "राज्य कोड", "gstin": "पार्टी GSTIN", "dest": "गंतव्य स्थान (Station To)",
-        "truck": "वाहन / ट्रक संख्या", "item": "वस्तु का विवरण एवं HSN",
-        "bags": "कुल बैग (Bags)", "wt": "शुद्ध वजन (क्विंटल)", "rate": "दर प्रति क्विंटल (₹)",
-        "tax": "GST कर श्रेणी", "save_btn": "इनवॉइस सुरक्षित करें और Excel बनाएं",
-        "bank_hdr": "बैंक प्राप्तियां एवं PDF स्टेटमेंट मिलान",
-        "ledger_hdr": "पार्टी खाता बही एवं इनवॉइस रिकॉर्ड",
-        "ai_hdr": "AI वित्तीय विश्लेषक एवं स्मार्ट सहायक",
-        "tally_hdr": "टैली प्राइम XML एवं डेटा बैकअप"
-    }
-}
-lang = st.sidebar.selectbox("🌐 Language / भाषा", ["English", "हिंदी"])
-T = TEXT[lang]
+def render_munim_portal(firm_name):
+    st.subheader(f"🚛 {firm_name} — Loading / Unloading (लोडिंग / उतराई)")
+    with st.form("munim_form"):
+        c1, c2 = st.columns(2)
+        with c1:
+            m_date = st.date_input("Date / दिनांक", value=date.today())
+            m_type = st.selectbox("Type / प्रकार", ["Loading (लदाई)", "Unloading (उतराई)"])
+            m_party = st.text_input("Party Name / पार्टी का नाम")
+        with c2:
+            m_truck = st.text_input("Truck No. / गाड़ी नंबर")
+            m_item = st.text_input("Item / माल", value="Paddy / Rice")
+            m_bags = st.number_input("Bags / बोरी-कट्टा", min_value=1, value=100)
+            m_wt = st.number_input("Weight (Qtl) / वजन", min_value=0.0, value=50.0)
+        m_rem = st.text_input("Remarks / विवरण")
+        if st.form_submit_button("Save Entry / प्रविष्टि सुरक्षित करें", type="primary"):
+            if m_party:
+                append_sheet("loading", [firm_name, str(m_date), st.session_state.user, m_type, m_party.upper(), m_truck.upper(), m_item, int(m_bags), float(m_wt), m_rem])
+                st.success("Saved! / प्रविष्टि दर्ज हो गई है!")
+            else:
+                st.error("Party Name required.")
+    df_l = load_sheet("loading", firm_name)
+    if not df_l.empty:
+        st.dataframe(df_l, use_container_width=True)
 
-st.title(f"🌾 {T['title']}")
-menu = st.sidebar.radio("Navigation", T["nav"])
+def render_labour_portal(firm_name):
+    st.subheader(f"👷 {firm_name} — Labour & Thekedar Hisab (लेबर हिसाब)")
+    df_lab = load_sheet("labour", firm_name)
+    existing_t = df_lab['thekedar'].unique().tolist() if (not df_lab.empty and 'thekedar' in df_lab.columns) else ["Madho", "Devram Yadav", "Om Prakash Kumar"]
+    c1, c2 = st.columns(2)
+    with c1:
+        l_date = st.date_input("Date / दिनांक", value=date.today())
+        t_choice = st.selectbox("Select Thekedar / ठेकेदार चुनें", ["+ Add New Thekedar (नया नाम जोड़ें)"] + existing_t)
+        thekedar = st.text_input("New Thekedar Name / नए ठेकेदार का नाम") if t_choice == "+ Add New Thekedar (नया नाम जोड़ें)" else t_choice
+    with c2:
+        work_type = st.selectbox("Work Type / काम का प्रकार", list(LABOUR_RATES.keys()))
+        bag_type = st.selectbox("Bag Category / बैग प्रकार", list(LABOUR_RATES[work_type].keys()))
+        rate = LABOUR_RATES[work_type][bag_type]
+        bags = st.number_input("Number of Bags / कुल बैग", min_value=1, value=200)
+        total_amt = round(bags * rate, 2)
+    st.info(f"**Rate:** ₹{rate:.2f} / bag  |  **Total Amount:** ₹{total_amt:,.2f}")
+    l_rem = st.text_input("Truck No. / Remarks / विवरण")
+    if st.button("Save Labour Entry / लेबर एंट्री सेव करें", type="primary"):
+        if thekedar:
+            append_sheet("labour", [firm_name, str(l_date), st.session_state.user, thekedar.strip().title(), work_type, bag_type, int(bags), float(rate), float(total_amt), l_rem])
+            st.success(f"Saved ₹{total_amt:,.2f} for {thekedar} in {firm_name}!")
+    if not df_lab.empty and 'thekedar' in df_lab.columns:
+        df_lab['total_amount'] = pd.to_numeric(df_lab['total_amount'], errors='coerce').fillna(0)
+        sel_t = st.selectbox("Filter Thekedar / ठेकेदार चुनें", ["All"] + df_lab['thekedar'].unique().tolist())
+        v_df = df_lab if sel_t == "All" else df_lab[df_lab['thekedar'] == sel_t]
+        st.metric("Total Payable (कुल मजदूरी)", f"₹{v_df['total_amount'].sum():,.2f}")
+        st.dataframe(v_df, use_container_width=True)
+if role == "munim":
+    render_munim_portal(active_firm)
+    st.stop()
+elif role == "labour":
+    render_labour_portal(active_firm)
+    st.stop()
 
-if menu == T["nav"][0]:
-    st.subheader(T["inv_hdr"])
+bills_tab = f"{f_code}_bills"
+pay_tab = f"{f_code}_payments"
+
+st.title(f"🌾 {active_firm} ({f_code}) — Separate Ledger & ERP")
+menu = st.sidebar.radio("Navigation", ["🧾 Create Tax Invoice", "🏦 Banking & PDF Statement", "📒 Party Ledger", "🚛 Munim Loading Log", "👷 Labour Hisab", "📂 Tally.ERP 9 Data & XML"])
+
+if menu == "🧾 Create Tax Invoice":
+    st.subheader(f"New Invoice — {active_firm} (Sheet: {bills_tab})")
     c1, c2, c3 = st.columns(3)
     with c1:
-        inv_no = st.text_input(T["inv_no"], value="SE/2026-27/180")
-        inv_date = st.date_input(T["inv_date"], value=date.today())
-        mode = st.selectbox(T["mode"], ["CREDIT", "CASH"])
+        inv_no = st.text_input("Invoice No.", value=FIRMS[active_firm]["prefix"] + "001")
+        inv_date = st.date_input("Invoice Date", value=date.today())
+        mode = st.selectbox("Mode", ["CREDIT", "CASH"])
     with c2:
-        party_name = st.text_input(T["p_name"])
-        address = st.text_area(T["p_addr"], height=100)
+        party_name = st.text_input("Party Name")
+        address = st.text_area("Party Address", height=100)
     with c3:
-        state_code = st.text_input(T["s_code"], value="06")
-        gstin = st.text_input(T["gstin"])
-        station_to = st.text_input(T["dest"])
-    st.divider()
+        state_code = st.text_input("State Code", value="06")
+        gstin = st.text_input("Party GSTIN")
+        station_to = st.text_input("Station To")
     c4, c5, c6 = st.columns(3)
     with c4:
-        truck_no = st.text_input(T["truck"])
-        particulars = st.text_input(T["item"], value="RICE S/F HSN CODE 100630")
+        truck_no = st.text_input("Truck No.")
+        particulars = st.text_input("Particulars", value="RICE S/F HSN CODE 100630")
     with c5:
-        bags = st.number_input(T["bags"], min_value=1, value=95)
-        weight = st.number_input(T["wt"], min_value=0.01, value=38.80, format="%.2f")
+        bags = st.number_input("Bags", min_value=1, value=95)
+        weight = st.number_input("Weight (Qtl)", min_value=0.01, value=38.80, format="%.2f")
     with c6:
-        rate = st.number_input(T["rate"], min_value=1.0, value=2060.0, format="%.2f")
-        tax_type = st.selectbox(T["tax"], ["Exempt (0%)", "CGST + SGST (5%)", "IGST (5%)"])
-
+        rate = st.number_input("Rate (₹)", min_value=1.0, value=2060.0, format="%.2f")
+        tax_type = st.selectbox("GST", ["Exempt (0%)", "CGST + SGST (5%)", "IGST (5%)"])
     sub_total = round(weight * rate, 2)
     sgst = cgst = round(sub_total * 0.025, 2) if tax_type == "CGST + SGST (5%)" else 0.0
     igst = round(sub_total * 0.05, 2) if tax_type == "IGST (5%)" else 0.0
     tax_amount = sgst + cgst + igst
     grand_total = round(sub_total + tax_amount)
     words = amount_in_words(grand_total)
-
-    st.info(f"**Taxable Value:** ₹{sub_total:,.2f}  |  **Total Tax:** ₹{tax_amount:,.2f}  |  **Net Invoice Value:** ₹{grand_total:,.2f} ({words})")
-    if st.button(T["save_btn"], type="primary"):
+    st.info(f"**Sub Total:** ₹{sub_total:,.2f} | **Tax:** ₹{tax_amount:,.2f} | **Grand Total:** ₹{grand_total:,.2f} ({words})")
+    if st.button("Save Invoice & Generate Excel", type="primary"):
         if party_name:
-            row_data = [inv_no, str(inv_date), mode, party_name.upper(), address, state_code, gstin.upper(), station_to.upper(), truck_no.upper(), particulars, int(bags), float(weight), float(rate), tax_type, float(tax_amount), float(grand_total)]
-            append_sheet("bills", row_data)
-            st.success(f"Invoice {inv_no} permanently saved to Google Sheets!")
+            append_sheet(bills_tab, [inv_no, str(inv_date), mode, party_name.upper(), address, state_code, gstin.upper(), station_to.upper(), truck_no.upper(), particulars, int(bags), float(weight), float(rate), tax_type, float(tax_amount), float(grand_total)])
+            st.success(f"Saved {inv_no} directly to {bills_tab}!")
             b_data = {'inv_no': inv_no, 'inv_date': inv_date.strftime("%d/%b/%Y"), 'mode': mode, 'party_name': party_name.upper(), 'address': address, 'state_code': state_code, 'gstin': gstin.upper(), 'station_to': station_to.upper(), 'truck_no': truck_no.upper(), 'particulars': particulars, 'bags': bags, 'weight': weight, 'rate': rate, 'sub_total': sub_total, 'sgst': sgst, 'cgst': cgst, 'igst': igst, 'grand_total': grand_total, 'words': words}
-            safe_n = inv_no.replace("/", "_")
-            st.download_button("📥 Download Official Excel Invoice (.xlsx)", data=generate_shiva_excel(b_data), file_name=f"Bill_{safe_n}.xlsx", type="primary")
-        else:
-            st.error("Party Name is required.")
+            st.download_button("📥 Download Excel Bill", data=generate_shiva_excel(b_data, active_firm), file_name=f"Bill_{inv_no.replace('/', '_')}.xlsx", type="primary")
 
-elif menu == T["nav"][1]:
-    st.subheader(T["bank_hdr"])
-    tab1, tab2 = st.tabs(["Direct Receipt Entry", "Upload Bank Statement (PDF / Excel / CSV)"])
+elif menu == "🏦 Banking & PDF Statement":
+    st.subheader(f"Banking — {active_firm} (Sheet: {pay_tab})")
+    tab1, tab2 = st.tabs(["Record Receipt", "Upload Bank PDF / Excel"])
     with tab1:
-        bills_df = load_sheet("bills")
-        parties = bills_df['party_name'].unique().tolist() if not bills_df.empty else ["No Parties Recorded"]
-        with st.form("payment_form"):
-            p_date = st.date_input("Transaction Date", value=date.today())
-            p_party = st.selectbox("Select Party", parties)
-            p_amount = st.number_input("Amount Received (₹)", min_value=1.0, format="%.2f")
-            p_bank = st.selectbox("Account / Mode", ["PNB Thanesar (0873008710003326)", "Cash", "Other Bank"])
-            p_remarks = st.text_input("UTR / Reference / Remarks")
-            if st.form_submit_button("Record Receipt", type="primary"):
-                append_sheet("payments", [str(p_date), p_party, float(p_amount), p_bank, p_remarks])
-                st.success(f"Receipt of ₹{p_amount:,.2f} credited to {p_party} in Google Sheets.")
+        bills_df = load_sheet(bills_tab)
+        parties = bills_df['party_name'].unique().tolist() if not bills_df.empty else ["No Parties"]
+        with st.form("pay_f"):
+            p_date = st.date_input("Date", value=date.today())
+            p_party = st.selectbox("Party", parties)
+            p_amt = st.number_input("Amount (₹)", min_value=1.0)
+            p_bank = st.text_input("Bank Account", value=FIRMS[active_firm]["bank"])
+            p_rem = st.text_input("UTR / Remarks")
+            if st.form_submit_button("Save Receipt", type="primary"):
+                append_sheet(pay_tab, [str(p_date), p_party, float(p_amt), p_bank, p_rem])
+                st.success(f"Receipt saved directly to {pay_tab}!")
     with tab2:
-        up_file = st.file_uploader("Choose Bank Statement File", type=["pdf", "xlsx", "xls", "csv"])
-        if up_file:
-            df_bank = parse_pdf_statement(up_file) if up_file.name.lower().endswith('.pdf') else (pd.read_csv(up_file) if up_file.name.lower().endswith('.csv') else pd.read_excel(up_file))
-            if not df_bank.empty:
-                st.dataframe(df_bank, use_container_width=True)
+        up_f = st.file_uploader("Upload Statement (PDF/Excel/CSV)", type=["pdf", "xlsx", "xls", "csv"])
+        if up_f:
+            if up_f.name.lower().endswith('.pdf'):
+                rows = []
+                with pdfplumber.open(up_f) as pdf:
+                    for page in pdf.pages:
+                        t = page.extract_table()
+                        if t:
+                            rows.extend([[c.replace('\n', ' ').strip() if c else "" for c in r] for r in t if any(r)])
+                st.dataframe(pd.DataFrame(rows), use_container_width=True)
+            else:
+                st.dataframe(pd.read_csv(up_f) if up_f.name.endswith('.csv') else pd.read_excel(up_f), use_container_width=True)
 
-elif menu == T["nav"][2]:
-    st.subheader(T["ledger_hdr"])
-    bills_df = load_sheet("bills")
-    pay_df = load_sheet("payments")
+elif menu == "📒 Party Ledger":
+    st.subheader(f"Party Ledger — {active_firm} ({bills_tab} & {pay_tab})")
+    bills_df = load_sheet(bills_tab)
+    pay_df = load_sheet(pay_tab)
     if not bills_df.empty:
         bills_df['total_amount'] = pd.to_numeric(bills_df['total_amount'], errors='coerce').fillna(0)
-        selected_party = st.selectbox("Select Party Account", bills_df['party_name'].unique())
-        p_bills = bills_df[bills_df['party_name'] == selected_party]
-        p_pays = pay_df[pay_df['party_name'] == selected_party] if not pay_df.empty else pd.DataFrame()
-        total_billed = p_bills['total_amount'].sum()
-        total_paid = pd.to_numeric(p_pays['amount'], errors='coerce').fillna(0).sum() if not p_pays.empty else 0.0
+        sel_p = st.selectbox("Select Party", bills_df['party_name'].unique())
+        pb = bills_df[bills_df['party_name'] == sel_p]
+        pp = pay_df[pay_df['party_name'] == sel_p] if not pay_df.empty else pd.DataFrame()
+        tot_b = pb['total_amount'].sum()
+        tot_p = pd.to_numeric(pp['amount'], errors='coerce').fillna(0).sum() if not pp.empty else 0.0
         c1, c2, c3 = st.columns(3)
-        c1.metric("Total Billed Value", f"₹{total_billed:,.2f}")
-        c2.metric("Total Amount Received", f"₹{total_paid:,.2f}")
-        c3.metric("Net Outstanding Balance", f"₹{total_billed - total_paid:,.2f}")
-        for idx, row in p_bills.iterrows():
-            st.markdown(f"**Invoice:** `{row['inv_no']}` | **Date:** {row['inv_date']} | **Vehicle:** {row['truck_no']} | **Bags:** {row['bags']} | **Amount:** ₹{row['total_amount']:,.2f}")
+        c1.metric("Total Billed", f"₹{tot_b:,.2f}")
+        c2.metric("Total Received", f"₹{tot_p:,.2f}")
+        c3.metric("Balance Pending", f"₹{tot_b - tot_p:,.2f}")
+        for idx, row in pb.iterrows():
+            st.write(f"**{row['inv_no']}** | {row['inv_date']} | Truck: {row['truck_no']} | ₹{row['total_amount']:,.2f}")
             sub_t = round(float(row['weight']) * float(row['rate']), 2)
             b_data = {'inv_no': row['inv_no'], 'inv_date': row['inv_date'], 'mode': row['mode'], 'party_name': row['party_name'], 'address': row['address'], 'state_code': row['state_code'], 'gstin': row['gstin'], 'station_to': row['station_to'], 'truck_no': row['truck_no'], 'particulars': row['particulars'], 'bags': int(float(row['bags'])), 'weight': float(row['weight']), 'rate': float(row['rate']), 'sub_total': sub_t, 'sgst': 0, 'cgst': 0, 'igst': 0, 'grand_total': row['total_amount'], 'words': amount_in_words(row['total_amount'])}
-            safe_name = str(row['inv_no']).replace("/", "_")
-            col_a, col_b = st.columns([2, 6])
-            with col_a:
-                st.download_button(f"📥 Download {row['inv_no']}", data=generate_shiva_excel(b_data), file_name=f"Bill_{safe_name}.xlsx", key=f"dl_{idx}", type="primary")
-            with col_b:
-                if st.button(f"🗑️ Remove {row['inv_no']}", key=f"del_{idx}"):
-                    delete_bill_sheet(row['inv_no'])
+            col1, col2 = st.columns([2, 6])
+            with col1:
+                st.download_button(f"📥 Excel {row['inv_no']}", data=generate_shiva_excel(b_data, active_firm), file_name=f"Bill_{str(row['inv_no']).replace('/', '_')}.xlsx", key=f"d_{idx}", type="primary")
+            with col2:
+                if st.button(f"🗑️ Delete {row['inv_no']}", key=f"x_{idx}"):
+                    delete_bill_sheet(bills_tab, row['inv_no'])
                     st.rerun()
             st.divider()
-        st.dataframe(p_pays, use_container_width=True)
     else:
-        st.info("No invoices available in Google Sheets yet.")
+        st.info(f"No bills recorded yet in {bills_tab}.")
 
-elif menu == T["nav"][3]:
-    st.subheader(T["ai_hdr"])
-    bills_df = load_sheet("bills")
-    pay_df = load_sheet("payments")
-    if not bills_df.empty:
-        bills_df['total_amount'] = pd.to_numeric(bills_df['total_amount'], errors='coerce').fillna(0)
-        tot_sales = bills_df['total_amount'].sum()
-        tot_rec = pd.to_numeric(pay_df['amount'], errors='coerce').fillna(0).sum() if not pay_df.empty else 0.0
-        m1, m2 = st.columns(2)
-        m1.metric("Gross Sales", f"₹{tot_sales:,.2f}")
-        m2.metric("Total Receivables", f"₹{tot_sales - tot_rec:,.2f}")
-        q = st.text_input("Ask AI (e.g., 'pending balance', 'top customer'):")
-        if q:
-            if "balance" in q.lower() or "pending" in q.lower():
-                grp_b = bills_df.groupby('party_name')['total_amount'].sum()
-                grp_p = pay_df.assign(amount=pd.to_numeric(pay_df['amount'], errors='coerce').fillna(0)).groupby('party_name')['amount'].sum() if not pay_df.empty else pd.Series(dtype=float)
-                summary = pd.DataFrame({'Total Billed': grp_b, 'Received': grp_p}).fillna(0)
-                summary['Pending Balance'] = summary['Total Billed'] - summary['Received']
-                st.dataframe(summary, use_container_width=True)
+elif menu == "🚛 Munim Loading Log":
+    render_munim_portal(active_firm)
+
+elif menu == "👷 Labour Hisab":
+    render_labour_portal(active_firm)
+
+elif menu == "📂 Tally.ERP 9 Data & XML":
+    st.subheader(f"Tally.ERP 9 — {active_firm}")
+    tab_t1, tab_t2 = st.tabs(["Upload Tally.ERP 9 Data (Search Ledger)", "Export Firm Tally.ERP 9 XML"])
+    with tab_t1:
+        t_file = st.file_uploader("Upload Tally.ERP 9 Export (.xlsx / .csv)", type=["xlsx", "xls", "csv"])
+        if t_file:
+            t_df = pd.read_csv(t_file) if t_file.name.endswith('.csv') else pd.read_excel(t_file)
+            sq = st.text_input("Search Party / Voucher / Amount:")
+            if sq:
+                mask = t_df.astype(str).apply(lambda x: x.str.contains(sq, case=False, na=False)).any(axis=1)
+                st.dataframe(t_df[mask], use_container_width=True)
             else:
-                st.dataframe(bills_df, use_container_width=True)
-
-elif menu == T["nav"][4]:
-    st.subheader(T["tally_hdr"])
-    bills_df = load_sheet("bills")
-    if not bills_df.empty:
-        st.download_button("📥 Export Tally Prime XML (.xml)", data=generate_tally_xml(bills_df), file_name="Shiva_Tally_Import.xml", mime="application/xml", type="primary")
+                st.dataframe(t_df, use_container_width=True)
+    with tab_t2:
+        bills_df = load_sheet(bills_tab)
+        if not bills_df.empty:
+            xml = "<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>"
+            for _, r in bills_df.iterrows():
+                dt = str(r['inv_date']).replace("-", "")
+                xml += f"<TALLYMESSAGE><VOUCHER VCHTYPE='Sales' ACTION='Create'><DATE>{dt}</DATE><VOUCHERNUMBER>{r['inv_no']}</VOUCHERNUMBER><PARTYLEDGERNAME>{r['party_name']}</PARTYLEDGERNAME><ALLLEDGERENTRIES.LIST><LEDGERNAME>{r['party_name']}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>-{r['total_amount']}</AMOUNT></ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>Sales Account</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>{r['total_amount']}</AMOUNT></ALLLEDGERENTRIES.LIST></VOUCHER></TALLYMESSAGE>"
+            xml += "</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>"
+            st.download_button(f"📥 Download {f_code} Tally XML", data=xml.encode('utf-8'), file_name=f"{f_code}_Tally_ERP9.xml", mime="application/xml", type="primary")
