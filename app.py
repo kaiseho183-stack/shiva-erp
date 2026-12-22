@@ -1,3 +1,4 @@
+from google import genai
 import streamlit as st
 import pandas as pd
 import requests
@@ -207,7 +208,47 @@ if not st.session_state.user:
             * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein → **Add to Home Screen** par click karein.
             """)
     st.stop()
-@st.cache_data(ttl=60, show_spinner=False)
+# --- AI Help Assistant (Sidebar mein) ---
+with st.sidebar:
+    st.markdown("---")
+    with st.expander("🤖 AI Help Assistant / सहायता", expanded=False):
+        st.caption("App use karne ya entry karne mein koi bhi madad yahan poochein (Hindi/English).")
+
+        if "ai_chat" not in st.session_state:
+            st.session_state.ai_chat = []
+
+        for msg in st.session_state.ai_chat:
+            with st.chat_message(msg["role"]):
+                st.markdown(msg["content"])
+
+        user_q = st.text_input("Apna sawaal likhein...", key="ai_input")
+        if st.button("Poochhein / Ask", use_container_width=True):
+            if user_q.strip():
+                st.session_state.ai_chat.append({"role": "user", "content": user_q})
+                try:
+                    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+                    system_info = """
+                    Aap Shiva Group RiceMill ERP ke AI Help Assistant hain.
+                    Simple Hindi ya Hinglish mein chhote, clear jawab dein.
+                    Is app mein:
+                    - Attendance tab mein Monthly Staff (30-day salary cap), Dihadi (QTY x rate), aur Milk deliveries (QTY x rate) ki entry hoti hai.
+                    - Voice typing Hindi aur English dono support karti hai.
+                    - Delete buttons sirf Owner role ke paas hain.
+                    - Standard staff sirf attendance portal use kar sakte hain.
+                    """
+                    response = client.models.generate_content(
+                        model="gemini-2.5-flash",
+                        contents=f"{system_info}\n\nUser Question: {user_q}"
+                    )
+                    reply = response.text
+                except Exception as e:
+                    reply = f"AI se connect karne mein dikkat aayi: {e}"
+
+                st.session_state.ai_chat.append({"role": "assistant", "content": reply})
+                
+                st.rerun()
+                
+                @st.cache_data(ttl=60, show_spinner=False)
 def load_sheet(sheet_name, firm_filter=None):
     try:
         res = requests.get(SHEET_API_URL, params={"action": "read", "sheet": sheet_name}, timeout=15)
