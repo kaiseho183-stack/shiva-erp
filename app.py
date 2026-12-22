@@ -10,7 +10,8 @@ import io
 st.set_page_config(page_title="SHIVA ENTERPRISES | Enterprise ERP", page_icon="🌾", layout="wide")
 
 APP_PASSWORD = "shiva2026"
-SHEET_API_URL = "https://google.com"
+SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzacdy75-J8n2hvu-U5Lx3PgxO1WhbsAbouhqRLc_q-rQeQpwUNP_8zHtIbYxbyVwGy/exec"
+
 
 if "authenticated" not in st.session_state:
     st.session_state.authenticated = False
