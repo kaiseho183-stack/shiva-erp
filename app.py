@@ -16,13 +16,28 @@ st.markdown("""
     header {visibility: hidden;}
     footer {visibility: hidden;}
     .stDeployButton {display:none;}
-    .ticker-bar {
+    .top-ticker-bar {
+        position: fixed;
+        top: 0px;
+        left: 0px;
+        width: 100%;
+        height: 40px;
+        background: linear-gradient(90deg, #1f2937, #111827, #1f2937);
+        color: #fbbf24;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        z-index: 99999999;
+        border-bottom: 2px solid #f59e0b;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .bottom-ticker-bar {
         position: fixed;
         bottom: 0px;
         left: 0px;
         width: 100%;
         height: 44px;
-        background-color: #111827;
+        background: linear-gradient(90deg, #111827, #064e3b, #111827);
         color: #ffffff;
         display: flex;
         align-items: center;
@@ -34,19 +49,25 @@ st.markdown("""
     .ticker-text {
         display: inline-block;
         white-space: nowrap;
-        font-size: 14px;
-        font-weight: 600;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
         padding-left: 100%;
-        animation: scroll-left 18s linear infinite;
+        animation: scroll-left 16s linear infinite;
     }
     @keyframes scroll-left {
         0% { transform: translateX(0%); }
         100% { transform: translateX(-100%); }
     }
     </style>
-    <div class="ticker-bar">
+    <div class="top-ticker-bar">
         <div class="ticker-text">
-            🌾 RiceMill ERP &nbsp;•&nbsp; SHIVA ENTERPRISES &nbsp;|&nbsp; SHIVA AGRO &nbsp;|&nbsp; RADHEY AGRO INDUSTRIES &nbsp;•&nbsp; JAI SHREE RAM
+            🕉️ &nbsp; श्री गणेशाय नमः &nbsp; 🕉️ &nbsp;&nbsp;&nbsp;&nbsp;✨&nbsp;&nbsp;&nbsp;&nbsp; 🕉️ &nbsp; Om Shree Ganeshay Namah &nbsp; 🕉️
+        </div>
+    </div>
+    <div class="bottom-ticker-bar">
+        <div class="ticker-text">
+            <span style="color: #fbbf24;">🙏 जय श्री राम 🙏</span> &nbsp;&nbsp;&nbsp;✨&nbsp;&nbsp;&nbsp; 🌾 <b>Shiva Group</b>
         </div>
     </div>
 """, unsafe_allow_html=True)
