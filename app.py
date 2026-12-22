@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import requests
 import json
+import base64
 from datetime import date
 from num2words import num2words
 import openpyxl
