@@ -34,7 +34,6 @@ st.markdown("""
     </style>
     <div class="custom-brand-badge">🌾 RiceMill ERP • Shiva Group</div>
 """, unsafe_allow_html=True)
-""", unsafe_allow_html=True)
 
 SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzacdy75-J8n2hvu-U5Lx3PgxO1WhbsAbouhqRLc_q-rQeQpwUNP_8zHtIbYxbyVwGy/exec"
 
