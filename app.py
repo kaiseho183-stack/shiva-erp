@@ -165,9 +165,9 @@ if not st.session_state.user:
     def get_bg_base64(image_file):
         with open(image_file, "rb") as f:
             return base64.b64encode(f.read()).decode()
-    try:
+    
         _encoded = get_bg_base64("paddy_bg.png")
-        st.markdown(
+    st.markdown(
         """
         <style>
         .stApp {
