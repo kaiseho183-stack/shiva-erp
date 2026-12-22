@@ -157,10 +157,11 @@ if not st.session_state.user:
         }
         </style>
     """, unsafe_allow_html=True)
+        st.markdown("<div style='margin-top: 25px;'></div>", unsafe_allow_html=True)
     st.markdown("<h1 style='text-align: center; color: #064e3b; font-weight: 800;'>🌾 RiceMill ERP</h1>", unsafe_allow_html=True)
     st.markdown("<p style='text-align: center; color: #374151; font-weight: 600;'>Smart Billing, Stock & Labour Management System</p>", unsafe_allow_html=True)
-    col_l1, col_l2, col_l3 = st.columns([1, 1.5, 1])
-       with col_l2:
+    col_l1, col_l2, col_l3 = st.columns([1, 2, 1])
+    with col_l2:
         with st.form("login_form"):
             sel_user = st.radio("Select User / उपयोगकर्ता चुनें", list(USERS.keys()), horizontal=True)
             pwd = st.text_input("Password (Press Enter to Login)", type="password")
