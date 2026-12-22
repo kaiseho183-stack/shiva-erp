@@ -44,7 +44,8 @@ def load_sheet(sheet_name):
     return pd.DataFrame()
 
 def append_sheet(sheet_name, row_list):
-    res = requests.get(SHEET_API_URL, params={"action": "append", "sheet": sheet_name, "row": pd.io.json.dumps(row_list)}, timeout=15)
+    import json
+    res = requests.get(SHEET_API_URL, params={"action": "append", "sheet": sheet_name, "row": json.dumps(row_list)}, timeout=15)
     if res.status_code != 200 or "OK" not in res.text:
         st.error(f"Sheet Error: {res.text}")
 
