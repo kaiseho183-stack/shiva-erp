@@ -12,10 +12,12 @@ st.set_page_config(page_title="RiceMill ERP | Smart Mill Management", page_icon=
 
 st.markdown("""
     <style>
-    #MainMenu {visibility: hidden;}
-    header {visibility: hidden;}
+        #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     .stDeployButton {display:none;}
+    [data-testid="stToolbar"] {display: none !important;}
+    header {background: transparent !important; top: 44px !important;}
+
     .top-ticker-bar {
         position: fixed;
         top: 0px;
