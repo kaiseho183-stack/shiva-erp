@@ -12,6 +12,9 @@ import os
 import re
 import io
 import uuid
+import smtplib
+import random
+from email.message import EmailMessage
 from io import BytesIO
 from datetime import date, datetime
 from num2words import num2words
@@ -23,6 +26,22 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.utils import simpleSplit
 
 st.set_page_config(page_title="RiceMill ERP | Smart Mill Management", page_icon="🌾", layout="wide")
+
+# --- EMAIL OTP HELPER (ONLY FOR VIVEK SHARMA) ---
+def send_login_otp(to_email, otp_code):
+    sender = st.secrets.get("OTP_SENDER_EMAIL", "viveksharmavs124@gmail.com")
+    app_pwd = st.secrets["OTP_SENDER_PASSWORD"].replace(" ", "").strip()
+    msg = EmailMessage()
+    msg.set_content(
+        f"Aapka RiceMill ERP login OTP hai: {otp_code}\n\n"
+        "Yeh OTP 5 minute tak valid hai. Agar aapne login nahi kiya, toh apna password turant change karein."
+    )
+    msg["Subject"] = "RiceMill ERP - Vivek Sharma Login OTP"
+    msg["From"] = sender
+    msg["To"] = to_email
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+        server.login(sender, app_pwd)
+        server.send_message(msg)
 
 # --- CSS & TOP TICKER BAR ---
 st.markdown("""
@@ -93,7 +112,6 @@ components.html("""
         inp.style.caretColor = "transparent";
         inp.style.pointerEvents = "none";
 
-        // Agar iOS/Android kisi bhi tarah focus kar de, turant blur kar do
         inp.addEventListener("focus", function(e) {
             this.setAttribute("readonly", "readonly");
             this.setAttribute("inputmode", "none");
@@ -109,7 +127,6 @@ components.html("""
     setInterval(lockAllDropdowns, 400);
     new MutationObserver(lockAllDropdowns).observe(doc.body, { childList: true, subtree: true });
 
-    // Dropdown container par touch hote hi active text input se focus hata do
     doc.addEventListener("touchstart", function(e) {
         if (e.target.closest('div[data-baseweb="select"], div[data-testid="stSelectbox"]')) {
             const active = doc.activeElement;
@@ -121,6 +138,7 @@ components.html("""
 })();
 </script>
 """, height=0, width=0)
+
 SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzacdy75-J8n2hvu-U5Lx3PgxO1WhbsAbouhqRLc_q-rQeQpwUNP_8zHtIbYxbyVwGy/exec"
 
 USERS = {
@@ -294,6 +312,18 @@ if not st.session_state.user:
                         st.error(f"🔒 '{sel_user}' Owner dwara lock kiya gaya hai. Login allowed nahi hai!")
                     elif (sel_user in sessions) and (sessions[sel_user] != st.session_state.session_token):
                         st.error(f"⛔ '{sel_user}' abhi kisi aur device par login hai! Jab tak wahan se Logout na ho, login nahi ho sakta.")
+                    elif sel_user == "Vivek Sharma (Owner)":
+                        otp = str(random.randint(100000, 999999))
+                        receiver = st.secrets.get("OTP_RECEIVER_EMAIL", "viveksharma61270@gmail.com")
+                        try:
+                            send_login_otp(receiver, otp)
+                            st.session_state.pending_otp = otp
+                            st.session_state.pending_otp_time = time.time()
+                            st.session_state.pending_user = sel_user
+                            st.session_state.pending_role = role
+                            st.success(f"📧 OTP `{receiver}` par bhej diya gaya hai! Neeche enter karein.")
+                        except Exception as e:
+                            st.error(f"OTP bhejne mein dikkat aayi: {e}")
                     else:
                         sessions[sel_user] = st.session_state.session_token
                         st.session_state.user = sel_user
@@ -301,6 +331,24 @@ if not st.session_state.user:
                         st.rerun()
                 else:
                     st.error("Invalid Password!")
+
+        if st.session_state.get("pending_otp"):
+            with st.form("otp_verify_form"):
+                entered_otp = st.text_input("Enter 6-digit Email OTP", max_chars=6)
+                if st.form_submit_button("✅ Verify OTP & Login", use_container_width=True, type="primary"):
+                    if time.time() - st.session_state.get("pending_otp_time", 0) > 300:
+                        st.error("⏱️ OTP expire ho gaya! Dobara Sign In karein.")
+                        st.session_state.pending_otp = None
+                    elif entered_otp.strip() == st.session_state.pending_otp:
+                        sessions = get_active_sessions()
+                        u = st.session_state.pending_user
+                        sessions[u] = st.session_state.session_token
+                        st.session_state.user = u
+                        st.session_state.role = st.session_state.pending_role
+                        st.session_state.pending_otp = None
+                        st.rerun()
+                    else:
+                        st.error("❌ Galat OTP! Dobara check karein.")
 
         with st.expander("📱 Install Mobile App (Android / iPhone)"):
             st.markdown("""
@@ -1201,6 +1249,7 @@ if "vivek" in _u:
         with c_l3:
             active_now = list(get_active_sessions().keys())
             st.caption(f"**Online Now:** {', '.join(active_now) if active_now else 'None'}")
+
 all_menus = [
     "📄 Create Tax Invoice",
     "🧾 Purchase Bill Scanner",
