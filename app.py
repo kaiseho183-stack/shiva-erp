@@ -1016,11 +1016,7 @@ def render_attendance_portal(firm_name):
     )
 
     if "Monthly" in entry_type:
-        cur_type = "Present → round(rate_val / 30, 2)
-
-Half Day → round((rate_val / 30) * 0.5, 2)
-
-Absent → 0.0"
+        "cur_type = "Monthly"
 
     elif "Dihadi" in entry_type:
         cur_type = "Dihadi"
@@ -1069,7 +1065,7 @@ Absent → 0.0"
                 staff_name = selected_name
 
         # Selected person ki pichhli salary/rate auto-fill karne ke liye
-        default_rate = 32000.0 if cur_type == "Monthly" else (500.0 if cur_type in ["Dihadi", "Advance"] else 60.0)
+        default_rate = 0.0 if cur_type == "Monthly" else (500.0 if cur_type in ["Dihadi", "Advance"] else 60.0)
         if selected_name and not firm_df.empty and 'Staff Name' in firm_df.columns and 'Monthly Salary' in firm_df.columns:
             match_rows = firm_df[firm_df['Staff Name'].astype(str).str.strip() == selected_name]
             if 'Type' in firm_df.columns:
