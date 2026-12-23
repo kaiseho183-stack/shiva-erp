@@ -243,16 +243,16 @@ if not st.session_state.user:
                         blocked.discard(sel_user)
                         st.session_state.user = sel_user
                         st.session_state.role = role
-                        st.success(f"🔓 Master Bypass se '{sel_user}' login ho gaya (purana device disconnect ho jayega).")
-                        st.rerun()
-    
-                    # 2. Normal Password Login
-                  elif pwd == correct_pwd:
-                  if sel_user in blocked:
-                            st.error(f"🔒 '{sel_user}' Owner dwara lock kiya gaya hai. Login allowed nahi hai!")
-                        elif (sel_user in sessions) and (sessions[sel_user] != st.session_state.session_token):
-                            st.error(f"⛔ '{sel_user}' abhi kisi aur device par login hai! Jab tak wahan se Logout na ho, login nahi ho sakta.")
-                        else:
+                    st.success(f"🔓 Master Bypass se '{sel_user}' login ho gaya (purana device disconnect ho jayega).")
+                    st.rerun()
+
+                # 2. Normal Password Login
+                elif pwd == correct_pwd:
+                    if sel_user in blocked:
+                        st.error(f"🔒 '{sel_user}' Owner dwara lock kiya gaya hai. Login allowed nahi hai!")
+                    elif (sel_user in sessions) and (sessions[sel_user] != st.session_state.session_token):
+                        st.error(f"⛔ '{sel_user}' abhi kisi aur device par login hai! Jab tak wahan se Logout na ho, login nahi ho sakta.")
+                    else:
                             sessions[sel_user] = st.session_state.session_token
                             st.session_state.user = sel_user
                             st.session_state.role = role
