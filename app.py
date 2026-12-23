@@ -1112,7 +1112,7 @@ if is_owner:
 elif "anil" in _u:
     allowed_menus = [m for m in all_menus if ("loading" not in m.lower()) and ("attendance" not in m.lower()) and ("letter pad" not in m.lower())]
 elif "rajesh" in _u:
-    allowed_menus = [m for m in all_menus if any(k in m.lower() for k in ["invoice", "ledger", "sale"])]
+    allowed_menus = [m for m in all_menus if any(k in m.lower() for k in ["invoice", "ledger", "sale", "i-form", "cmr"])]
 else:
     allowed_menus = []
 
