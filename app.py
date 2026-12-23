@@ -1336,8 +1336,8 @@ with st.expander("🗑️ Delete Entry (Sirf Owner — PIN Protected)", expanded
                     st.cache_data.clear()
                     st.success(f"✅ Entry ({selected_label}) delete ho gayi!")
                     st.rerun()
-    if df.empty:
-        st.info("Abhi koi entry nahi hai. Upar form se pehli entry jodein!")
+      if df.empty:
+          st.info("Abhi koi entry nahi hai. Upar form se pehli entry jodein!")
 elif menu == "📂 Tally.ERP 9 Data & XML":
     st.subheader(f"Tally.ERP 9 — {active_firm}")
     tab_t1, tab_t2 = st.tabs(["Upload Tally.ERP 9 Data (Search Ledger)", "Export Firm Tally.ERP 9 XML"])
