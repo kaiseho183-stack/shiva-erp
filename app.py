@@ -247,7 +247,7 @@ if not st.session_state.user:
                         st.rerun()
     
                     # 2. Normal Password Login
-                     elif pwd == correct_pwd:
+                  elif pwd == correct_pwd:
                   if sel_user in blocked:
                             st.error(f"🔒 '{sel_user}' Owner dwara lock kiya gaya hai. Login allowed nahi hai!")
                         elif (sel_user in sessions) and (sessions[sel_user] != st.session_state.session_token):
