@@ -1016,7 +1016,7 @@ def render_attendance_portal(firm_name):
     )
 
     if "Monthly" in entry_type:
-        "cur_type = "Monthly"
+        cur_type = "Monthly"
 
     elif "Dihadi" in entry_type:
         cur_type = "Dihadi"
