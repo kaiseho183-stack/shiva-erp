@@ -233,8 +233,8 @@ if not st.session_state.user:
             sel_user = st.selectbox("Select User / उपयोगकर्ता चुनें", list(USERS.keys()))
             pwd = st.text_input("Password (Press Enter to Login)", type="password")
             if st.form_submit_button("Sign In / प्रवेश करें", use_container_width=True, type="primary"):
-                correct_pwd, role = USERS[sel_user]
-sessions = get_active_sessions()
+correct_pwd, role = USERS[sel_user]
+                sessions = get_active_sessions()
                 blocked = get_blocked_users()
 
                 # 1. Check agar Owner ne Master Bypass Password daala hai
@@ -254,6 +254,11 @@ sessions = get_active_sessions()
                         st.error(f"⛔ '{sel_user}' abhi kisi aur device par login hai! Jab tak wahan se Logout na ho, login nahi ho sakta.")
                     else:
                         sessions[sel_user] = st.session_state.session_token
+                        st.session_state.user = sel_user
+                        st.session_state.role = role
+                        st.rerun()
+                else:
+                    st.error("Invalid Password!")
                         st.session_state.user = sel_user
                         st.session_state.role = role
                         st.rerun()
