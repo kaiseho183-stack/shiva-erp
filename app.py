@@ -1035,8 +1035,10 @@ def render_attendance_portal(firm_name):
             saved_names = sorted(firm_df['Staff Name'].dropna().astype(str).str.strip().unique().tolist())
     saved_names = [n for n in saved_names if n]
 
-    ADD_NEW_LABEL = "➕ Add New Name / नया नाम जोड़ें"
-    name_options = saved_names + [ADD_NEW_LABEL]
+    c_type, c_add = st.columns([3.5, 1])
+    with c_type:
+        pass
+    add_new_mode = st.toggle("➕ Add New Name / नया नाम जोड़ें", value=False, key=f"att_add_toggle_{cur_type}")
 
     with st.form("attendance_form"):
         c1, c2, c3 = st.columns(3)
@@ -1052,17 +1054,18 @@ def render_attendance_portal(firm_name):
                     disabled=True
                 )
         with c2:
-            sel_label = "Vendor / दूध वाले का नाम" if cur_type == "Milk" else "Select Name / नाम चुनें"
-            selected_name = st.selectbox(sel_label, name_options, key=f"att_sel_{cur_type}")
-            if selected_name == ADD_NEW_LABEL:
-                new_label = "New Vendor Name / नया नाम" if cur_type == "Milk" else "New Name / नया नाम लिखें"
+            if add_new_mode or not saved_names:
+                new_label = "New Vendor Name / नया नाम लिखें" if cur_type == "Milk" else "New Name / नया नाम लिखें"
                 staff_name = st.text_input(new_label, key=f"att_new_{cur_type}")
+                selected_name = None
             else:
+                sel_label = "Vendor / दूध वाले का नाम" if cur_type == "Milk" else "Select Name / नाम चुनें"
+                selected_name = st.selectbox(sel_label, saved_names, key=f"att_sel_{cur_type}")
                 staff_name = selected_name
 
         # Selected person ki pichhli salary/rate auto-fill karne ke liye
         default_rate = 32000.0 if cur_type == "Monthly" else (500.0 if cur_type in ["Dihadi", "Advance"] else 60.0)
-        if selected_name != ADD_NEW_LABEL and not firm_df.empty and 'Staff Name' in firm_df.columns and 'Monthly Salary' in firm_df.columns:
+        if selected_name and not firm_df.empty and 'Staff Name' in firm_df.columns and 'Monthly Salary' in firm_df.columns:
             match_rows = firm_df[firm_df['Staff Name'].astype(str).str.strip() == selected_name]
             if 'Type' in firm_df.columns:
                 match_rows_t = match_rows[match_rows['Type'] == cur_type]
