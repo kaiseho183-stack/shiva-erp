@@ -428,10 +428,60 @@ def load_sheet(sheet_name, firm_filter=None):
         pass
     return pd.DataFrame()
 
-def append_sheet(sheet_name, row_list):
-    requests.get(SHEET_API_URL, params={"action": "append", "sheet": sheet_name, "row": json.dumps(row_list)}, timeout=15)
-    st.cache_data.clear()
+# --- OFFLINE QUEUE & AUTO-SYNC SYSTEM ---
+if "offline_queue" not in st.session_state:
+    st.session_state.offline_queue = []
 
+def sync_offline_queue():
+    if not st.session_state.offline_queue:
+        return
+    remaining = []
+    synced_count = 0
+    for item in st.session_state.offline_queue:
+        try:
+            res = requests.get(
+                SHEET_API_URL,
+                params={
+                    "action": "append",
+                    "sheet": item["sheet"],
+                    "row": json.dumps(item["row"])
+                },
+                timeout=8
+            )
+            if res.status_code == 200:
+                synced_count += 1
+            else:
+                remaining.append(item)
+        except Exception:
+            remaining.append(item)
+    st.session_state.offline_queue = remaining
+    if synced_count > 0:
+        st.cache_data.clear()
+        st.toast(f"✅ Internet wapis aa gaya! {synced_count} offline entries auto-upload ho gayi.", icon="☁️")
+
+def append_sheet(sheet_name, row_list):
+    # Pehle purani pending entries sync karne ki koshish karein
+    sync_offline_queue()
+    try:
+        res = requests.get(
+            SHEET_API_URL,
+            params={
+                "action": "append",
+                "sheet": sheet_name,
+                "row": json.dumps(row_list)
+            },
+            timeout=10
+        )
+        if res.status_code == 200:
+            st.cache_data.clear()
+            return True
+        else:
+            raise Exception("Server busy")
+    except Exception:
+        # Internet issue hone par entry offline queue mein safe kar dein
+        st.session_state.offline_queue.append({"sheet": sheet_name, "row": row_list})
+        st.warning("📡 Internet weak/offline hai! Aapki entry safe rakh li gayi hai — network aate hi khud upload ho jayegi.")
+        return False
 def delete_bill_sheet(sheet_name, inv_no):
     requests.get(SHEET_API_URL, params={"action": "delete_bill", "sheet": sheet_name, "inv_no": inv_no}, timeout=15)
     st.cache_data.clear()
