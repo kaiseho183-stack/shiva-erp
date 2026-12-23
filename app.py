@@ -2001,6 +2001,20 @@ else:  # WORK TAB
         if st.session_state.active_work_menu is None or st.session_state.active_work_menu not in allowed_menus:
             # Show Clean Services Card Grid (Exact Screenshot #2 style)
             st.markdown("#### All Services (A–Z)")
+nav_c1, nav_c2, nav_c3 = st.columns(3)
+            with nav_c1:
+                st.markdown('<span id="bottom-nav-anchor"></span>', unsafe_allow_html=True)
+                if st.button("🏠 Home", use_container_width=True, type="secondary", key="nav_home_s"):
+                    st.session_state.nav_tab = "Home"
+                    st.rerun()
+            with nav_c2:
+                if st.button("📋 Services", use_container_width=True, type="primary", key="nav_work_s"):
+                    st.session_state.nav_tab = "Work"
+                    st.rerun()
+            with nav_c3:
+                if st.button("⚙️ Settings", use_container_width=True, type="secondary", key="nav_settings_s"):
+                    st.session_state.nav_tab = "Settings"
+                    st.rerun()
             grid_cols = st.columns(2)
             for bi, m_label in enumerate(allowed_menus):
                 with grid_cols[bi % 2]:
