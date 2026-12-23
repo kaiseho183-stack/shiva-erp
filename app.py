@@ -249,7 +249,18 @@ st.markdown(
     div[data-testid="stPopover"] button svg {
         display: none !important;
     }
-
+    /* Jab Chat OPEN ho to neeche wala icon Red X ban jaye */
+    div[data-testid="stPopover"] button[aria-expanded="true"] {
+        background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important;
+        box-shadow: 0 8px 24px rgba(220, 38, 38, 0.45) !important;
+        font-size: 0 !important;
+    }
+    div[data-testid="stPopover"] button[aria-expanded="true"]::after {
+        content: "✖" !important;
+        font-size: 22px !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+    }
     /* 2. Chat Popup Box */
     div[data-testid="stPopoverBody"] {
         width: min(360px, 92vw) !important;
