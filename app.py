@@ -259,11 +259,7 @@ if not st.session_state.user:
                         st.rerun()
                 else:
                     st.error("Invalid Password!")
-                        st.session_state.user = sel_user
-                        st.session_state.role = role
-                        st.rerun()
-                else:
-                    st.error("Invalid Password!")
+                        
                     with st.expander("📱 Install Mobile App (Android / iPhone)"):
             st.markdown("""
             * **Android (Chrome):** Upar **3 dots (⋮)** dabayein → **Add to Home screen / Install app** par click karein.
