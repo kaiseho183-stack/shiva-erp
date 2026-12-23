@@ -24,7 +24,6 @@ from reportlab.lib.utils import simpleSplit
 st.set_page_config(page_title="RiceMill ERP | Smart Mill Management", page_icon="🌾", layout="wide")
 
 st.markdown("""
-st.markdown("""
     <style>
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
