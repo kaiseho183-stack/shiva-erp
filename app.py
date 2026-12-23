@@ -2202,4 +2202,3 @@ with nav_c3:
     if st.button("⚙️ Settings", use_container_width=True, type="primary" if st.session_state.nav_tab == "Settings" else "secondary", key="nav_settings"):
         st.session_state.nav_tab = "Settings"
         st.rerun()
-Displaying app.py.
