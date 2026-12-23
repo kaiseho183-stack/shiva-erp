@@ -1017,25 +1017,59 @@ def render_munim_portal(firm_name):
 
     df_l = load_sheet("loading", firm_name)
     if not df_l.empty:
-        # 1. entry_date se time hatakar sirf clean DD-MM-YYYY dikhayein
+        # 1. entry_date se time hatakar clean DD-MM-YYYY dikhayein
         if "entry_date" in df_l.columns:
             df_l["entry_date"] = pd.to_datetime(df_l["entry_date"], errors="coerce").dt.strftime("%d-%m-%Y").fillna(df_l["entry_date"].astype(str).str.slice(0, 10))
 
-        # 2. Clean Table (bina lag ke, horizontal scroll ke saath)
-        display_cols = [c for c in ["entry_date", "munim_name", "type", "party_name", "truck_no", "item", "bags", "weight", "remarks"] if c in df_l.columns]
-        st.dataframe(df_l[display_cols].tail(25), use_container_width=True, hide_index=True)
-
-        # 3. Compact Parchi Photo Dekhne ke liye (Sirf unhi entries ka jisme photo ho)
-        has_photos = False
-        for idx, row in df_l.tail(25).iterrows():
+        # 2. Clean HTML Table with inline 👁️ Photo button right after Remarks (Desktop + Mobile responsive)
+        recent_l = df_l.tail(25).iloc[::-1]  # Latest entry sabse upar
+        rows_html = ""
+        for idx, row in recent_l.iterrows():
             fname = str(row.iloc[-1]).strip() if len(row) >= 11 else ""
             fpath = os.path.join(SLIP_FOLDER, fname)
             if fname and fname != "None" and os.path.exists(fpath):
-                if not has_photos:
-                    st.markdown("**👁️ Parchi Photo Dekhein:**")
-                    has_photos = True
-                with st.expander(f"👁️ {row.get('entry_date', '')} | {row.get('party_name', '')} | {row.get('truck_no', '')}"):
-                    st.image(fpath, caption=fname, use_container_width=True)
+                with open(fpath, "rb") as imf:
+                    b64_img = base64.b64encode(imf.read()).decode()
+                ext = "png" if fname.lower().endswith(".png") else "jpeg"
+                eye_html = f'<a href="data:image/{ext};base64,{b64_img}" target="_blank" style="text-decoration:none; font-size:18px;" title="Parchi dekhein">👁️</a>'
+            else:
+                eye_html = "<span style='color:#9ca3af;'>—</span>"
+
+            rows_html += f"""
+            <tr style="border-bottom:1px solid #e5e7eb;">
+                <td style="padding:8px 10px; white-space:nowrap;">{html.escape(str(row.get('entry_date', '')))}</td>
+                <td style="padding:8px 10px; white-space:nowrap;">{html.escape(str(row.get('munim_name', '')))}</td>
+                <td style="padding:8px 10px; white-space:nowrap;">{html.escape(str(row.get('type', '')))}</td>
+                <td style="padding:8px 10px; white-space:nowrap;">{html.escape(str(row.get('party_name', '')))}</td>
+                <td style="padding:8px 10px; white-space:nowrap;">{html.escape(str(row.get('truck_no', '')))}</td>
+                <td style="padding:8px 10px; white-space:nowrap;">{html.escape(str(row.get('item', '')))}</td>
+                <td style="padding:8px 10px; text-align:right; white-space:nowrap;">{html.escape(str(row.get('bags', '')))}</td>
+                <td style="padding:8px 10px; text-align:right; white-space:nowrap;">{html.escape(str(row.get('weight', '')))}</td>
+                <td style="padding:8px 10px; white-space:nowrap;">{html.escape(str(row.get('remarks', '')))}</td>
+                <td style="padding:8px 10px; text-align:center; white-space:nowrap;">{eye_html}</td>
+            </tr>"""
+
+        st.markdown(f"""
+        <div style="overflow-x:auto; border:1px solid #e5e7eb; border-radius:10px; margin-top:10px;">
+            <table style="width:100%; border-collapse:collapse; font-size:13px; background:#ffffff; color:#111827;">
+                <thead>
+                    <tr style="background:#f3f4f6; border-bottom:2px solid #d1d5db; text-align:left;">
+                        <th style="padding:9px 10px; white-space:nowrap;">Date</th>
+                        <th style="padding:9px 10px; white-space:nowrap;">Munim</th>
+                        <th style="padding:9px 10px; white-space:nowrap;">Type</th>
+                        <th style="padding:9px 10px; white-space:nowrap;">Party</th>
+                        <th style="padding:9px 10px; white-space:nowrap;">Truck</th>
+                        <th style="padding:9px 10px; white-space:nowrap;">Item</th>
+                        <th style="padding:9px 10px; text-align:right; white-space:nowrap;">Bags</th>
+                        <th style="padding:9px 10px; text-align:right; white-space:nowrap;">Weight</th>
+                        <th style="padding:9px 10px; white-space:nowrap;">Remarks</th>
+                        <th style="padding:9px 10px; text-align:center; white-space:nowrap;">Photo</th>
+                    </tr>
+                </thead>
+                <tbody>{rows_html}</tbody>
+            </table>
+        </div>
+        """, unsafe_allow_html=True)
                     
 def render_labour_portal(firm_name):
     st.subheader(f"👷 {firm_name} — Labour & Thekedar Hisab (लेबर हिसाब)")
