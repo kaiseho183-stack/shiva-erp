@@ -1161,9 +1161,9 @@ _u = str(st.session_state.get("user", "")).strip().lower()
 _r = str(role).strip().lower()
 is_owner = (_r == "owner") or ("birbal" in _u) or ("vivek" in _u)
 
-# --- OWNER USER LOCK / UNLOCK CONTROL ---
-if is_owner:
-    with st.expander("🔐 User Session & Lock Control (Owner Only)"):
+# --- ONLY VIVEK SHARMA LOCK / UNLOCK CONTROL ---
+if "vivek" in _u:
+    with st.expander("🔐 User Session & Lock Control (Vivek Sharma Only)"):
         all_u_list = list(USERS.keys())
         target_u = st.selectbox("Select Staff to Lock / Unlock", all_u_list, key="owner_lock_sel")
         c_l1, c_l2, c_l3 = st.columns(3)
@@ -1180,7 +1180,6 @@ if is_owner:
         with c_l3:
             active_now = list(get_active_sessions().keys())
             st.caption(f"**Online Now:** {', '.join(active_now) if active_now else 'None'}")
-
 all_menus = [
     "📄 Create Tax Invoice",
     "🧾 Purchase Bill Scanner",
