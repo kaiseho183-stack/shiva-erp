@@ -1000,11 +1000,43 @@ def render_attendance_portal(firm_name):
     att_tab = "Attendance"
     is_att_owner = str(st.session_state.get("role", "")).strip().lower() == "owner"
 
+    # Pehle se sheet load karein taaki saved names dropdown mein aa sakein
+    df = load_sheet(att_tab)
+    firm_df = pd.DataFrame()
+    if df is not None and not df.empty:
+        if 'Firm Name' in df.columns:
+            firm_df = df[df['Firm Name'] == firm_name].copy()
+        else:
+            firm_df = df.copy()
+
     entry_type = st.radio(
         "Entry Type / प्रकार चुनें",
         ["Monthly Staff / मासिक स्टाफ", "Dihadi / दिहाड़ी", "Milk / दूध", "Advance / पेशगी"],
         horizontal=True
     )
+
+    if "Monthly" in entry_type:
+        cur_type = "Monthly"
+    elif "Dihadi" in entry_type:
+        cur_type = "Dihadi"
+    elif "Advance" in entry_type:
+        cur_type = "Advance"
+    else:
+        cur_type = "Milk"
+
+    # Saved names list nikaalein (is firm ke liye)
+    saved_names = []
+    if not firm_df.empty and 'Staff Name' in firm_df.columns:
+        if 'Type' in firm_df.columns and cur_type != "Advance":
+            sub_df = firm_df[firm_df['Type'] == cur_type]
+            if not sub_df.empty:
+                saved_names = sorted(sub_df['Staff Name'].dropna().astype(str).str.strip().unique().tolist())
+        if not saved_names:
+            saved_names = sorted(firm_df['Staff Name'].dropna().astype(str).str.strip().unique().tolist())
+    saved_names = [n for n in saved_names if n]
+
+    ADD_NEW_LABEL = "➕ Add New Name / नया नाम जोड़ें"
+    name_options = saved_names + [ADD_NEW_LABEL]
 
     with st.form("attendance_form"):
         c1, c2, c3 = st.columns(3)
@@ -1020,72 +1052,91 @@ def render_attendance_portal(firm_name):
                     disabled=True
                 )
         with c2:
-            if "Milk" in entry_type:
-                staff_name = st.text_input("Vendor / दूध वाले का नाम")
+            sel_label = "Vendor / दूध वाले का नाम" if cur_type == "Milk" else "Select Name / नाम चुनें"
+            selected_name = st.selectbox(sel_label, name_options, key=f"att_sel_{cur_type}")
+            if selected_name == ADD_NEW_LABEL:
+                new_label = "New Vendor Name / नया नाम" if cur_type == "Milk" else "New Name / नया नाम लिखें"
+                staff_name = st.text_input(new_label, key=f"att_new_{cur_type}")
             else:
-                staff_name = st.text_input("Name / नाम")
+                staff_name = selected_name
+
+        # Selected person ki pichhli salary/rate auto-fill karne ke liye
+        default_rate = 32000.0 if cur_type == "Monthly" else (500.0 if cur_type in ["Dihadi", "Advance"] else 60.0)
+        if selected_name != ADD_NEW_LABEL and not firm_df.empty and 'Staff Name' in firm_df.columns and 'Monthly Salary' in firm_df.columns:
+            match_rows = firm_df[firm_df['Staff Name'].astype(str).str.strip() == selected_name]
+            if 'Type' in firm_df.columns:
+                match_rows_t = match_rows[match_rows['Type'] == cur_type]
+                if not match_rows_t.empty:
+                    match_rows = match_rows_t
+            if not match_rows.empty:
+                last_sal = pd.to_numeric(match_rows['Monthly Salary'], errors='coerce').dropna()
+                if not last_sal.empty and last_sal.iloc[-1] > 0:
+                    default_rate = float(last_sal.iloc[-1])
+
         with c3:
-            if "Monthly" in entry_type:
-                rate_val = st.number_input("Monthly Salary (₹)", min_value=0.0, step=500.0, value=32000.0)
+            if cur_type == "Monthly":
+                rate_val = st.number_input("Monthly Salary (₹)", min_value=0.0, step=500.0, value=default_rate)
                 qty_val = 1.0
-            elif "Dihadi" in entry_type:
-                rate_val = st.number_input("Daily Rate / दिहाड़ी (₹)", min_value=0.0, step=50.0, value=500.0)
+            elif cur_type == "Dihadi":
+                rate_val = st.number_input("Daily Rate / दिहाड़ी (₹)", min_value=0.0, step=50.0, value=default_rate)
                 qty_val = st.number_input("No. of Days / Labour (संख्या)", min_value=0.5, step=0.5, value=1.0)
-            elif "Advance" in entry_type:
-                rate_val = st.number_input("Advance Amount / पेशगी (₹)", min_value=0.0, step=100.0, value=500.0)
+            elif cur_type == "Advance":
+                rate_val = st.number_input("Advance Amount / पेशगी (₹)", min_value=0.0, step=100.0, value=default_rate)
                 qty_val = 1.0
             else:
-                rate_val = st.number_input("Rate per Litre / भाव (₹)", min_value=0.0, step=2.0, value=60.0)
+                rate_val = st.number_input("Rate per Litre / भाव (₹)", min_value=0.0, step=2.0, value=default_rate)
                 qty_val = st.number_input("Quantity (Litre / लीटर)", min_value=0.25, step=0.25, value=1.0)
 
-        if "Monthly" in entry_type:
-            status = st.selectbox("Status / हाज़िरी", ["Present / उपस्थित", "Half Day / आधा दिन", "Absent / अनुपस्थित"])
-            clean_status = status.split(" / ")[0]
-            clean_type = "Monthly"
+        if cur_type == "Monthly":
+            status_choice = st.radio(
+                "Status / हाज़िरी (P / HD / A)",
+                ["P (Present)", "HD (Half Day)", "A (Absent)"],
+                horizontal=True
+            )
+            status_map = {
+                "P (Present)": "Present",
+                "HD (Half Day)": "Half Day",
+                "A (Absent)": "Absent"
+            }
+            clean_status = status_map[status_choice]
             amount = 0.0
-        elif "Dihadi" in entry_type:
+        elif cur_type == "Dihadi":
             clean_status = "Present"
-            clean_type = "Dihadi"
             amount = round(rate_val * qty_val, 2)
             st.info(f"💰 Total Dihadi Amount: ₹{amount}")
-        elif "Advance" in entry_type:
+        elif cur_type == "Advance":
             clean_status = "Advance"
-            clean_type = "Advance"
             amount = round(rate_val, 2)
             st.info(f"💸 Advance Amount / पेशगी: ₹{amount}")
         else:
             clean_status = "Delivered"
-            clean_type = "Milk"
             amount = round(rate_val * qty_val, 2)
             st.info(f"🥛 Total Milk Amount: ₹{amount}")
 
         note = st.text_input("Note / टिप्पणी (Optional)")
-        if st.form_submit_button("✅ Save Entry / सेव करें", use_container_width=True):
+        if st.form_submit_button("✅ Save Entry / सेव करें", use_container_width=True, type="primary"):
             if staff_name.strip():
                 row_list = [
                     str(att_date), firm_name, staff_name.strip(), rate_val,
-                    clean_status, note, st.session_state.user, clean_type, qty_val, amount
+                    clean_status, note, st.session_state.user, cur_type, qty_val, amount
                 ]
                 append_sheet(att_tab, row_list)
-                st.success(f"✅ {clean_type} entry saved for {staff_name}!")
+                st.success(f"✅ {cur_type} entry saved for {staff_name} ({clean_status})!")
                 st.rerun()
             else:
                 st.error("⚠️ Please enter Name / कृपया नाम लिखें!")
 
     st.markdown("---")
-    df = load_sheet(att_tab)
-    if df is not None and not df.empty:
-        if 'Firm Name' in df.columns:
-            df = df[df['Firm Name'] == firm_name].copy()
-        st.dataframe(df, use_container_width=True)
+    if not firm_df.empty:
+        st.dataframe(firm_df, use_container_width=True)
 
-        if 'Staff Name' in df.columns and 'Type' in df.columns:
-            df['Amount'] = pd.to_numeric(df['Amount'], errors='coerce').fillna(0.0)
-            df['Date_dt'] = pd.to_datetime(df['Date'], errors='coerce')
+        if 'Staff Name' in firm_df.columns and 'Type' in firm_df.columns:
+            firm_df['Amount'] = pd.to_numeric(firm_df['Amount'], errors='coerce').fillna(0.0)
+            firm_df['Date_dt'] = pd.to_datetime(firm_df['Date'], errors='coerce')
 
             st.markdown("---")
             st.markdown("### 💰 Pending Hisab, Advance & Settlement (Dihadi / Milk)")
-            dm_df = df[df['Type'].isin(['Dihadi', 'Milk', 'Advance', 'Settled'])].copy()
+            dm_df = firm_df[firm_df['Type'].isin(['Dihadi', 'Milk', 'Advance', 'Settled'])].copy()
             if not dm_df.empty:
                 person_list = sorted(dm_df['Staff Name'].dropna().unique().tolist())
                 sel_person = st.selectbox("Select Name / नाम चुनें:", person_list, key="settle_person")
@@ -1130,7 +1181,6 @@ def render_attendance_portal(firm_name):
             st.info("🔒 Attendance edit / delete / back-date karne ka adhikar sirf Owner ke paas hai.")
     else:
         st.info("Abhi koi entry nahi hai / No entries yet.")
-
 def render_letterhead_ai(firm_name):
     st.subheader(f"📝 {firm_name} — AI Letter Pad Generator")
     f = FIRMS[firm_name]
