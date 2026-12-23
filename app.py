@@ -404,14 +404,14 @@ with st.popover("💬", help="AI Help Assistant"):
     col_h1, col_h2 = st.columns([6, 1], vertical_alignment="center")
     with col_h1:
         st.markdown(
-            """
-            <div style="padding:2px 4px;">
-                <div style="font-size:15px; font-weight:700; color:#064e3b; line-height:1.2;">🌾 RiceMill AI Help</div>
-                <div style="font-size:11px; color:#10b981; margin-top:1px;">● Online • Hindi / English</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+        """
+        <div style="padding:2px 4px;">
+            <div style="font-size:15px; font-weight:700; color:#064e3b; line-height:1.2;">🌾 RiceMill AI Help</div>
+            <div style="font-size:11px; color:#10b981; margin-top:1px;">● Online • Hindi / English</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
     with col_h2:
         st.markdown('<div class="red-cut-btn">', unsafe_allow_html=True)
         if st.button("✖", key="close_ai_chat", help="Chat clear karein"):
