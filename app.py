@@ -415,14 +415,6 @@ with st.popover("💬", help="AI Help Assistant"):
         """,
         unsafe_allow_html=True
     )
-    with col_h2:
-        st.markdown('<div class="red-cut-btn">', unsafe_allow_html=True)
-        if st.button("✖", key="close_ai_chat", help="Chat clear karein"):
-            st.session_state.ai_chat = []
-            st.session_state.ai_reminder_sent = False
-            st.session_state.ai_chat_ended = False
-            st.rerun()
-        st.markdown('</div>', unsafe_allow_html=True)
         
     st.markdown("<hr style='margin:6px 0 8px 0; border:none; border-top:1px solid #e2e8f0;'>", unsafe_allow_html=True)
 
