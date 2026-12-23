@@ -6,3 +6,4 @@ pdfplumber
 requests
 google-genai
 Pillow
+reportlab
