@@ -1063,8 +1063,10 @@ bills_tab = f"{f_code}_bills"
 pay_tab = f"{f_code}_payments"
 
 st.markdown(f"<h2 style='font-size: clamp(18px, 4.2vw, 30px); white-space: nowrap; margin-bottom: 5px;'>🌾 {active_firm} ({f_code}) — ERP</h2>", unsafe_allow_html=True)
-menu = st.selectbox("📌 Select Section / विभाग चुनें", ["🧾 Create Tax Invoice", "🏦 Banking & PDF Statement", "📒 Party Ledger", "🚛 Munim Loading Log", "👷 Labour Hisab", "📂 Tally.ERP 9 Data & XML"])
-if menu == "🧾 Create Tax Invoice":
+menu = st.selectbox("📌 Select Section / विभाग चुनें", ["🧾 Create Tax Invoice", "🧾 Purchase Bill Scanner" , "🏦 Banking & PDF Statement", "📒 Party Ledger", "🚛 Munim Loading Log", "👷 Labour Hisab", "📂 Tally.ERP 9 Data & XML"])
+if menu == "🧾 Purchase Bill Scanner":
+    render_purchase_portal(active_firm)
+elif menu == "📄 Create Tax Invoice":
     st.subheader(f"New Invoice — {active_firm} (Sheet: {bills_tab})")
     c1, c2, c3 = st.columns(3)
     with c1:
