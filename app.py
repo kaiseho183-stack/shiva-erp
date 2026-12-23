@@ -238,7 +238,7 @@ if not st.session_state.user:
                  blocked = get_blocked_users()
     
                     # 1. Check agar Owner ne Master Bypass Password daala hai
-                    if pwd == MASTER_BYPASS_PWD:
+                 if pwd == MASTER_BYPASS_PWD:
                         sessions[sel_user] = st.session_state.session_token
                         blocked.discard(sel_user)
                         st.session_state.user = sel_user
