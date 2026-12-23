@@ -1103,7 +1103,12 @@ def render_attendance_portal(firm_name):
                 "A (Absent)": "Absent"
             }
             clean_status = status_map[status_choice]
-            amount = 0.0
+            if clean_status == "Present":
+                amount = round(rate_val / 30, 2)
+            elif clean_status == "Half Day":
+                amount = round((rate_val / 30) * 0.5, 2)
+            else:
+                amount = 0.0
         elif cur_type == "Dihadi":
             clean_status = "Present"
             amount = round(rate_val * qty_val, 2)
