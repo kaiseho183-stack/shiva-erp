@@ -1301,8 +1301,8 @@ elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
             file_name=f"Day_Book_{filter_date_from}_to_{filter_date_to}.csv",
             mime="text/csv"
         )
-st.divider()
-with st.expander("🗑️ Delete Entry (Sirf Owner — PIN Protected)", expanded=False):
+        st.divider()
+        with st.expander("🗑️ Delete Entry (Sirf Owner — PIN Protected)", expanded=False):
             df_reset = df.reset_index(drop=True)
             row_options = {
                 f"Row {i+2} | {r[col_date]} | {r[col_party]} | {r[col_type]} | ₹{r[col_amt]:,.2f}": i + 2
@@ -1336,24 +1336,10 @@ with st.expander("🗑️ Delete Entry (Sirf Owner — PIN Protected)", expanded
                     st.cache_data.clear()
                     st.success(f"✅ Entry ({selected_label}) delete ho gayi!")
                     st.rerun()
-        if delete_pin != "6864":
-            st.error("❌ Galat PIN! Sirf Owner hi entry delete kar sakte hain.")
-        else:
-            target_row = row_options[selected_label]
-            res = requests.get(
-                SHEET_API_URL,
-                params={
-                    "action": "delete_row",
-                    "sheet": sheet_name,
-                    "row_index": target_row
-                },
-                timeout=15
-            )
-            st.cache_data.clear()
-            st.success(f"✅ Entry ({selected_label}) delete ho gayi!")
-            st.rerun()
-        if df.empty:
-            st.info("Abhi koi entry nahi hai. Upar form se pehli entry jodein!")
+    else:
+        st.info("Abhi koi entry nahi hai. Upar form se pehli entry jodein!")
+
+        st.info("Abhi koi entry nahi hai. Upar form se pehli entry jodein!")
     elif menu == "📑 Tally.ERP 9 Data & XML":
 
     st.subheader(f"Tally.ERP 9 — {active_firm}")
