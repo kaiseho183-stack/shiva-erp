@@ -26,6 +26,11 @@ st.set_page_config(page_title="RiceMill ERP | Smart Mill Management", page_icon=
 st.markdown("""
     <style>
     #MainMenu {visibility: hidden;}
+/* Mobile par Selectbox/Dropdown tap karne par keyboard khulna band karein */
+    div[data-baseweb="select"] input {
+        pointer-events: none !important;
+        caret-color: transparent !important;
+    }
     footer {visibility: hidden;}
     .stDeployButton {display:none;}
     [data-testid="stToolbar"] {display: none !important;}
