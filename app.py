@@ -564,6 +564,81 @@ with col_u4:
 
 f_code = FIRMS[active_firm]["code"]
 role = st.session_state.role
+def render_ij_form_portal(firm_name, f_code):
+    st.subheader(f"📋 {firm_name} — I-Form / J-Form Register")
+    sheet_name = f"{f_code}_ij_form"
+
+    with st.form("ij_form_entry", clear_on_submit=True):
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            ij_date = st.date_input("Date / तारीख", value=date.today())
+            form_type = st.selectbox("Form Type", ["I-Form", "J-Form"])
+            form_no = st.text_input("Form No. / नंबर")
+        with c2:
+            party_name = st.text_input("Party / Farmer / Arhtiya Name")
+            mandi = st.text_input("Mandi / मंडी")
+            crop = st.text_input("Crop / फसल", value="Paddy")
+        with c3:
+            bags = st.number_input("Bags / कट्टे", min_value=0, value=0)
+            weight_qtl = st.number_input("Weight (Qtl)", min_value=0.0, step=0.1, format="%.2f")
+            amount = st.number_input("Amount (₹)", min_value=0.0, step=100.0, format="%.2f")
+
+        remarks = st.text_input("Remarks / विवरण (Optional)")
+        if st.form_submit_button("💾 Save I-Form / J-Form", type="primary", use_container_width=True):
+            if form_no.strip() and party_name.strip():
+                append_sheet(sheet_name, [
+                    str(ij_date), form_type, form_no.strip(), party_name.strip().upper(),
+                    mandi.strip().upper(), crop.strip(), int(bags), float(weight_qtl),
+                    float(amount), remarks.strip(), st.session_state.user
+                ])
+                st.success(f"✅ {form_type} ({form_no}) saved in `{sheet_name}`!")
+                st.rerun()
+            else:
+                st.warning("⚠️ Form No. aur Party Name zaroori hain!")
+
+    df_ij = load_sheet(sheet_name)
+    if not df_ij.empty:
+        st.dataframe(df_ij, use_container_width=True)
+    else:
+        st.info(f"Abhi `{sheet_name}` mein koi entry nahi hai.")
+
+
+def render_cmr_portal(firm_name, f_code):
+    st.subheader(f"🌾 {firm_name} — CMR Account (Custom Milled Rice)")
+    sheet_name = f"{f_code}_cmr"
+
+    with st.form("cmr_entry_form", clear_on_submit=True):
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            cmr_date = st.date_input("Date / तारीख", value=date.today())
+            entry_kind = st.selectbox("Type / प्रकार", ["Paddy Allocation", "CMR Rice Delivery (FCI)", "FRK Issued", "Broken / Other"])
+            lot_no = st.text_input("Lot / Stack / AC Note No.")
+        with c2:
+            agency = st.selectbox("Agency", ["HAFED", "FCI", "DFSC", "HSWC", "Other"])
+            truck_no = st.text_input("Truck No. / गाड़ी नंबर")
+            bags = st.number_input("Bags / कट्टे", min_value=0, value=0)
+        with c3:
+            weight_qtl = st.number_input("Weight (Qtl)", min_value=0.0, step=0.1, format="%.2f")
+            moisture = st.number_input("Moisture %", min_value=0.0, max_value=30.0, value=14.0, step=0.1)
+            remarks = st.text_input("Remarks / विवरण")
+
+        if st.form_submit_button("💾 Save CMR Entry", type="primary", use_container_width=True):
+            if weight_qtl > 0:
+                append_sheet(sheet_name, [
+                    str(cmr_date), entry_kind, lot_no.strip(), agency,
+                    truck_no.strip().upper(), int(bags), float(weight_qtl),
+                    float(moisture), remarks.strip(), st.session_state.user
+                ])
+                st.success(f"✅ CMR Entry saved in `{sheet_name}`!")
+                st.rerun()
+            else:
+                st.warning("⚠️ Weight (Qtl) 0 se zyada hona chahiye!")
+
+    df_cmr = load_sheet(sheet_name)
+    if not df_cmr.empty:
+        st.dataframe(df_cmr, use_container_width=True)
+    else:
+        st.info(f"Abhi `{sheet_name}` mein koi entry nahi hai.")
 
 def render_purchase_portal(firm_name):
     st.subheader(f"🧾 {firm_name} — Purchase Bill Scanner (खरीद बिल)")
