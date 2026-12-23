@@ -1063,7 +1063,48 @@ bills_tab = f"{f_code}_bills"
 pay_tab = f"{f_code}_payments"
 
 st.markdown(f"<h2 style='font-size: clamp(18px, 4.2vw, 30px); white-space: nowrap; margin-bottom: 5px;'>🌾 {active_firm} ({f_code}) — ERP</h2>", unsafe_allow_html=True)
-menu = st.selectbox("📌 Select Section / विभाग चुनें", ["📄 Create Tax Invoice", "🧾 Purchase Bill Scanner", "🏦 Banking & PDF Statement", "📒 Party Ledger", "🚛 Munim Loading Log", "👷 Labour Hisab", "📂 Tally.ERP 9 Data & XML", "🕒 Attendance" , "📒 Cash Book / Day Book (रोकड़ बही)" ])
+# --- ROLE-BASED ACCESS CONTROL (RBAC) ---
+_u = str(st.session_state.get("username", st.session_state.get("user", ""))).strip().lower()
+_r = str(role).strip().lower()
+
+is_owner = (_r == "owner") or (_u in ["owner1", "owner2"])  # <-- Yahan dono Owners ke exact username/id daalein
+
+# Yahan apne existing Line 1066 wale SAARE options same rakhein
+all_menus = [
+    "📄 Create Tax Invoice",
+    "🧾 Purchase Bill Scanner",
+    "🏦 Banking & PDF Statement",
+    # ... (aapke baaki existing menu items yahan same rakhein)
+]
+
+if is_owner:
+    allowed_menus = all_menus
+elif "anil" in _u:
+    # Loading aur Attendance chhodkar baaki sab
+    allowed_menus = [
+        m for m in all_menus
+        if ("loading" not in m.lower()) and ("attendance" not in m.lower())
+    ]
+elif "rajesh" in _u:
+    # Sirf Invoice / Ledger / Sale wala
+    allowed_menus = [
+        m for m in all_menus
+        if any(k in m.lower() for k in ["invoice", "ledger", "sale"])
+    ]
+elif ("pardeep" in _u) or ("ravi" in _u):
+    # Sirf Loading / Unloading aur Attendance
+    allowed_menus = [
+        m for m in all_menus
+        if any(k in m.lower() for k in ["loading", "unloading", "attendance"])
+    ]
+else:
+    allowed_menus = []
+
+if not allowed_menus:
+    st.error("⛔ Aapke account ko is section ka access nahi hai. Owner se sampark karein.")
+    st.stop()
+
+menu = st.selectbox("📌 Select Section / विभाग चुनें", allowed_menus)
 if menu == "🧾 Purchase Bill Scanner":
     render_purchase_portal(active_firm)
 elif menu == "📄 Create Tax Invoice":
