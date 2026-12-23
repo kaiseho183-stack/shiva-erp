@@ -233,7 +233,7 @@ if not st.session_state.user:
             sel_user = st.selectbox("Select User / उपयोगकर्ता चुनें", list(USERS.keys()))
             pwd = st.text_input("Password (Press Enter to Login)", type="password")
             if st.form_submit_button("Sign In / प्रवेश करें", use_container_width=True, type="primary"):
-    correct_pwd, role = USERS[sel_user]
+        correct_pwd, role = USERS[sel_user]
                     sessions = get_active_sessions()
                     blocked = get_blocked_users()
     
