@@ -1103,7 +1103,10 @@ all_menus = [
     "📒 Cash Book / Day Book (रोकड़ बही)",
     "📝 AI Letter Pad",
 ]
-
+if f_code in ["RAI", "SA"]:
+    all_menus.append("📋 I-Form / J-Form")
+if f_code in ["SE", "RAI"]:
+    all_menus.append("🌾 CMR Account")
 if is_owner:
     allowed_menus = all_menus
 elif "anil" in _u:
