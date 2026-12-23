@@ -1077,6 +1077,13 @@ all_menus = [
     "📄 Create Tax Invoice",
     "🧾 Purchase Bill Scanner",
     "🏦 Banking & PDF Statement",
+    "📒 Party Ledger",
+    "🚛 Munim Loading Log",
+    "👷 Labour Hisab",
+    "📂 Tally.ERP 9 Data & XML",
+    "🕒 Attendance",
+    "📒 Cash Book / Day Book (रोकड़ बही)",
+]
     # ... (aapke baaki existing menu items yahan same rakhein)
 ]
 
