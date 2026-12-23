@@ -1021,9 +1021,10 @@ def render_munim_portal(firm_name):
         if "entry_date" in df_l.columns:
             df_l["entry_date"] = pd.to_datetime(df_l["entry_date"], errors="coerce").dt.strftime("%d-%m-%Y").fillna(df_l["entry_date"].astype(str).str.slice(0, 10))
 
-        # 2. Clean HTML Table with inline 👁️ Photo button right after Remarks (Desktop + Mobile responsive)
-        recent_l = df_l.tail(25).iloc[::-1]  # Latest entry sabse upar
+        # 2. Clean Responsive HTML Table + Working Full-Screen Lightbox Popup (components.html)
+        recent_l = df_l.tail(25).iloc[::-1]
         rows_html = ""
+        modals_html = ""
         for idx, row in recent_l.iterrows():
             fname = str(row.iloc[-1]).strip() if len(row) >= 11 else ""
             fpath = os.path.join(SLIP_FOLDER, fname)
@@ -1031,52 +1032,78 @@ def render_munim_portal(firm_name):
                 with open(fpath, "rb") as imf:
                     b64_img = base64.b64encode(imf.read()).decode()
                 ext = "png" if fname.lower().endswith(".png") else "jpeg"
-                eye_html = eye_html = f'''<button type="button" onclick="document.getElementById('modal_{idx}').style.display='flex'" style="background:none;border:none;font-size:19px;cursor:pointer;padding:0;" title="Parchi dekhein">👁️</button>
-                <div id="modal_{idx}" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.88);z-index:99999999;justify-content:center;align-items:center;flex-direction:column;padding:16px;box-sizing:border-box;">
-                    <img src="data:image/{ext};base64,{b64_img}" style="max-width:94vw;max-height:78vh;border-radius:10px;box-shadow:0 10px 35px rgba(0,0,0,0.6);" />
-                    <div style="margin-top:14px;display:flex;gap:14px;">
-                        <a href="data:image/{ext};base64,{b64_img}" download="{html.escape(fname)}" style="background:#10b981;color:#fff;padding:8px 18px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;">📥 Download</a>
-                        <button type="button" onclick="document.getElementById('modal_{idx}').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:8px 18px;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;">✖ Close</button>
+                eye_html = f'<button type="button" onclick="openModal(\'m_{idx}\')" style="background:none;border:none;font-size:19px;cursor:pointer;padding:0;" title="Parchi dekhein">👁️</button>'
+                modals_html += f'''
+                <div id="m_{idx}" class="modal-bg" onclick="if(event.target===this)closeModal('m_{idx}')">
+                    <img src="data:image/{ext};base64,{b64_img}" class="modal-img" />
+                    <div class="modal-actions">
+                        <a href="data:image/{ext};base64,{b64_img}" download="{html.escape(fname)}" class="btn-dl">📥 Download</a>
+                        <button type="button" onclick="closeModal('m_{idx}')" class="btn-close">✖ Close</button>
                     </div>
                 </div>'''
             else:
                 eye_html = "<span style='color:#9ca3af;'>—</span>"
 
             rows_html += f"""
-            <tr style="border-bottom:1px solid #e5e7eb;">
-                <td style="padding:8px 10px; white-space:nowrap;">{html.escape(str(row.get('entry_date', '')))}</td>
-                <td style="padding:8px 10px; white-space:nowrap;">{html.escape(str(row.get('munim_name', '')))}</td>
-                <td style="padding:8px 10px; white-space:nowrap;">{html.escape(str(row.get('type', '')))}</td>
-                <td style="padding:8px 10px; white-space:nowrap;">{html.escape(str(row.get('party_name', '')))}</td>
-                <td style="padding:8px 10px; white-space:nowrap;">{html.escape(str(row.get('truck_no', '')))}</td>
-                <td style="padding:8px 10px; white-space:nowrap;">{html.escape(str(row.get('item', '')))}</td>
-                <td style="padding:8px 10px; text-align:right; white-space:nowrap;">{html.escape(str(row.get('bags', '')))}</td>
-                <td style="padding:8px 10px; text-align:right; white-space:nowrap;">{html.escape(str(row.get('weight', '')))}</td>
-                <td style="padding:8px 10px; white-space:nowrap;">{html.escape(str(row.get('remarks', '')))}</td>
-                <td style="padding:8px 10px; text-align:center; white-space:nowrap;">{eye_html}</td>
+            <tr>
+                <td>{html.escape(str(row.get('entry_date', '')))}</td>
+                <td>{html.escape(str(row.get('munim_name', '')))}</td>
+                <td>{html.escape(str(row.get('type', '')))}</td>
+                <td>{html.escape(str(row.get('party_name', '')))}</td>
+                <td>{html.escape(str(row.get('truck_no', '')))}</td>
+                <td>{html.escape(str(row.get('item', '')))}</td>
+                <td style="text-align:right;">{html.escape(str(row.get('bags', '')))}</td>
+                <td style="text-align:right;">{html.escape(str(row.get('weight', '')))}</td>
+                <td>{html.escape(str(row.get('remarks', '')))}</td>
+                <td style="text-align:center;">{eye_html}</td>
             </tr>"""
 
-        st.markdown(f"""
-        <div style="overflow-x:auto; border:1px solid #e5e7eb; border-radius:10px; margin-top:10px;">
-            <table style="width:100%; border-collapse:collapse; font-size:13px; background:#ffffff; color:#111827;">
-                <thead>
-                    <tr style="background:#f3f4f6; border-bottom:2px solid #d1d5db; text-align:left;">
-                        <th style="padding:9px 10px; white-space:nowrap;">Date</th>
-                        <th style="padding:9px 10px; white-space:nowrap;">Munim</th>
-                        <th style="padding:9px 10px; white-space:nowrap;">Type</th>
-                        <th style="padding:9px 10px; white-space:nowrap;">Party</th>
-                        <th style="padding:9px 10px; white-space:nowrap;">Truck</th>
-                        <th style="padding:9px 10px; white-space:nowrap;">Item</th>
-                        <th style="padding:9px 10px; text-align:right; white-space:nowrap;">Bags</th>
-                        <th style="padding:9px 10px; text-align:right; white-space:nowrap;">Weight</th>
-                        <th style="padding:9px 10px; white-space:nowrap;">Remarks</th>
-                        <th style="padding:9px 10px; text-align:center; white-space:nowrap;">Photo</th>
-                    </tr>
-                </thead>
-                <tbody>{rows_html}</tbody>
-            </table>
-        </div>
-        """, unsafe_allow_html=True)
+        table_height = min(520, max(160, 75 + len(recent_l) * 42))
+        html_page = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            body {{ margin:0; padding:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: transparent; }}
+            .wrap {{ overflow-x:auto; border:1px solid #e5e7eb; border-radius:10px; background:#ffffff; }}
+            table {{ width:100%; border-collapse:collapse; font-size:13px; color:#111827; }}
+            th {{ background:#f3f4f6; padding:9px 10px; border-bottom:2px solid #d1d5db; text-align:left; white-space:nowrap; }}
+            td {{ padding:8px 10px; border-bottom:1px solid #e5e7eb; white-space:nowrap; }}
+            .modal-bg {{
+                display:none; position:fixed; top:0; left:0; width:100vw; height:100vh;
+                background:rgba(0,0,0,0.9); z-index:999999; justify-content:center;
+                align-items:center; flex-direction:column; padding:14px; box-sizing:border-box;
+            }}
+            .modal-img {{ max-width:94vw; max-height:74vh; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,0.6); }}
+            .modal-actions {{ margin-top:12px; display:flex; gap:12px; }}
+            .btn-dl {{ background:#10b981; color:#fff; padding:8px 16px; border-radius:8px; text-decoration:none; font-weight:600; font-size:13px; }}
+            .btn-close {{ background:#ef4444; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:600; font-size:13px; cursor:pointer; }}
+        </style>
+        </head>
+        <body>
+            <div class="wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th><th>Munim</th><th>Type</th><th>Party</th>
+                            <th>Truck</th><th>Item</th><th style="text-align:right;">Bags</th>
+                            <th style="text-align:right;">Weight</th><th>Remarks</th>
+                            <th style="text-align:center;">Photo</th>
+                        </tr>
+                    </thead>
+                    <tbody>{rows_html}</tbody>
+                </table>
+            </div>
+            {modals_html}
+            <script>
+                function openModal(id) {{ document.getElementById(id).style.display = 'flex'; }}
+                function closeModal(id) {{ document.getElementById(id).style.display = 'none'; }}
+            </script>
+        </body>
+        </html>
+        """
+        components.html(html_page, height=table_height, scrolling=True)
                     
 def render_labour_portal(firm_name):
     st.subheader(f"👷 {firm_name} — Labour & Thekedar Hisab (लेबर हिसाब)")
