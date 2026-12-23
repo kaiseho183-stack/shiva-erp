@@ -1,22 +1,31 @@
 from google import genai
+from google.genai import types
 import streamlit as st
+import streamlit.components.v1 as components
 import pandas as pd
 import requests
 import json
 import base64
-from datetime import date
+import time
+import html
+import os
+import re
+import io
+from io import BytesIO
+from datetime import date, datetime
 from num2words import num2words
 import openpyxl
 import pdfplumber
-import io
+from PIL import Image
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfgen import canvas
+from reportlab.lib.utils import simpleSplit
 
 st.set_page_config(page_title="RiceMill ERP | Smart Mill Management", page_icon="🌾", layout="wide")
-st.warning("🛠️ Shiva Group ERP abhi update (Under Maintenance) ho raha hai. Kripya 5–10 minute baad try karein.")
-st.stop()
 
 st.markdown("""
     <style>
-        #MainMenu {visibility: hidden;}
+    #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     .stDeployButton {display:none;}
     [data-testid="stToolbar"] {display: none !important;}
@@ -76,20 +85,26 @@ USERS = {
 
 FIRMS = {
     "SHIVA ENTERPRISES": {
-        "code": "SE", "prefix": "SE/2026-27/", "addr": "Rice Mill - Ladwa Road Village Sirsma",
-        "tax_id": "GSTIN:- 06ARCPS1616F2Z1", "bank": "Bank: PUNJAB NATIONAL BANK, THANESAR",
+        "code": "SE", "prefix": "SE/2026-27/", "addr": "Ladwa Road, Village. Sirsma, Distt. Kurukshetra",
+        "tax_id": "GSTIN:- 06ARCPS1616F2Z1", "pan": "ARCPS1616F",
+        "email": "birbalsharmabs456@gmail.com", "mob": "94160-35837",
+        "bank": "Bank: PUNJAB NATIONAL BANK, THANESAR",
         "ac": "A/C No. 0873008710003326", "ifsc": "IFSC Code:- PUNB0087300",
         "from": "Ladwa Road Village, Sirsma", "sign": "For SHIVA ENTERPRISES"
     },
     "SHIVA AGRO": {
-        "code": "SA", "prefix": "SA/2026-27/", "addr": "Anaj Mandi Lukhi, Distt. Kurukshetra",
-        "tax_id": "PAN: MYAPS4685M", "bank": "Bank: UNION BANK OF INDIA",
+        "code": "SA", "prefix": "SA/2026-27/", "addr": "Anaj Mandi, Lukhi (Kurukshetra)",
+        "tax_id": "PAN: MYAPS4685M", "pan": "MYAPS4685M",
+        "email": "birbalsharmabs456@gmail.com", "mob": "70157-39095, 94160-35837",
+        "bank": "Bank: UNION BANK OF INDIA",
         "ac": "A/C No. 386201010075803", "ifsc": "IFSC Code:- UBIN0538621",
         "from": "Anaj Mandi Lukhi", "sign": "For SHIVA AGRO"
     },
     "RADHEY AGRO INDUSTRIES": {
-        "code": "RAI", "prefix": "RAI/2026-27/", "addr": "Salarpur Road, Kurukshetra",
-        "tax_id": "PAN:- AQPPS9253C", "bank": "Bank: PUNJAB NATIONAL BANK, THANESAR",
+        "code": "RAI", "prefix": "RAI/2026-27/", "addr": "Ladwa Road Vill. Mathana, Distt Kurukshetra",
+        "tax_id": "PAN:- AQPPS9253C", "pan": "AQPPS9253C",
+        "email": "birbalsharmabs456@gmail.com", "mob": "70157-39095, 94160-35837",
+        "bank": "Bank: PUNJAB NATIONAL BANK, THANESAR",
         "ac": "A/C No. 0873008710004033", "ifsc": "IFSC Code:- PUNB0087300",
         "from": "Ladwa Road MATHANA", "sign": "For Radhey Agro Industries"
     }
@@ -160,6 +175,7 @@ if not st.session_state.user:
         }
         </style>
     """, unsafe_allow_html=True)
+
     @st.cache_data
     def get_bg_base64(image_file):
         with open(image_file, "rb") as f:
@@ -210,20 +226,11 @@ if not st.session_state.user:
             * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein → **Add to Home Screen** par click karein.
             """)
     st.stop()
-import time
-import html
-
-import time
-import html
-
-import time
-import html
 
 # --- Gemini-Style Clean Floating AI Assistant ---
 st.markdown(
     """
     <style>
-    /* 1. Bottom-Right Circular Green Floating Button */
     div[data-testid="stPopover"] {
         position: fixed !important;
         bottom: 85px !important;
@@ -248,10 +255,7 @@ st.markdown(
         align-items: center !important;
         justify-content: center !important;
     }
-    div[data-testid="stPopover"] button svg {
-        display: none !important;
-    }
-    /* Jab Chat OPEN ho to neeche wala icon Red X ban jaye */
+    div[data-testid="stPopover"] button svg { display: none !important; }
     div[data-testid="stPopover"] button[aria-expanded="true"] {
         background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important;
         box-shadow: 0 8px 24px rgba(220, 38, 38, 0.45) !important;
@@ -263,10 +267,7 @@ st.markdown(
         color: #ffffff !important;
         font-weight: 700 !important;
     }
-    div[data-testid="stPopover"] button[aria-expanded="true"] * {
-        display: none !important;
-    }
-    /* 2. Chat Popup Box */
+    div[data-testid="stPopover"] button[aria-expanded="true"] * { display: none !important; }
     div[data-testid="stPopoverBody"] {
         width: min(360px, 92vw) !important;
         max-height: 78vh !important;
@@ -278,32 +279,7 @@ st.markdown(
         background: #ffffff !important;
         color: #1e293b !important;
     }
-    div[data-testid="stPopoverBody"] label,
-    div[data-testid="stPopoverBody"] p {
-        color: #1e293b !important;
-    }
-
-    /* 3. Small Red X Button (Top-Right) */
-    div[data-testid="stPopoverBody"] .red-cut-btn button {
-        background: #ef4444 !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 50% !important;
-        width: 28px !important;
-        height: 28px !important;
-        min-height: 28px !important;
-        min-width: 28px !important;
-        padding: 0 !important;
-        font-size: 13px !important;
-        font-weight: 700 !important;
-        line-height: 1 !important;
-        margin-top: 6px !important;
-    }
-    div[data-testid="stPopoverBody"] .red-cut-btn button:hover {
-        background: #dc2626 !important;
-    }
-
-    /* 4. Compact Gemini-Style Chat Input Bar */
+    div[data-testid="stPopoverBody"] label, div[data-testid="stPopoverBody"] p { color: #1e293b !important; }
     div[data-testid="stPopoverBody"] div[data-testid="stChatInput"] {
         border-radius: 24px !important;
         border: 1px solid #cbd5e1 !important;
@@ -335,11 +311,6 @@ def ask_erp_ai(question_text):
         system_info = """
         Aap Shiva Group RiceMill ERP ke AI Help Assistant hain.
         Simple Hindi ya Hinglish mein chhote, clear jawab dein.
-        Is app mein:
-        - Attendance tab mein Monthly Staff (30-day salary cap), Dihadi (QTY x rate), aur Milk deliveries (QTY x rate) ki entry hoti hai.
-        - Voice typing Hindi aur English dono support karti hai.
-        - Delete buttons sirf Owner role ke paas hain.
-        - Standard staff sirf attendance portal use kar sakte hain.
         """
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
@@ -405,10 +376,7 @@ def ai_chat_timer_view():
                 )
 
 with st.popover("💬", help="AI Help Assistant"):
-    # Top Header + Chhota Red Cut Button (Right side mein)
-    col_h1, col_h2 = st.columns([6, 1], vertical_alignment="center")
-    with col_h1:
-        st.markdown(
+    st.markdown(
         """
         <div style="padding:2px 4px;">
             <div style="font-size:15px; font-weight:700; color:#064e3b; line-height:1.2;">🌾 RiceMill AI Help</div>
@@ -417,20 +385,10 @@ with st.popover("💬", help="AI Help Assistant"):
         """,
         unsafe_allow_html=True
     )
-        
     st.markdown("<hr style='margin:6px 0 8px 0; border:none; border-top:1px solid #e2e8f0;'>", unsafe_allow_html=True)
-
     ai_chat_timer_view()
-
-    # Gemini-Style Single Input Bar (Text + Mic + Send ek saath)
-    user_input = st.chat_input(
-        "Ask RiceMill AI...",
-        key="ai_chat_input",
-        accept_audio=True
-    )
-
+    user_input = st.chat_input("Ask RiceMill AI...", key="ai_chat_input", accept_audio=True)
     if user_input:
-        # Agar user ne voice record karke bheja hai
         if getattr(user_input, "audio", None) is not None:
             audio_bytes = user_input.audio.read()
             if audio_bytes:
@@ -440,7 +398,6 @@ with st.popover("💬", help="AI Help Assistant"):
                 st.session_state.ai_chat.append({"role": "user", "content": "🎤 [Voice Message]"})
                 try:
                     client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-                    from google.genai import types
                     response = client.models.generate_content(
                         model="gemini-3.5-flash-lite",
                         contents=[
@@ -453,11 +410,10 @@ with st.popover("💬", help="AI Help Assistant"):
                     reply = f"Voice samajhne mein dikkat aayi: {e}"
                 st.session_state.ai_chat.append({"role": "assistant", "content": reply})
                 st.rerun()
-        # Agar user ne type karke Enter / Send dabaya hai
         elif getattr(user_input, "text", None):
             ask_erp_ai(user_input.text)
             st.rerun()
-            
+
 @st.cache_data(ttl=60, show_spinner=False)
 def load_sheet(sheet_name, firm_filter=None):
     try:
@@ -541,7 +497,7 @@ def generate_shiva_excel(data, firm_name):
     wb.save(out)
     return out.getvalue()
 
-# --- TOP MOBILE & DESKTOP CONTROL BAR ---
+# --- TOP CONTROL BAR ---
 col_u1, col_u2, col_u3, col_u4 = st.columns([2.5, 3, 1.5, 1.5])
 with col_u1:
     st.markdown(f"**👤 {st.session_state.user}**")
@@ -558,21 +514,11 @@ with col_u4:
 
 f_code = FIRMS[active_firm]["code"]
 role = st.session_state.role
+
 def render_purchase_portal(firm_name):
-    import os
-    import re
-    import json
-    from io import BytesIO
-    from datetime import datetime
-    from PIL import Image
-    from google.genai import types
-
     st.subheader(f"🧾 {firm_name} — Purchase Bill Scanner (खरीद बिल)")
-
-    # Purchase bills folder banayein
     BILL_FOLDER = "purchase_bills"
     os.makedirs(BILL_FOLDER, exist_ok=True)
-
     if "pur_ai_data" not in st.session_state:
         st.session_state.pur_ai_data = {}
     if "pur_pdf_bytes" not in st.session_state:
@@ -585,15 +531,12 @@ def render_purchase_portal(firm_name):
         type=["jpg", "jpeg", "png", "pdf"],
         key="purchase_bill_upload"
     )
-
     if uploaded_bill is not None:
         if st.button("🤖 Auto-Scan, PDF Banayein & AI se Read Karein", type="primary", key="pur_scan_btn"):
             with st.spinner("Bill scan aur AI read ho raha hai..."):
                 try:
                     raw_bytes = uploaded_bill.getvalue()
                     mime = uploaded_bill.type or "image/jpeg"
-
-                    # 1. Photo ko PDF mein convert karein (agar already PDF hai to wahi rakhein)
                     if mime == "application/pdf" or uploaded_bill.name.lower().endswith(".pdf"):
                         pdf_bytes = raw_bytes
                     else:
@@ -601,39 +544,17 @@ def render_purchase_portal(firm_name):
                         pdf_buf = BytesIO()
                         img.save(pdf_buf, format="PDF", resolution=150.0)
                         pdf_bytes = pdf_buf.getvalue()
-
                     st.session_state.pur_pdf_bytes = pdf_bytes
-
-                    # 2. AI se Bill Read karein
                     client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
                     prompt = """
                     Aap ek Indian Rice Mill ke expert Accountant / Munim hain.
-                    Is purchase bill (GST invoice, Form-I, kachi parchi, ya handwritten bill) ko dhyan se padho.
-                    Hindi, English, Hinglish ya short forms ho sakte hain.
-
-                    Sirf valid JSON return karo, koi extra text nahi. Unclear/missing value ke liye "" do:
-                    {
-                      "bill_date": "",
-                      "bill_no": "",
-                      "supplier_name": "",
-                      "supplier_gstin": "",
-                      "item": "",
-                      "bags": "",
-                      "weight_qtl": "",
-                      "rate": "",
-                      "taxable_amount": "",
-                      "gst_amount": "",
-                      "total_amount": "",
-                      "remarks": ""
-                    }
-                    Date YYYY-MM-DD format mein do. Numbers bina ₹ ya comma ke do.
+                    Is purchase bill ko dhyan se padho. Sirf valid JSON return karo:
+                    {"bill_date":"","bill_no":"","supplier_name":"","supplier_gstin":"","item":"","bags":"","weight_qtl":"","rate":"","taxable_amount":"","gst_amount":"","total_amount":"","remarks":""}
+                    Date YYYY-MM-DD format mein do.
                     """
                     response = client.models.generate_content(
                         model="gemini-3.5-flash-lite",
-                        contents=[
-                            prompt,
-                            types.Part.from_bytes(data=raw_bytes, mime_type=mime)
-                        ]
+                        contents=[prompt, types.Part.from_bytes(data=raw_bytes, mime_type=mime)]
                     )
                     raw_txt = response.text.strip()
                     if raw_txt.startswith("```"):
@@ -642,22 +563,17 @@ def render_purchase_portal(firm_name):
                             raw_txt = raw_txt[4:]
                     data = json.loads(raw_txt.strip())
                     st.session_state.pur_ai_data = data
-
-                    # 3. Clean PDF naam bana kar folder mein save karein
                     safe_bill = re.sub(r"[^A-Za-z0-9_-]", "", str(data.get("bill_no", "") or "NOBILL"))
                     safe_party = re.sub(r"[^A-Za-z0-9_-]", "", str(data.get("supplier_name", "") or "PARTY"))[:20]
                     b_date = data.get("bill_date", "") or str(date.today())
                     pdf_name = f"{firm_name[:4]}_{b_date}_{safe_bill}_{safe_party}.pdf"
-                    pdf_path = os.path.join(BILL_FOLDER, pdf_name)
-                    with open(pdf_path, "wb") as f:
+                    with open(os.path.join(BILL_FOLDER, pdf_name), "wb") as f:
                         f.write(pdf_bytes)
-
                     st.session_state.pur_pdf_name = pdf_name
-                    st.success(f"✅ Bill scan ho gaya aur `{pdf_path}` save ho gaya!")
+                    st.success("✅ Bill scan ho gaya!")
                 except Exception as e:
                     st.error(f"Scan karne mein dikkat aayi: {e}")
 
-    # Download button for generated PDF
     if st.session_state.pur_pdf_bytes and st.session_state.pur_pdf_name:
         st.download_button(
             label=f"📄 Scanned PDF Download Karein ({st.session_state.pur_pdf_name})",
@@ -667,27 +583,18 @@ def render_purchase_portal(firm_name):
         )
 
     d = st.session_state.pur_ai_data
-
     def to_float(v):
-        try:
-            return float(str(v).replace(",", "").strip()) if str(v).strip() else 0.0
-        except Exception:
-            return 0.0
-
+        try: return float(str(v).replace(",", "").strip()) if str(v).strip() else 0.0
+        except Exception: return 0.0
     def to_int(v):
-        try:
-            return int(float(str(v).replace(",", "").strip())) if str(v).strip() else 0
-        except Exception:
-            return 0
+        try: return int(float(str(v).replace(",", "").strip())) if str(v).strip() else 0
+        except Exception: return 0
 
     ai_date = date.today()
     if d.get("bill_date"):
-        try:
-            ai_date = datetime.strptime(d["bill_date"], "%Y-%m-%d").date()
-        except Exception:
-            ai_date = date.today()
+        try: ai_date = datetime.strptime(d["bill_date"], "%Y-%m-%d").date()
+        except Exception: ai_date = date.today()
 
-    # Auto-filled Purchase Form
     with st.form("purchase_form"):
         c1, c2 = st.columns(2)
         with c1:
@@ -703,165 +610,80 @@ def render_purchase_portal(firm_name):
             p_taxable = st.number_input("Taxable Amount (₹)", min_value=0.0, value=to_float(d.get("taxable_amount")))
             p_gst = st.number_input("GST Amount (₹)", min_value=0.0, value=to_float(d.get("gst_amount")))
             p_total = st.number_input("Total Bill Amount (₹)", min_value=0.0, value=to_float(d.get("total_amount")))
-
         p_rem = st.text_input("Remarks / विवरण", value=d.get("remarks", ""))
-
         if st.form_submit_button("💾 Save Purchase Entry", type="primary"):
             if not p_party or p_total <= 0:
                 st.error("⚠️ Supplier Name aur Total Bill Amount zaroori hain.")
             else:
-                append_sheet(
-                    "purchase",
-                    [
-                        firm_name, str(p_date), p_no, p_party.upper(), p_gstin.upper(),
-                        p_item, p_bags, p_wt, p_rate, p_taxable, p_gst, p_total,
-                        st.session_state.pur_pdf_name, p_rem, st.session_state.user
-                    ]
-                )
+                append_sheet("purchase", [firm_name, str(p_date), p_no, p_party.upper(), p_gstin.upper(), p_item, p_bags, p_wt, p_rate, p_taxable, p_gst, p_total, st.session_state.pur_pdf_name, p_rem, st.session_state.user])
                 st.success("✅ Purchase entry Google Sheet mein save ho gayi!")
                 st.session_state.pur_ai_data = {}
                 st.session_state.pur_pdf_bytes = None
                 st.session_state.pur_pdf_name = ""
                 st.rerun()
-
-    # Saved Purchase History
     df_p = load_sheet("purchase", firm_name)
     if not df_p.empty:
         st.dataframe(df_p, use_container_width=True)
 
 def render_munim_portal(firm_name):
-    import json
-    from google.genai import types
-    from datetime import datetime
-
     st.subheader(f"🚚 {firm_name} — Loading / Unloading (लोडिंग / उतराई)")
-
-    # --- AI Parchi / Slip Scanner (Kanta Parchi + Munim Handwritten Parchi) ---
     if "lu_ai_data" not in st.session_state:
         st.session_state.lu_ai_data = {}
-
     with st.expander("📸 AI se Parchi Read Karein (Auto-Fill)", expanded=True):
-        uploaded_slip = st.file_uploader(
-            "Kanta parchi, builty, ya haath se likhi munim parchi ki photo upload karein",
-            type=["jpg", "jpeg", "png"],
-            key="lu_slip_upload"
-        )
-        if uploaded_slip is not None:
-            if st.button("🤖 AI se Photo Read Karein", type="primary", key="lu_scan_btn"):
-                with st.spinner("AI parchi padh raha hai (Hindi/English)..."):
-                    try:
-                        client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-                        prompt = """
-                        Aap ek Indian Rice Mill ke expert Munim / AI Assistant hain.
-                        Is photo (chahe computer kanta parchi ho, builty ho, ya haath se likhi munim ki simple/kachi parchi) ko dhyan se padho.
-                        Photo mein Hindi, English, Hinglish, ya tuti-futi bhasha aur short forms ho sakte hain.
-
-                        Common mill terms:
-                        - date: tareekh, dt (YYYY-MM-DD format mein do; na mile to "" chhodo).
-                        - type: "Loading (लदाई)" ya "Unloading (उतराई)" (agar pata na chale to "").
-                        - truck_no: gadi no, vehicle, trk (jaise HR58E6864 ya 6864).
-                        - bags: katte, bori, bag, nag (sirf number do, jaise 520; na mile to "").
-                        - weight: wajan, wt, net wt, qtl, quintal (sirf number do, jaise 260.5; na mile to "").
-                        - party_name: party, firm, trader, mandi, naam.
-                        - item: dhan, paddy, chawal, rice, 1121, 1718, 1509, PR, etc.
-                        - remarks: koi aur zaroori detail.
-
-                        Sirf valid JSON return karo, koi extra text nahi. Unclear/missing value ke liye "" do:
-                        {
-                          "date": "",
-                          "type": "",
-                          "party_name": "",
-                          "truck_no": "",
-                          "item": "",
-                          "bags": "",
-                          "weight": "",
-                          "remarks": ""
-                        }
-                        """
-                        response = client.models.generate_content(
-                            model="gemini-3.5-flash-lite",
-                            contents=[
-                                prompt,
-                                types.Part.from_bytes(
-                                    data=uploaded_slip.getvalue(),
-                                    mime_type=uploaded_slip.type or "image/jpeg"
-                                )
-                            ]
-                        )
-                        raw = response.text.strip()
-                        if raw.startswith("```"):
-                            raw = raw.split("```")[1]
-                            if raw.startswith("json"):
-                                raw = raw[4:]
-                        st.session_state.lu_ai_data = json.loads(raw.strip())
-                        st.success("Parchi read ho gayi! Neeche details check karein.")
-                    except Exception as e:
-                        st.error(f"Photo read karne mein dikkat aayi: {e}")
+        uploaded_slip = st.file_uploader("Kanta parchi, builty, ya haath se likhi munim parchi upload karein", type=["jpg", "jpeg", "png"], key="lu_slip_upload")
+        if uploaded_slip is not None and st.button("🤖 AI se Photo Read Karein", type="primary", key="lu_scan_btn"):
+            with st.spinner("AI parchi padh raha hai..."):
+                try:
+                    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+                    prompt = """Return ONLY valid JSON: {"date":"","type":"","party_name":"","truck_no":"","item":"","bags":"","weight":"","remarks":""} Date YYYY-MM-DD."""
+                    response = client.models.generate_content(
+                        model="gemini-3.5-flash-lite",
+                        contents=[prompt, types.Part.from_bytes(data=uploaded_slip.getvalue(), mime_type=uploaded_slip.type or "image/jpeg")]
+                    )
+                    raw = response.text.strip()
+                    if raw.startswith("```"):
+                        raw = raw.split("```")[1]
+                        if raw.startswith("json"): raw = raw[4:]
+                    st.session_state.lu_ai_data = json.loads(raw.strip())
+                    st.success("Parchi read ho gayi!")
+                except Exception as e:
+                    st.error(f"Photo read karne mein dikkat aayi: {e}")
 
     d = st.session_state.lu_ai_data
-
-    # Safe defaults from AI data
     ai_date = date.today()
     if d.get("date"):
-        try:
-            ai_date = datetime.strptime(d["date"], "%Y-%m-%d").date()
-        except Exception:
-            ai_date = date.today()
+        try: ai_date = datetime.strptime(d["date"], "%Y-%m-%d").date()
+        except Exception: ai_date = date.today()
+    ai_type_idx = 1 if ("unload" in str(d.get("type", "")).lower() or "उतराई" in str(d.get("type", ""))) else 0
+    try: ai_bags = int(float(d.get("bags", 0))) if str(d.get("bags", "")).strip() else 0
+    except Exception: ai_bags = 0
+    try: ai_wt = float(d.get("weight", 0.0)) if str(d.get("weight", "")).strip() else 0.0
+    except Exception: ai_wt = 0.0
 
-    ai_type_idx = 0
-    if "unload" in str(d.get("type", "")).lower() or "उतराई" in str(d.get("type", "")):
-        ai_type_idx = 1
-
-    def req_label(label, val):
-        if d and not str(val).strip():
-            return f"{label} :red[* (Pending)]"
-        return label
-
-    try:
-        ai_bags = int(float(d.get("bags", 0))) if str(d.get("bags", "")).strip() else 0
-    except Exception:
-        ai_bags = 0
-
-    try:
-        ai_wt = float(d.get("weight", 0.0)) if str(d.get("weight", "")).strip() else 0.0
-    except Exception:
-        ai_wt = 0.0
-
-    # --- Existing Loading / Unloading Form (Auto-filled) ---
     with st.form("munim_form"):
         c1, c2 = st.columns(2)
         with c1:
-            m_date = st.date_input(req_label("Date / दिनांक", d.get("date", "")), value=ai_date)
+            m_date = st.date_input("Date / दिनांक", value=ai_date)
             m_type = st.selectbox("Type / प्रकार", ["Loading (लदाई)", "Unloading (उतराई)"], index=ai_type_idx)
             m_party = st.text_input("Party Name / पार्टी का नाम", value=d.get("party_name", ""))
         with c2:
-            m_truck = st.text_input(req_label("Truck No. / गाड़ी नंबर", d.get("truck_no", "")), value=d.get("truck_no", ""))
+            m_truck = st.text_input("Truck No. / गाड़ी नंबर", value=d.get("truck_no", ""))
             m_item = st.text_input("Item / माल", value=d.get("item", "") or "Paddy / Rice")
-            m_bags = st.number_input(req_label("Bags / बोरी-कट्टा", d.get("bags", "")), min_value=0, value=ai_bags)
-            m_wt = st.number_input(req_label("Weight (Qtl) / वज़न", d.get("weight", "")), min_value=0.0, value=ai_wt)
-
+            m_bags = st.number_input("Bags / बोरी-कट्टा", min_value=0, value=ai_bags)
+            m_wt = st.number_input("Weight (Qtl) / वज़न", min_value=0.0, value=ai_wt)
         m_rem = st.text_input("Remarks / विवरण", value=d.get("remarks", ""))
-
         if st.form_submit_button("Save Entry / प्रविष्टि सुरक्षित करें", type="primary"):
-            missing = []
-            if not str(m_date).strip(): missing.append("Date")
-            if not str(m_truck).strip(): missing.append("Truck No.")
-            if m_bags <= 0: missing.append("Bags")
-            if m_wt <= 0: missing.append("Weight")
-
-            if missing:
-                st.error(f"⚠️ Yeh zaroori details pending hain: **{', '.join(missing)}** — save karne se pehle inhein bharein.")
-            elif m_party:
+            if m_party and m_truck and m_bags > 0 and m_wt > 0:
                 append_sheet("loading", [firm_name, str(m_date), st.session_state.user, m_type, m_party.upper(), m_truck.upper(), m_item, m_bags, m_wt, m_rem])
-                st.success("✅ Loading/Unloading entry Google Sheet mein save ho gayi!")
+                st.success("✅ Entry save ho gayi!")
                 st.session_state.lu_ai_data = {}
                 st.rerun()
             else:
-                st.warning("Party Name / पार्टी का नाम bharna zaroori hai.")
-
+                st.warning("Party, Truck No., Bags aur Weight bharna zaroori hai.")
     df_l = load_sheet("loading", firm_name)
     if not df_l.empty:
         st.dataframe(df_l, use_container_width=True)
+
 def render_labour_portal(firm_name):
     st.subheader(f"👷 {firm_name} — Labour & Thekedar Hisab (लेबर हिसाब)")
     df_lab = load_sheet("labour", firm_name)
@@ -882,61 +704,28 @@ def render_labour_portal(firm_name):
     if st.button("Save Labour Entry / लेबर एंट्री सेव करें", type="primary"):
         if thekedar:
             append_sheet("labour", [firm_name, str(l_date), st.session_state.user, thekedar.strip().title(), work_type, bag_type, int(bags), float(rate), float(total_amt), l_rem])
-            st.success(f"Saved ₹{total_amt:,.2f} for {thekedar} in {firm_name}!")
+            st.success(f"Saved ₹{total_amt:,.2f} for {thekedar}!")
     if not df_lab.empty and 'thekedar' in df_lab.columns:
         df_lab['total_amount'] = pd.to_numeric(df_lab['total_amount'], errors='coerce').fillna(0)
         sel_t = st.selectbox("Filter Thekedar / ठेकेदार चुनें", ["All"] + df_lab['thekedar'].unique().tolist())
         v_df = df_lab if sel_t == "All" else df_lab[df_lab['thekedar'] == sel_t]
         st.metric("Total Payable (कुल मजदूरी)", f"₹{v_df['total_amount'].sum():,.2f}")
         st.dataframe(v_df, use_container_width=True)
-import streamlit.components.v1 as components
 
 def render_attendance_portal(firm_name):
-    st.subheader(f"📋 {firm_name} — Attendance, Dihadi & Milk / हाज़िरी, दिहाड़ी और दूध")
+    st.subheader(f"📋 {firm_name} — Attendance, Dihadi, Milk & Advance")
     att_tab = "Attendance"
+    is_att_owner = str(st.session_state.get("role", "")).strip().lower() == "owner"
 
-    # --- 1. ENTRY TYPE SELECT ---
     entry_type = st.radio(
         "Entry Type / प्रकार चुनें",
-        ["Monthly Staff / मासिक स्टाफ", "Dihadi / दिहाड़ी", "Milk / दूध"],
+        ["Monthly Staff / मासिक स्टाफ", "Dihadi / दिहाड़ी", "Milk / दूध", "Advance / पेशगी"],
         horizontal=True
     )
 
-    # --- 2. MIC (VOICE-TO-TEXT) HELPER ---
-    with st.expander("🎤 Voice Input / बोलकर लिखें (Hindi / English)"):
-        lang_choice = st.radio("Language", ["hi-IN (Hindi)", "en-IN (English)"], horizontal=True)
-        lang_code = "hi-IN" if "hi-IN" in lang_choice else "en-IN"
-        mic_html = f"""
-        <div style="margin-bottom: 5px;">
-            <button id="mic-btn" style="background-color: #0f766e; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-size: 14px; cursor: pointer;">
-                🎤 Mic Dabayein & Bolein
-            </button>
-            <span id="mic-status" style="color: #9ca3af; font-size: 12px; margin-left: 8px;">Tap & Speak</span>
-            <input id="mic-output" type="text" readonly placeholder="Bolne ke baad text yahan dikhega..."
-                style="width: 100%; padding: 6px; margin-top: 6px; border-radius: 5px; border: 1px solid #4b5563; background: #1f2937; color: white;" />
-        </div>
-        <script>
-        const btn = document.getElementById('mic-btn');
-        const status = document.getElementById('mic-status');
-        const output = document.getElementById('mic-output');
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SpeechRecognition) {{
-            const recognition = new SpeechRecognition();
-            recognition.lang = '{lang_code}';
-            btn.onclick = () => {{ recognition.start(); status.innerText = '🔴 Sun raha hai...'; }};
-            recognition.onresult = (e) => {{ output.value = e.results[0][0].transcript; status.innerText = '✅ Copy karke neeche paste karein'; }};
-        }} else {{
-            status.innerText = 'Browser mein Mic support nahi hai.';
-        }}
-        </script>
-        """
-        components.html(mic_html, height=110)
-
-    # --- 3. ADD FORM ---
     with st.form("attendance_form"):
         c1, c2, c3 = st.columns(3)
         with c1:
-            is_att_owner = str(st.session_state.get("role", "")).strip().lower() == "owner"
             if is_att_owner:
                 att_date = st.date_input("Date / तारीख", value=date.today())
             else:
@@ -959,6 +748,9 @@ def render_attendance_portal(firm_name):
             elif "Dihadi" in entry_type:
                 rate_val = st.number_input("Daily Rate / दिहाड़ी (₹)", min_value=0.0, step=50.0, value=500.0)
                 qty_val = st.number_input("No. of Days / Labour (संख्या)", min_value=0.5, step=0.5, value=1.0)
+            elif "Advance" in entry_type:
+                rate_val = st.number_input("Advance Amount / पेशगी (₹)", min_value=0.0, step=100.0, value=500.0)
+                qty_val = 1.0
             else:
                 rate_val = st.number_input("Rate per Litre / भाव (₹)", min_value=0.0, step=2.0, value=60.0)
                 qty_val = st.number_input("Quantity (Litre / लीटर)", min_value=0.25, step=0.25, value=1.0)
@@ -973,6 +765,11 @@ def render_attendance_portal(firm_name):
             clean_type = "Dihadi"
             amount = round(rate_val * qty_val, 2)
             st.info(f"💰 Total Dihadi Amount: ₹{amount}")
+        elif "Advance" in entry_type:
+            clean_status = "Advance"
+            clean_type = "Advance"
+            amount = round(rate_val, 2)
+            st.info(f"💸 Advance Amount / पेशगी: ₹{amount}")
         else:
             clean_status = "Delivered"
             clean_type = "Milk"
@@ -980,102 +777,179 @@ def render_attendance_portal(firm_name):
             st.info(f"🥛 Total Milk Amount: ₹{amount}")
 
         note = st.text_input("Note / टिप्पणी (Optional)")
-
         if st.form_submit_button("✅ Save Entry / सेव करें", use_container_width=True):
             if staff_name.strip():
-                row = {
-                    "Date": str(att_date),
-                    "Firm Name": firm_name,
-                    "Staff Name": staff_name.strip(),
-                    "Monthly Salary": rate_val,
-                    "Status": clean_status,
-                    "Note": note,
-                    "Marked By": st.session_state.user,
-                    "Type": clean_type,
-                    "Qty": qty_val,
-                    "Amount": amount
-                }
                 row_list = [
-                    str(att_date),          # A: Date
-                    firm_name,              # B: Firm Name
-                    staff_name.strip(),     # C: Staff Name
-                    rate_val,               # D: Monthly Salary / Rate
-                    clean_status,           # E: Status
-                    note,                   # F: Note
-                    st.session_state.user,  # G: Marked By
-                    clean_type,             # H: Type (Monthly / Dihadi / Milk)
-                    qty_val,                # I: QTY
-                    amount                  # J: Amount
+                    str(att_date), firm_name, staff_name.strip(), rate_val,
+                    clean_status, note, st.session_state.user, clean_type, qty_val, amount
                 ]
-                append_sheet("Attendance", row_list)
+                append_sheet(att_tab, row_list)
                 st.success(f"✅ {clean_type} entry saved for {staff_name}!")
-                st.cache_data.clear()
+                st.rerun()
             else:
                 st.error("⚠️ Please enter Name / कृपया नाम लिखें!")
 
     st.markdown("---")
-    st.markdown("### 📊 Monthly Summary / मासिक हिसाब")
-
     df = load_sheet(att_tab)
     if df is not None and not df.empty:
         if 'Firm Name' in df.columns:
-            df = df[df['Firm Name'] == firm_name]
+            df = df[df['Firm Name'] == firm_name].copy()
         st.dataframe(df, use_container_width=True)
 
-        if 'Type' in df.columns:
-            # 1) Monthly Staff Calculation (30-Day Cap)
-            df_m = df[df['Type'] == 'Monthly'].copy()
-            if not df_m.empty:
-                st.markdown("#### 👷 Monthly Staff (30-Day Cap)")
-                df_m['days'] = df_m['Status'].map({"Present": 1.0, "Half Day": 0.5, "Absent": 0.0}).fillna(0.0)
-                df_m['Monthly Salary'] = pd.to_numeric(df_m['Monthly Salary'], errors='coerce').fillna(0.0)
-                sum_m = df_m.groupby(['Staff Name', 'Monthly Salary'], as_index=False)['days'].sum()
-                sum_m['Payable (₹)'] = sum_m.apply(
-                    lambda r: min(r['Monthly Salary'], round((r['Monthly Salary'] / 30.0) * r['days'], 2)),
-                    axis=1
-                )
-                st.dataframe(sum_m, use_container_width=True)
+        if 'Staff Name' in df.columns and 'Type' in df.columns:
+            df['Amount'] = pd.to_numeric(df['Amount'], errors='coerce').fillna(0.0)
+            df['Date_dt'] = pd.to_datetime(df['Date'], errors='coerce')
 
-            # 2) Dihadi Summary
-            df_d = df[df['Type'] == 'Dihadi'].copy()
-            if not df_d.empty:
-                st.markdown("#### 🔨 Dihadi Total / दिहाड़ी का हिसाब")
-                df_d['Qty'] = pd.to_numeric(df_d['Qty'], errors='coerce').fillna(0.0)
-                df_d['Amount'] = pd.to_numeric(df_d['Amount'], errors='coerce').fillna(0.0)
-                sum_d = df_d.groupby('Staff Name', as_index=False)[['Qty', 'Amount']].sum()
-                st.dataframe(sum_d, use_container_width=True)
+            # Pending Hisab & Mark Paid (Dihadi / Milk + Advance deduction)
+            st.markdown("---")
+            st.markdown("### 💰 Pending Hisab, Advance & Settlement (Dihadi / Milk)")
+            dm_df = df[df['Type'].isin(['Dihadi', 'Milk', 'Advance', 'Settled'])].copy()
+            if not dm_df.empty:
+                person_list = sorted(dm_df['Staff Name'].dropna().unique().tolist())
+                sel_person = st.selectbox("Select Name / नाम चुनें:", person_list, key="settle_person")
+                p_df = dm_df[dm_df['Staff Name'] == sel_person].copy()
 
-            # 3) Milk Summary
-            df_milk = df[df['Type'] == 'Milk'].copy()
-            if not df_milk.empty:
-                st.markdown("#### 🥛 Milk Total / दूध का हिसाब")
-                df_milk['Qty'] = pd.to_numeric(df_milk['Qty'], errors='coerce').fillna(0.0)
-                df_milk['Amount'] = pd.to_numeric(df_milk['Amount'], errors='coerce').fillna(0.0)
-                sum_milk = df_milk.groupby('Staff Name', as_index=False)[['Qty', 'Amount']].sum()
-                sum_milk.columns = ['Vendor Name', 'Total Litres', 'Total Amount (₹)']
-                st.dataframe(sum_milk, use_container_width=True)
+                settled_rows = p_df[p_df['Type'] == 'Settled']
+                if not settled_rows.empty:
+                    last_paid_dt = settled_rows['Date_dt'].max()
+                    st.info(f"📅 Last Paid / आखिरी भुगतान: **{last_paid_dt.strftime('%d/%m/%Y')}** tak hisab clear hai.")
+                    pending_df = p_df[(p_df['Date_dt'] > last_paid_dt) & (p_df['Type'].isin(['Dihadi', 'Milk', 'Advance']))]
+                else:
+                    st.warning("Abhi tak koi settlement record nahi hai — poora hisab pending hai.")
+                    pending_df = p_df[p_df['Type'].isin(['Dihadi', 'Milk', 'Advance'])]
 
-        # --- OWNER ONLY DELETE ---
-        if st.session_state.role == "owner":
-            st.warning("🔒 Owner Controls / मालिक के लिए")
-            if str(st.session_state.get("role", "")).strip().lower() == "owner":
-                if st.button("🗑️ Delete Last Entry / आखिरी एंट्री डिलीट करें"):
-                    st.info("Delete action triggered (Owner only).")
+                total_earned = pending_df[pending_df['Type'].isin(['Dihadi', 'Milk'])]['Amount'].sum()
+                total_advance = pending_df[pending_df['Type'] == 'Advance']['Amount'].sum()
+                net_payable = total_earned - total_advance
+
+                m1, m2, m3 = st.columns(3)
+                m1.metric("Total Earned / काम", f"₹{total_earned:,.2f}")
+                m2.metric("Advance Given / पेशगी", f"₹{total_advance:,.2f}")
+                m3.metric("Net Pending / देना है", f"₹{net_payable:,.2f}")
+
+                if not pending_df.empty:
+                    show_cols = [c for c in ['Date', 'Type', 'Qty', 'QTY', 'Monthly Salary', 'Amount', 'Note'] if c in pending_df.columns]
+                    st.dataframe(pending_df[show_cols], use_container_width=True)
+                    if is_att_owner:
+                        pay_date = st.date_input("Payment Clear Date / भुगतान तारीख", value=date.today(), key="pay_clear_dt")
+                        if st.button(f"✅ Mark Paid ₹{net_payable:,.2f} (till {pay_date.strftime('%d/%m/%Y')})", key="btn_mark_paid"):
+                            settle_row = [
+                                pay_date.strftime("%Y-%m-%d"), firm_name, sel_person, 0.0,
+                                "Paid", f"Settled: Earned ₹{total_earned:,.2f} - Adv ₹{total_advance:,.2f} = ₹{net_payable:,.2f}",
+                                st.session_state.user, "Settled", 1.0, net_payable
+                            ]
+                            append_sheet(att_tab, settle_row)
+                            st.success(f"✅ {sel_person} ka ₹{net_payable:,.2f} ka hisab clear mark ho gaya!")
+                            st.rerun()
+
+        if is_att_owner:
+            st.warning("🔒 Owner Controls: Back-date aur Mark Paid access active hai.")
         else:
-            st.info("🔒 Attendance edit / delete karne ka adhikar sirf Owner ke paas hai.")
+            st.info("🔒 Attendance edit / delete / back-date karne ka adhikar sirf Owner ke paas hai.")
     else:
         st.info("Abhi koi entry nahi hai / No entries yet.")
+
+def render_letterhead_ai(firm_name):
+    st.subheader(f"📝 {firm_name} — AI Letter Pad Generator")
+    f = FIRMS[firm_name]
+
+    st.markdown("**1. Bolkar ya Likhkar batayein ki kisko aur kya letter likhna hai:**")
+    audio_msg = st.audio_input("🎤 Mic dabakar bolein (Hindi / English)", key="letter_mic")
+    typed_msg = st.text_area("Ya yahan rough points likhein:", height=80, placeholder="Example: HAFED DM Kurukshetra ko letter likho...")
+    letter_lang = st.radio("Letter ki Language:", ["English (Formal)", "Hindi (औपचारिक)"], horizontal=True)
+
+    if st.button("🤖 AI se Formal Letter Banayein", type="primary"):
+        if not audio_msg and not typed_msg.strip():
+            st.warning("⚠️ Pehle mic se bolein ya neeche rough points likhein.")
+        else:
+            with st.spinner("AI official letter draft kar raha hai..."):
+                try:
+                    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+                    prompt = f"""
+                    You are an expert business correspondence writer for {firm_name} ({f['addr']}).
+                    Write a clean, formal official letter in {letter_lang}.
+                    Include Ref. No. (blank line), Date: {date.today().strftime('%d/%m/%Y')}, To, Subject, Formal Body, and Closing ("Thanking you, Yours faithfully, For {firm_name}").
+                    Do NOT add any extra commentary.
+                    """
+                    contents = [prompt]
+                    if typed_msg.strip():
+                        contents.append(f"User instructions: {typed_msg}")
+                    if audio_msg is not None:
+                        contents.append(types.Part.from_bytes(data=audio_msg.getvalue(), mime_type="audio/wav"))
+                    resp = client.models.generate_content(model="gemini-3.5-flash-lite", contents=contents)
+                    st.session_state["draft_letter"] = resp.text.strip()
+                    st.success("✅ Letter draft tayar hai!")
+                except Exception as e:
+                    st.error(f"AI Error: {e}")
+
+    if st.session_state.get("draft_letter"):
+        st.markdown("---")
+        edited_letter = st.text_area("2. Final Letter (PDF se pehle edit kar sakte hain):", value=st.session_state["draft_letter"], height=320)
+        include_sig = st.toggle("✍️ Include Signature (Signature lagayein)", value=False)
+        sig_file = None
+        if include_sig:
+            st.caption("Agar GitHub par `signature.png` upload nahi hai, toh yahan upload karein:")
+            sig_file = st.file_uploader("Upload Signature (PNG/JPG)", type=["png", "jpg", "jpeg"], key="sig_up")
+
+        def make_letter_pdf(text, with_sig, uploaded_sig):
+            buf = io.BytesIO()
+            c = canvas.Canvas(buf, pagesize=A4)
+            w, h = A4
+            c.setFont("Helvetica", 9)
+            c.drawString(40, h - 38, f"PAN: {f['pan']}")
+            if "GSTIN" in f["tax_id"]:
+                c.drawRightString(w - 40, h - 38, f["tax_id"])
+            c.setFont("Helvetica-Bold", 18)
+            c.drawCentredString(w / 2, h - 62, firm_name)
+            c.setFont("Helvetica", 10)
+            c.drawCentredString(w / 2, h - 78, f["addr"])
+            c.setFont("Helvetica", 9)
+            c.drawCentredString(w / 2, h - 92, f"Email: {f['email']}  |  Mob: {f['mob']}")
+            c.line(35, h - 102, w - 35, h - 102)
+
+            c.setFont("Helvetica", 10.5)
+            y = h - 130
+            for para in text.split("\n"):
+                if not para.strip():
+                    y -= 10
+                    continue
+                lines = simpleSplit(para, "Helvetica", 10.5, w - 80)
+                for line in lines:
+                    if y < 95:
+                        c.showPage()
+                        c.setFont("Helvetica", 10.5)
+                        y = h - 60
+                    c.drawString(40, y, line)
+                    y -= 15
+
+            if with_sig:
+                sig_path = None
+                if uploaded_sig is not None:
+                    sig_path = io.BytesIO(uploaded_sig.getvalue())
+                elif os.path.exists("signature.png"):
+                    sig_path = "signature.png"
+                if sig_path:
+                    c.drawImage(sig_path, w - 180, max(55, y - 55), width=110, height=45, mask="auto")
+            c.save()
+            buf.seek(0)
+            return buf.getvalue()
+
+        pdf_bytes = make_letter_pdf(edited_letter, include_sig, sig_file)
+        st.download_button(
+            label="📥 Download Letterhead PDF (A4)",
+            data=pdf_bytes,
+            file_name=f"{f['code']}_Letter_{date.today().strftime('%d-%m-%Y')}.pdf",
+            mime="application/pdf",
+            type="primary"
+        )
+
+# --- ROLE ROUTING ---
 if role == "munim":
-    munim_page = st.selectbox(
-        "📌 Select Section / विभाग चुनें",
-        ["🚛 Munim Loading Log", "🕒 Attendance"]
-    )
+    munim_page = st.selectbox("📌 Select Section / विभाग चुनें", ["🚛 Munim Loading Log", "🕒 Attendance"])
     if munim_page == "🚛 Munim Loading Log":
         render_munim_portal(active_firm)
     else:
         render_attendance_portal(active_firm)
-    st.stop()
-    render_munim_portal(active_firm)
     st.stop()
 elif role == "labour":
     render_labour_portal(active_firm)
@@ -1083,17 +957,15 @@ elif role == "labour":
 elif role == "attendance":
     render_attendance_portal(active_firm)
     st.stop()
+
 bills_tab = f"{f_code}_bills"
 pay_tab = f"{f_code}_payments"
-
 st.markdown(f"<h2 style='font-size: clamp(18px, 4.2vw, 30px); white-space: nowrap; margin-bottom: 5px;'>🌾 {active_firm} ({f_code}) — ERP</h2>", unsafe_allow_html=True)
-# --- ROLE-BASED ACCESS CONTROL (RBAC) ---
-_u = str(st.session_state.get("username", st.session_state.get("user", ""))).strip().lower()
+
+_u = str(st.session_state.get("user", "")).strip().lower()
 _r = str(role).strip().lower()
+is_owner = (_r == "owner") or ("birbal" in _u) or ("vivek" in _u)
 
-is_owner = (_r == "owner") or (_u in ["owner1", "owner2"])  # <-- Yahan dono Owners ke exact username/id daalein
-
-# Yahan apne existing Line 1066 wale SAARE options same rakhein
 all_menus = [
     "📄 Create Tax Invoice",
     "🧾 Purchase Bill Scanner",
@@ -1101,32 +973,18 @@ all_menus = [
     "📒 Party Ledger",
     "🚛 Munim Loading Log",
     "👷 Labour Hisab",
-    "📂 Tally.ERP 9 Data & XML",
+    "📑 Tally.ERP 9 Data & XML",
     "🕒 Attendance",
     "📒 Cash Book / Day Book (रोकड़ बही)",
+    "📝 AI Letter Pad",
 ]
-    # ... (aapke baaki existing menu items yahan same rakhein)
 
 if is_owner:
     allowed_menus = all_menus
 elif "anil" in _u:
-    # Loading aur Attendance chhodkar baaki sab
-    allowed_menus = [
-        m for m in all_menus
-        if ("loading" not in m.lower()) and ("attendance" not in m.lower())
-    ]
+    allowed_menus = [m for m in all_menus if ("loading" not in m.lower()) and ("attendance" not in m.lower()) and ("letter pad" not in m.lower())]
 elif "rajesh" in _u:
-    # Sirf Invoice / Ledger / Sale wala
-    allowed_menus = [
-        m for m in all_menus
-        if any(k in m.lower() for k in ["invoice", "ledger", "sale"])
-    ]
-elif ("pardeep" in _u) or ("ravi" in _u):
-    # Sirf Loading / Unloading aur Attendance
-    allowed_menus = [
-        m for m in all_menus
-        if any(k in m.lower() for k in ["loading", "unloading", "attendance"])
-    ]
+    allowed_menus = [m for m in all_menus if any(k in m.lower() for k in ["invoice", "ledger", "sale"])]
 else:
     allowed_menus = []
 
@@ -1135,8 +993,13 @@ if not allowed_menus:
     st.stop()
 
 menu = st.selectbox("📌 Select Section / विभाग चुनें", allowed_menus)
+
 if menu == "🧾 Purchase Bill Scanner":
     render_purchase_portal(active_firm)
+
+elif menu == "📝 AI Letter Pad":
+    render_letterhead_ai(active_firm)
+
 elif menu == "📄 Create Tax Invoice":
     st.subheader(f"New Invoice — {active_firm} (Sheet: {bills_tab})")
     c1, c2, c3 = st.columns(3)
@@ -1177,7 +1040,7 @@ elif menu == "📄 Create Tax Invoice":
 
 elif menu == "🏦 Banking & PDF Statement":
     st.subheader(f"Banking — {active_firm} (Sheet: {pay_tab})")
-    tab1, tab2 = st.tabs(["Record Receipt", "Upload Bank PDF / Excel"])
+    tab1, tab2 = st.tabs(["Record Receipt", "AI Bank Statement Reader"])
     with tab1:
         bills_df = load_sheet(bills_tab)
         parties = bills_df['party_name'].unique().tolist() if not bills_df.empty else ["No Parties"]
@@ -1191,16 +1054,28 @@ elif menu == "🏦 Banking & PDF Statement":
                 append_sheet(pay_tab, [str(p_date), p_party, float(p_amt), p_bank, p_rem])
                 st.success(f"Receipt saved directly to {pay_tab}!")
     with tab2:
-        up_f = st.file_uploader("Upload Statement (PDF/Excel/CSV)", type=["pdf", "xlsx", "xls", "csv"])
+        up_f = st.file_uploader("Upload Bank Statement (PDF/Excel/CSV/Image)", type=["pdf", "xlsx", "xls", "csv", "jpg", "jpeg", "png"])
         if up_f:
-            if up_f.name.lower().endswith('.pdf'):
-                rows = []
-                with pdfplumber.open(up_f) as pdf:
-                    for page in pdf.pages:
-                        t = page.extract_table()
-                        if t:
-                            rows.extend([[c.replace('\n', ' ').strip() if c else "" for c in r] for r in t if any(r)])
-                st.dataframe(pd.DataFrame(rows), use_container_width=True)
+            if up_f.name.lower().endswith(('.pdf', '.jpg', '.jpeg', '.png')):
+                if st.button("🤖 AI se Statement Read Karein", type="primary"):
+                    with st.spinner("AI transactions nikaal raha hai..."):
+                        try:
+                            client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+                            mime = up_f.type or ("application/pdf" if up_f.name.lower().endswith('.pdf') else "image/jpeg")
+                            prompt = """Extract all bank transactions from this statement. Return ONLY a valid JSON array of objects with keys: Date, Narration, Debit, Credit, Balance. Use 0 for empty numeric values."""
+                            resp = client.models.generate_content(
+                                model="gemini-3.5-flash-lite",
+                                contents=[prompt, types.Part.from_bytes(data=up_f.getvalue(), mime_type=mime)]
+                            )
+                            raw = resp.text.strip()
+                            if raw.startswith("```"):
+                                raw = raw.split("```")[1]
+                                if raw.startswith("json"): raw = raw[4:]
+                            stmt_df = pd.DataFrame(json.loads(raw.strip()))
+                            st.dataframe(stmt_df, use_container_width=True)
+                            st.download_button("📥 Download Extracted CSV", data=stmt_df.to_csv(index=False).encode("utf-8-sig"), file_name="bank_statement_ai.csv", mime="text/csv")
+                        except Exception as e:
+                            st.error(f"AI Statement Read Error: {e}")
             else:
                 st.dataframe(pd.read_csv(up_f) if up_f.name.endswith('.csv') else pd.read_excel(up_f), use_container_width=True)
 
@@ -1227,7 +1102,7 @@ elif menu == "📒 Party Ledger":
             with col1:
                 st.download_button(f"📥 Excel {row['inv_no']}", data=generate_shiva_excel(b_data, active_firm), file_name=f"Bill_{str(row['inv_no']).replace('/', '_')}.xlsx", key=f"d_{idx}", type="primary")
             with col2:
-                if st.button(f"🗑️ Delete {row['inv_no']}", key=f"x_{idx}"):
+                if is_owner and st.button(f"🗑️ Delete {row['inv_no']}", key=f"x_{idx}"):
                     delete_bill_sheet(bills_tab, row['inv_no'])
                     st.rerun()
             st.divider()
@@ -1245,199 +1120,50 @@ elif menu == "🕒 Attendance":
 
 elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
     st.title("📒 Cash Book / Day Book (रोकड़ बही)")
-    st.caption("Mandi Daily Cash / Bank Ledger — सिर्फ Cash और Bank")
-
-    HEADERS = [
-        "Date (तारीख)",
-        "Party / Person Name (किस से आए / किसको गए)",
-        "Type (प्रकार)",
-        "Mode (माध्यम / कैसे आए)",
-        "Amount ₹ (कितने आए / गए)",
-        "Running Balance ₹ (शेष राशि)",
-        "Remarks (विवरण / नोट)"
-    ]
-
+    HEADERS = ["Date (तारीख)", "Party / Person Name (किस से आए / किसको गए)", "Type (प्रकार)", "Mode (माध्यम / कैसे आए)", "Amount ₹ (कितने आए / गए)", "Running Balance ₹ (शेष राशि)", "Remarks (विवरण / नोट)"]
     sheet_name = "Day_Book"
-
-    # Aapke app.py ke existing Web URL function se data load karein
     df = load_sheet(sheet_name)
     if df.empty or len(df.columns) < 7:
         df = pd.DataFrame(columns=HEADERS)
+    col_date, col_party, col_type, col_mode, col_amt, col_bal, col_rem = HEADERS
+    last_balance = float(pd.to_numeric(df[col_bal], errors="coerce").dropna().iloc[-1]) if (not df.empty and not pd.to_numeric(df[col_bal], errors="coerce").dropna().empty) else 0.0
 
-    col_date = HEADERS[0]
-    col_party = HEADERS[1]
-    col_type = HEADERS[2]
-    col_mode = HEADERS[3]
-    col_amt = HEADERS[4]
-    col_bal = HEADERS[5]
-    col_rem = HEADERS[6]
-
-    # Current Running Balance nikalna
-    last_balance = 0.0
-    if not df.empty and col_bal in df.columns:
-        bal_series = pd.to_numeric(df[col_bal], errors="coerce").dropna()
-        if not bal_series.empty:
-            last_balance = float(bal_series.iloc[-1])
-
-    # --- SECTION 1: NEW ENTRY FORM ---
     with st.expander("➕ Nayi Entry Jodein / नई एंट्री जोड़ें", expanded=True):
         with st.form("day_book_form", clear_on_submit=True):
             c1, c2 = st.columns(2)
             with c1:
                 entry_date = st.date_input("Date (तारीख)", value=pd.Timestamp.today())
-                entry_type = st.selectbox("Type (प्रकार)", [
-                    "Deposit (जमा)",
-                    "Paid (नामे / भुगतान)"
-                ])
+                entry_type = st.selectbox("Type (प्रकार)", ["Deposit (जमा)", "Paid (नामे / भुगतान)"])
             with c2:
-                pay_mode = st.selectbox("Mode (माध्यम / कैसे आए)", [
-                    "Cash (नकद)",
-                    "Bank (बैंक)"
-                ])
+                pay_mode = st.selectbox("Mode (माध्यम / कैसे आए)", ["Cash (नकद)", "Bank (बैंक)"])
                 amount = st.number_input("Amount ₹ (कितने आए / गए)", min_value=0.0, step=100.0, format="%.2f")
-
             party_name = st.text_input("Party / Person Name (किस से आए / किसको गए)")
             remarks = st.text_input("Remarks (विवरण / नोट)")
-
-            submitted = st.form_submit_button("💾 Save Entry / सेव करें", use_container_width=True)
-            if submitted:
-                if amount <= 0:
-                    st.error("Kripya Amount ₹0 se zyada dalein!")
-                elif not party_name.strip():
-                    st.error("Kripya Party / Person Name zaroor likhein!")
-                else:
-                    if entry_type == "Deposit (जमा)":
-                        new_balance = last_balance + float(amount)
-                    else:
-                        new_balance = last_balance - float(amount)
-
-                    # Aapke app.py ke existing append_sheet function se save karein
-                    append_sheet(sheet_name, [
-                        str(entry_date),
-                        party_name.strip(),
-                        entry_type,
-                        pay_mode,
-                        float(amount),
-                        round(new_balance, 2),
-                        remarks.strip()
-                    ])
+            if st.form_submit_button("💾 Save Entry / सेव करें", use_container_width=True):
+                if amount > 0 and party_name.strip():
+                    new_balance = last_balance + float(amount) if entry_type == "Deposit (जमा)" else last_balance - float(amount)
+                    append_sheet(sheet_name, [str(entry_date), party_name.strip(), entry_type, pay_mode, float(amount), round(new_balance, 2), remarks.strip()])
                     st.success(f"✅ Entry save ho gayi! Naya Balance: ₹{new_balance:,.2f}")
                     st.rerun()
+                else:
+                    st.error("Amount aur Party Name zaroori hain!")
 
-    st.divider()
-
-    # --- SECTION 2: SUMMARY & TABLE (Auto-Recalculated Balance) ---
     if not df.empty:
         df[col_amt] = pd.to_numeric(df[col_amt], errors="coerce").fillna(0.0)
         df[col_date] = pd.to_datetime(df[col_date], errors="coerce").dt.date
-
-        # --- AUTO RECALCULATE RUNNING BALANCE (Row-by-Row) ---
-        df["Signed_Amt"] = df.apply(
-            lambda r: r[col_amt] if r[col_type] == "Deposit (जमा)" else -r[col_amt],
-            axis=1
-        )
+        df["Signed_Amt"] = df.apply(lambda r: r[col_amt] if r[col_type] == "Deposit (जमा)" else -r[col_amt], axis=1)
         df[col_bal] = df["Signed_Amt"].cumsum().round(2)
-
-        # Overall (All-Time) Cash & Bank Balance — Delete ke baad bhi sahi
-        all_cash_dep = df[(df[col_type] == "Deposit (जमा)") & (df[col_mode] == "Cash (नकद)")][col_amt].sum()
-        all_cash_paid = df[(df[col_type] == "Paid (नामे / भुगतान)") & (df[col_mode] == "Cash (नकद)")][col_amt].sum()
-        live_cash_bal = all_cash_dep - all_cash_paid
-
-        all_bank_dep = df[(df[col_type] == "Deposit (जमा)") & (df[col_mode] == "Bank (बैंक)")][col_amt].sum()
-        all_bank_paid = df[(df[col_type] == "Paid (नामे / भुगतान)") & (df[col_mode] == "Bank (बैंक)")][col_amt].sum()
-        live_bank_bal = all_bank_dep - all_bank_paid
-
-        # Filters
-        f1, f2, f3 = st.columns(3)
-        with f1:
-            filter_date_from = st.date_input("From Date (कब से)", value=df[col_date].min())
-        with f2:
-            filter_date_to = st.date_input("To Date (कब तक)", value=df[col_date].max())
-        with f3:
-            filter_mode = st.selectbox("Filter Mode (माध्यम)", ["All (सभी)", "Cash (नकद)", "Bank (बैंक)"])
-
-        mask = (df[col_date] >= filter_date_from) & (df[col_date] <= filter_date_to)
-        if filter_mode != "All (सभी)":
-            mask &= (df[col_mode] == filter_mode)
-        fdf = df[mask].drop(columns=["Signed_Amt"]).copy()
-
-        # Filtered Period Totals
-        total_dep = fdf[fdf[col_type] == "Deposit (जमा)"][col_amt].sum()
-        total_paid = fdf[fdf[col_type] == "Paid (नामे / भुगतान)"][col_amt].sum()
-
-        st.markdown("### 💰 Current Live Balance (अब तक का कुल शेष)")
-        b1, b2, b3 = st.columns(3)
-        b1.metric("💵 Cash in Hand (नकद बचा है)", f"₹{live_cash_bal:,.2f}")
-        b2.metric("🏦 Bank Account (अकाउंट में बचा है)", f"₹{live_bank_bal:,.2f}")
-        b3.metric("🧮 Total Balance (कुल शेष)", f"₹{(live_cash_bal + live_bank_bal):,.2f}")
-
-        st.divider()
-
-        m1, m2 = st.columns(2)
-        m1.metric("🟢 Filtered Deposit (जमा)", f"₹{total_dep:,.2f}")
-        m2.metric("🔴 Filtered Paid (भुगतान)", f"₹{total_paid:,.2f}")
-
-        st.dataframe(fdf, use_container_width=True, hide_index=True)
-
-        csv_data = fdf.to_csv(index=False).encode("utf-8-sig")
-        st.download_button(
-            "📥 Download Day Book (Excel/CSV)",
-            data=csv_data,
-            file_name=f"Day_Book_{filter_date_from}_to_{filter_date_to}.csv",
-            mime="text/csv"
-        )
-        st.divider()
-        with st.expander("🗑️ Delete Entry (Sirf Owner — PIN Protected)", expanded=False):
-            df_reset = df.reset_index(drop=True)
-            row_options = {
-                f"Row {i+2} | {r[col_date]} | {r[col_party]} | {r[col_type]} | ₹{r[col_amt]:,.2f}": i + 2
-                for i, r in df_reset.iterrows()
-            }
-
-            selected_label = st.selectbox(
-                "Kaunsi entry delete karni hai? (एंट्री चुनें)",
-                list(row_options.keys())
-            )
-            delete_pin = st.text_input(
-                "Owner PIN dalein (डिलीट करने का पिन)",
-                type="password",
-                placeholder="4-digit PIN"
-            )
-
-            if st.button("🗑️ Delete Selected Entry / एंट्री डिलीट करें", type="primary"):
-                if delete_pin != "6864":
-                    st.error("❌ Galat PIN! Sirf Owner hi entry delete kar sakte hain.")
-                else:
-                    target_row = row_options[selected_label]
-                    res = requests.get(
-                        SHEET_API_URL,
-                        params={
-                            "action": "delete_row",
-                            "sheet": sheet_name,
-                            "row_index": target_row
-                        },
-                        timeout=15
-                    )
-                    st.cache_data.clear()
-                    st.success(f"✅ Entry ({selected_label}) delete ho gayi!")
-                    st.rerun()
-        if df.empty:
-            st.info("Abhi koi entry nahi hai. Upar form se pehli entry jodein!")
+        st.dataframe(df.drop(columns=["Signed_Amt"]), use_container_width=True, hide_index=True)
 
 elif menu == "📑 Tally.ERP 9 Data & XML":
     st.subheader(f"Tally.ERP 9 - {active_firm}")
-
     tab_t1, tab_t2 = st.tabs(["Upload Tally.ERP 9 Data (Search Ledger)", "Export Firm Tally.ERP 9 XML"])
     with tab_t1:
         t_file = st.file_uploader("Upload Tally.ERP 9 Export (.xlsx / .csv)", type=["xlsx", "xls", "csv"])
         if t_file:
             t_df = pd.read_csv(t_file) if t_file.name.endswith('.csv') else pd.read_excel(t_file)
             sq = st.text_input("Search Party / Voucher / Amount:")
-            if sq:
-                mask = t_df.astype(str).apply(lambda x: x.str.contains(sq, case=False, na=False)).any(axis=1)
-                st.dataframe(t_df[mask], use_container_width=True)
-            else:
-                st.dataframe(t_df, use_container_width=True)
+            st.dataframe(t_df[t_df.astype(str).apply(lambda x: x.str.contains(sq, case=False, na=False)).any(axis=1)] if sq else t_df, use_container_width=True)
     with tab_t2:
         bills_df = load_sheet(bills_tab)
         if not bills_df.empty:
