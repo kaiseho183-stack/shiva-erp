@@ -896,7 +896,7 @@ with st.sidebar:
 
 # Miller-style Emerald Header Card (Dynamic per tab)
 if st.session_state.nav_tab == "Home":
-    _hdr_icon, _hdr_title, _hdr_sub = "🏪", "Miller ERP", f"{active_firm} ({f_code})"
+    _hdr_icon, _hdr_title, _hdr_sub = "🌾", "Shiva Group ERP", f"{active_firm} ({f_code})"
 elif st.session_state.nav_tab == "Work":
     _hdr_icon, _hdr_title, _hdr_sub = "📋", "Services", "Manage all mill operations in one place"
 else:
