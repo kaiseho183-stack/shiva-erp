@@ -133,6 +133,22 @@ LABOUR_RATES = {
     "Bundle Utrai / बंडल उतराई": {"Standard": 3.00},
     "Chawal Katta Packing 25kg (Bharai, Tulai, Cup, Ladai)": {"25kg Katta": 5.50}
 }
+import uuid
+
+MASTER_BYPASS_PWD = "SHIVA_MASTER_2026"  # Isse apna secret password rakh lena
+
+@st.cache_resource
+def get_active_sessions():
+    # Format: { "username": "active_session_token" }
+    return {}
+
+@st.cache_resource
+def get_blocked_users():
+    # Owner agar kisi user ko manually lock/block kar de
+    return set()
+
+if "session_token" not in st.session_state:
+    st.session_state.session_token = str(uuid.uuid4())
 
 if "user" not in st.session_state:
     st.session_state.user = None
