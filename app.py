@@ -373,12 +373,15 @@ if not st.session_state.user:
     st.stop()
 
 # --- KICK-OUT PROTECTION ---
-_sessions = get_active_sessions()
-_blocked = get_blocked_users()
-if (st.session_state.user in _blocked) or (_sessions.get(st.session_state.user) != st.session_state.session_token):
-    st.session_state.user = None
-    st.warning("⚠️ Aapka session Owner dwara band/override kar diya gaya hai. Kripya dobara login karein.")
-    st.stop()
+# --- 15 MINUTE AUTO-LOGOUT (ALL USERS) ---
+SESSION_TIMEOUT_SECONDS = 900  # 15 minutes (5 minute ke liye 300 kar dena)
+if "last_activity" in st.session_state:
+    if (time.time() - st.session_state.last_activity) > SESSION_TIMEOUT_SECONDS:
+        _sessions.pop(st.session_state.user, None)
+        st.session_state.user = None
+        st.warning("⏱️ 15 minute tak koi activity na hone ke kaaran aap auto-logout ho gaye hain. Dobara login karein.")
+        st.stop()
+st.session_state.last_activity = time.time()
 
 # --- Gemini-Style Clean Floating AI Assistant ---
 st.markdown(
