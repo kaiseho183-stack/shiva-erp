@@ -124,7 +124,7 @@ components.html("""
     }
 
     lockAllDropdowns();
-    setInterval(lockAllDropdowns, 400);
+    setInterval(lockAllDropdowns, 600);
     new MutationObserver(lockAllDropdowns).observe(doc.body, { childList: true, subtree: true });
 
     doc.addEventListener("touchstart", function(e) {
@@ -199,8 +199,10 @@ LABOUR_RATES = {
     "Chawal Katta Packing 25kg (Bharai, Tulai, Cup, Ladai)": {"25kg Katta": 5.50}
 }
 
-# --- STRICT SINGLE-DEVICE SESSION LOCK + MASTER PASSWORD ---
+# --- STRICT SINGLE-DEVICE SESSION LOCK + MASTER PASSWORD + COOLDOWN ---
 MASTER_BYPASS_PWD = "SHIVA_MASTER_2026"
+SESSION_TIMEOUT_SECONDS = 300   # 5 minute tak session active rahega
+RELOGIN_COOLDOWN_SECONDS = 60   # Logout ke 1 minute baad hi login allowed
 
 @st.cache_resource
 def get_active_sessions():
@@ -209,6 +211,10 @@ def get_active_sessions():
 @st.cache_resource
 def get_blocked_users():
     return set()
+
+@st.cache_resource
+def get_logout_cooldowns():
+    return {}
 
 if "session_token" not in st.session_state:
     st.session_state.session_token = str(uuid.uuid4())
@@ -299,6 +305,7 @@ if not st.session_state.user:
                 correct_pwd, role = USERS[sel_user]
                 sessions = get_active_sessions()
                 blocked = get_blocked_users()
+                cooldowns = get_logout_cooldowns()
 
                 if pwd == MASTER_BYPASS_PWD:
                     if sel_user == "Vivek Sharma (Owner)":
@@ -317,6 +324,7 @@ if not st.session_state.user:
                     else:
                         sessions[sel_user] = st.session_state.session_token
                         blocked.discard(sel_user)
+                        cooldowns.pop(sel_user, None)
                         st.session_state.user = sel_user
                         st.session_state.role = role
                         st.session_state.last_activity = time.time()
@@ -325,6 +333,9 @@ if not st.session_state.user:
                 elif pwd == correct_pwd:
                     if sel_user in blocked:
                         st.error(f"🔒 '{sel_user}' Owner dwara lock kiya gaya hai. Login allowed nahi hai!")
+                    elif (sel_user in cooldowns) and (time.time() < cooldowns[sel_user]):
+                        wait_s = int(cooldowns[sel_user] - time.time()) + 1
+                        st.warning(f"⏳ '{sel_user}' abhi logout hua hai. Kripya **{wait_s} second** baad login karein.")
                     elif (sel_user in sessions) and (sessions[sel_user] != st.session_state.session_token):
                         st.error(f"⛔ '{sel_user}' abhi kisi aur device par login hai! Jab tak wahan se Logout na ho, login nahi ho sakta.")
                     elif sel_user == "Vivek Sharma (Owner)":
@@ -343,6 +354,7 @@ if not st.session_state.user:
                         sessions[sel_user] = st.session_state.session_token
                         st.session_state.user = sel_user
                         st.session_state.role = role
+                        st.session_state.last_activity = time.time()
                         st.rerun()
                 else:
                     st.error("Invalid Password!")
@@ -358,8 +370,10 @@ if not st.session_state.user:
                         sessions = get_active_sessions()
                         u = st.session_state.pending_user
                         sessions[u] = st.session_state.session_token
+                        get_logout_cooldowns().pop(u, None)
                         st.session_state.user = u
                         st.session_state.role = st.session_state.pending_role
+                        st.session_state.last_activity = time.time()
                         st.session_state.pending_otp = None
                         st.rerun()
                     else:
@@ -372,14 +386,22 @@ if not st.session_state.user:
 """)
     st.stop()
 
-# --- KICK-OUT PROTECTION ---
-# --- 15 MINUTE AUTO-LOGOUT (ALL USERS) ---
-SESSION_TIMEOUT_SECONDS = 900  # 15 minutes (5 minute ke liye 300 kar dena)
+# --- KICK-OUT PROTECTION + 5-MINUTE AUTO-LOGOUT ---
+_sessions = get_active_sessions()
+_blocked = get_blocked_users()
+_cooldowns = get_logout_cooldowns()
+
+if (st.session_state.user in _blocked) or (_sessions.get(st.session_state.user) != st.session_state.session_token):
+    st.session_state.user = None
+    st.warning("⚠️ Aapka session Owner dwara band/override kar diya gaya hai. Kripya dobara login karein.")
+    st.stop()
+
 if "last_activity" in st.session_state:
     if (time.time() - st.session_state.last_activity) > SESSION_TIMEOUT_SECONDS:
+        _cooldowns[st.session_state.user] = time.time() + RELOGIN_COOLDOWN_SECONDS
         _sessions.pop(st.session_state.user, None)
         st.session_state.user = None
-        st.warning("⏱️ 15 minute tak koi activity na hone ke kaaran aap auto-logout ho gaye hain. Dobara login karein.")
+        st.warning("⏱️ 5 minute tak koi activity na hone ke kaaran aap auto-logout ho gaye hain. 1 minute baad login karein.")
         st.stop()
 st.session_state.last_activity = time.time()
 
@@ -477,7 +499,7 @@ def ask_erp_ai(question_text):
         reply = f"AI se connect karne mein dikkat aayi: {e}"
     st.session_state.ai_chat.append({"role": "assistant", "content": reply})
 
-@st.fragment(run_every=10)
+@st.fragment(run_every=15)
 def ai_chat_timer_view():
     if st.session_state.ai_chat and not st.session_state.ai_chat_ended:
         idle = time.time() - st.session_state.ai_last_active
@@ -717,6 +739,7 @@ with col_u4:
         _s = get_active_sessions()
         if _s.get(st.session_state.user) == st.session_state.session_token:
             _s.pop(st.session_state.user, None)
+        get_logout_cooldowns()[st.session_state.user] = time.time() + RELOGIN_COOLDOWN_SECONDS
         st.session_state.user = None
         st.rerun()
 
@@ -898,18 +921,40 @@ def render_purchase_portal(firm_name):
             if not p_party or p_total <= 0:
                 st.error("⚠️ Supplier Name aur Total Bill Amount zaroori hain.")
             else:
-                append_sheet("purchase", [firm_name, str(p_date), p_no, p_party.upper(), p_gstin.upper(), p_item, p_bags, p_wt, p_rate, p_taxable, p_gst, p_total, st.session_state.pur_pdf_name, p_rem, st.session_state.user])
+                saved_fname = st.session_state.pur_pdf_name
+                if not saved_fname and uploaded_bill is not None:
+                    ext = os.path.splitext(uploaded_bill.name)[1] or ".jpg"
+                    saved_fname = f"{firm_name[:4]}_{p_date}_{re.sub(r'[^A-Za-z0-9_-]', '', p_no or 'NOBILL')}{ext}"
+                    with open(os.path.join(BILL_FOLDER, saved_fname), "wb") as f:
+                        f.write(uploaded_bill.getvalue())
+                append_sheet("purchase", [firm_name, str(p_date), p_no, p_party.upper(), p_gstin.upper(), p_item, p_bags, p_wt, p_rate, p_taxable, p_gst, p_total, saved_fname, p_rem, st.session_state.user])
                 st.success("✅ Purchase entry Google Sheet mein save ho gayi!")
                 st.session_state.pur_ai_data = {}
                 st.session_state.pur_pdf_bytes = None
                 st.session_state.pur_pdf_name = ""
                 st.rerun()
+
     df_p = load_sheet("purchase", firm_name)
     if not df_p.empty:
         st.dataframe(df_p, use_container_width=True)
+        st.markdown("**👁️ Purchase Bill PDF / Photo Dekhein:**")
+        for idx, row in df_p.tail(15).iterrows():
+            pdf_col = str(row.iloc[12]).strip() if len(row) > 12 else ""
+            fpath = os.path.join(BILL_FOLDER, pdf_col)
+            if pdf_col and pdf_col != "None" and os.path.exists(fpath):
+                c_txt, c_eye = st.columns([6, 1])
+                c_txt.write(f"**{row.iloc[1]}** | Bill: {row.iloc[2]} | {row.iloc[3]} | ₹{row.iloc[11]}")
+                with c_eye:
+                    with st.popover("👁️", help="Bill dekhein"):
+                        if pdf_col.lower().endswith((".jpg", ".jpeg", ".png")):
+                            st.image(fpath, caption=pdf_col, use_container_width=True)
+                        with open(fpath, "rb") as pf:
+                            st.download_button("📥 Open / Download Bill", pf.read(), file_name=pdf_col, key=f"pur_eye_{idx}")
 
 def render_munim_portal(firm_name):
     st.subheader(f"🚚 {firm_name} — Loading / Unloading (लोडिंग / उतराई)")
+    SLIP_FOLDER = "loading_slips"
+    os.makedirs(SLIP_FOLDER, exist_ok=True)
     if "lu_ai_data" not in st.session_state:
         st.session_state.lu_ai_data = {}
     with st.expander("📸 AI se Parchi Read Karein (Auto-Fill)", expanded=True):
@@ -957,15 +1002,32 @@ def render_munim_portal(firm_name):
         m_rem = st.text_input("Remarks / विवरण", value=d.get("remarks", ""))
         if st.form_submit_button("Save Entry / प्रविष्टि सुरक्षित करें", type="primary"):
             if m_party and m_truck and m_bags > 0 and m_wt > 0:
-                append_sheet("loading", [firm_name, str(m_date), st.session_state.user, m_type, m_party.upper(), m_truck.upper(), m_item, m_bags, m_wt, m_rem])
+                slip_filename = ""
+                if uploaded_slip is not None:
+                    ext = os.path.splitext(uploaded_slip.name)[1] or ".jpg"
+                    slip_filename = f"{firm_name[:4]}_{m_date}_{re.sub(r'[^A-Za-z0-9]', '', m_truck)}{ext}"
+                    with open(os.path.join(SLIP_FOLDER, slip_filename), "wb") as f:
+                        f.write(uploaded_slip.getvalue())
+                append_sheet("loading", [firm_name, str(m_date), st.session_state.user, m_type, m_party.upper(), m_truck.upper(), m_item, m_bags, m_wt, m_rem, slip_filename])
                 st.success("✅ Entry save ho gayi!")
                 st.session_state.lu_ai_data = {}
                 st.rerun()
             else:
                 st.warning("Party, Truck No., Bags aur Weight bharna zaroori hai.")
+
     df_l = load_sheet("loading", firm_name)
     if not df_l.empty:
         st.dataframe(df_l, use_container_width=True)
+        st.markdown("**👁️ Parchi Photo Dekhein:**")
+        for idx, row in df_l.tail(15).iterrows():
+            fname = str(row.iloc[-1]).strip() if len(row) >= 11 else ""
+            fpath = os.path.join(SLIP_FOLDER, fname)
+            if fname and fname != "None" and os.path.exists(fpath):
+                c_txt, c_eye = st.columns([6, 1])
+                c_txt.write(f"**{row.iloc[1]}** | {row.iloc[4]} | Truck: {row.iloc[5]}")
+                with c_eye:
+                    with st.popover("👁️", help="Parchi dekhein"):
+                        st.image(fpath, caption=fname, use_container_width=True)
 
 def render_labour_portal(firm_name):
     st.subheader(f"👷 {firm_name} — Labour & Thekedar Hisab (लेबर हिसाब)")
@@ -1000,7 +1062,6 @@ def render_attendance_portal(firm_name):
     att_tab = "Attendance"
     is_att_owner = str(st.session_state.get("role", "")).strip().lower() == "owner"
 
-    # Pehle se sheet load karein taaki saved names dropdown mein aa sakein
     df = load_sheet(att_tab)
     firm_df = pd.DataFrame()
     if df is not None and not df.empty:
@@ -1017,7 +1078,6 @@ def render_attendance_portal(firm_name):
 
     if "Monthly" in entry_type:
         cur_type = "Monthly"
-
     elif "Dihadi" in entry_type:
         cur_type = "Dihadi"
     elif "Advance" in entry_type:
@@ -1025,7 +1085,6 @@ def render_attendance_portal(firm_name):
     else:
         cur_type = "Milk"
 
-    # Saved names list nikaalein (is firm ke liye)
     saved_names = []
     if not firm_df.empty and 'Staff Name' in firm_df.columns:
         if 'Type' in firm_df.columns and cur_type != "Advance":
@@ -1036,9 +1095,6 @@ def render_attendance_portal(firm_name):
             saved_names = sorted(firm_df['Staff Name'].dropna().astype(str).str.strip().unique().tolist())
     saved_names = [n for n in saved_names if n]
 
-    c_type, c_add = st.columns([3.5, 1])
-    with c_type:
-        pass
     add_new_mode = st.toggle("➕ Add New Name / नया नाम जोड़ें", value=False, key=f"att_add_toggle_{cur_type}")
 
     with st.form("attendance_form"):
@@ -1064,7 +1120,6 @@ def render_attendance_portal(firm_name):
                 selected_name = st.selectbox(sel_label, saved_names, key=f"att_sel_{cur_type}")
                 staff_name = selected_name
 
-        # Selected person ki pichhli salary/rate auto-fill karne ke liye
         default_rate = 0.0 if cur_type == "Monthly" else (500.0 if cur_type in ["Dihadi", "Advance"] else 60.0)
         if selected_name and not firm_df.empty and 'Staff Name' in firm_df.columns and 'Monthly Salary' in firm_df.columns:
             match_rows = firm_df[firm_df['Staff Name'].astype(str).str.strip() == selected_name]
@@ -1190,6 +1245,7 @@ def render_attendance_portal(firm_name):
             st.info("🔒 Attendance edit / delete / back-date karne ka adhikar sirf Owner ke paas hai.")
     else:
         st.info("Abhi koi entry nahi hai / No entries yet.")
+
 def render_letterhead_ai(firm_name):
     st.subheader(f"📝 {firm_name} — AI Letter Pad Generator")
     f = FIRMS[firm_name]
@@ -1322,6 +1378,7 @@ if "vivek" in _u:
             if st.button("🔓 Unlock User", use_container_width=True):
                 get_blocked_users().discard(target_u)
                 get_active_sessions().pop(target_u, None)
+                get_logout_cooldowns().pop(target_u, None)
                 st.success(f"🔓 {target_u} unlock ho gaya — ab login kar sakte hain.")
         with c_l3:
             active_now = list(get_active_sessions().keys())
@@ -1371,6 +1428,8 @@ elif menu == "📝 AI Letter Pad":
     render_letterhead_ai(active_firm)
 
 elif menu == "📄 Create Tax Invoice":
+    SALE_FOLDER = "sale_bills"
+    os.makedirs(SALE_FOLDER, exist_ok=True)
     st.subheader(f"New Invoice — {active_firm} (Sheet: {bills_tab})")
     c1, c2, c3 = st.columns(3)
     with c1:
@@ -1394,6 +1453,8 @@ elif menu == "📄 Create Tax Invoice":
     with c6:
         rate = st.number_input("Rate (₹)", min_value=1.0, value=2060.0, format="%.2f")
         tax_type = st.selectbox("GST", ["Exempt (0%)", "CGST + SGST (5%)", "IGST (5%)"])
+
+    sale_slip = st.file_uploader("📎 Optional: Sale Bill / Kata Parchi Photo ya PDF upload karein", type=["jpg", "jpeg", "png", "pdf"], key="sale_bill_upload")
     sub_total = round(weight * rate, 2)
     sgst = cgst = round(sub_total * 0.025, 2) if tax_type == "CGST + SGST (5%)" else 0.0
     igst = round(sub_total * 0.05, 2) if tax_type == "IGST (5%)" else 0.0
@@ -1403,7 +1464,13 @@ elif menu == "📄 Create Tax Invoice":
     st.info(f"**Sub Total:** ₹{sub_total:,.2f} | **Tax:** ₹{tax_amount:,.2f} | **Grand Total:** ₹{grand_total:,.2f} ({words})")
     if st.button("Save Invoice & Generate Excel", type="primary"):
         if party_name:
-            append_sheet(bills_tab, [inv_no, str(inv_date), mode, party_name.upper(), address, state_code, gstin.upper(), station_to.upper(), truck_no.upper(), particulars, int(bags), float(weight), float(rate), tax_type, float(tax_amount), float(grand_total)])
+            sale_fname = ""
+            if sale_slip is not None:
+                ext = os.path.splitext(sale_slip.name)[1] or ".jpg"
+                sale_fname = f"{f_code}_{re.sub(r'[^A-Za-z0-9_-]', '', inv_no)}{ext}"
+                with open(os.path.join(SALE_FOLDER, sale_fname), "wb") as sf:
+                    sf.write(sale_slip.getvalue())
+            append_sheet(bills_tab, [inv_no, str(inv_date), mode, party_name.upper(), address, state_code, gstin.upper(), station_to.upper(), truck_no.upper(), particulars, int(bags), float(weight), float(rate), tax_type, float(tax_amount), float(grand_total), sale_fname])
             st.success(f"Saved {inv_no} directly to {bills_tab}!")
             b_data = {'inv_no': inv_no, 'inv_date': inv_date.strftime("%d/%b/%Y"), 'mode': mode, 'party_name': party_name.upper(), 'address': address, 'state_code': state_code, 'gstin': gstin.upper(), 'station_to': station_to.upper(), 'truck_no': truck_no.upper(), 'particulars': particulars, 'bags': bags, 'weight': weight, 'rate': rate, 'sub_total': sub_total, 'sgst': sgst, 'cgst': cgst, 'igst': igst, 'grand_total': grand_total, 'words': words}
             st.download_button("📥 Download Excel Bill", data=generate_shiva_excel(b_data, active_firm), file_name=f"Bill_{inv_no.replace('/', '_')}.xlsx", type="primary")
@@ -1450,6 +1517,8 @@ elif menu == "🏦 Banking & PDF Statement":
                 st.dataframe(pd.read_csv(up_f) if up_f.name.endswith('.csv') else pd.read_excel(up_f), use_container_width=True)
 
 elif menu == "📒 Party Ledger":
+    SALE_FOLDER = "sale_bills"
+    os.makedirs(SALE_FOLDER, exist_ok=True)
     st.subheader(f"Party Ledger — {active_firm} ({bills_tab} & {pay_tab})")
     bills_df = load_sheet(bills_tab)
     pay_df = load_sheet(pay_tab)
@@ -1468,10 +1537,19 @@ elif menu == "📒 Party Ledger":
             st.write(f"**{row['inv_no']}** | {row['inv_date']} | Truck: {row['truck_no']} | ₹{row['total_amount']:,.2f}")
             sub_t = round(float(row['weight']) * float(row['rate']), 2)
             b_data = {'inv_no': row['inv_no'], 'inv_date': row['inv_date'], 'mode': row['mode'], 'party_name': row['party_name'], 'address': row['address'], 'state_code': row['state_code'], 'gstin': row['gstin'], 'station_to': row['station_to'], 'truck_no': row['truck_no'], 'particulars': row['particulars'], 'bags': int(float(row['bags'])), 'weight': float(row['weight']), 'rate': float(row['rate']), 'sub_total': sub_t, 'sgst': 0, 'cgst': 0, 'igst': 0, 'grand_total': row['total_amount'], 'words': amount_in_words(row['total_amount'])}
-            col1, col2 = st.columns([2, 6])
+            sale_fname = str(row.iloc[16]).strip() if len(row) > 16 else ""
+            sale_fpath = os.path.join(SALE_FOLDER, sale_fname)
+            col1, col2, col3 = st.columns([2, 1, 5])
             with col1:
                 st.download_button(f"📥 Excel {row['inv_no']}", data=generate_shiva_excel(b_data, active_firm), file_name=f"Bill_{str(row['inv_no']).replace('/', '_')}.xlsx", key=f"d_{idx}", type="primary")
             with col2:
+                if sale_fname and sale_fname != "None" and os.path.exists(sale_fpath):
+                    with st.popover("👁️", help="Sale bill photo/PDF dekhein"):
+                        if sale_fname.lower().endswith((".jpg", ".jpeg", ".png")):
+                            st.image(sale_fpath, caption=sale_fname, use_container_width=True)
+                        with open(sale_fpath, "rb") as sf:
+                            st.download_button("📥 Open / Download", sf.read(), file_name=sale_fname, key=f"sale_eye_{idx}")
+            with col3:
                 if is_owner and st.button(f"🗑️ Delete {row['inv_no']}", key=f"x_{idx}"):
                     delete_bill_sheet(bills_tab, row['inv_no'])
                     st.rerun()
