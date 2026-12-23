@@ -1333,7 +1333,7 @@ elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
                         },
                         timeout=15
                     )
-                                        st.cache_data.clear()
+                    st.cache_data.clear()
                     st.success(f"✅ Entry ({selected_label}) delete ho gayi!")
                     st.rerun()
         else:
