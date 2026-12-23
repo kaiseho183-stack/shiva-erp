@@ -146,7 +146,7 @@ USERS = {
     "Vivek Sharma (Owner)": ("Kyubtau@1067", "owner"),
     "Rajesh (Accountant)": ("rajesh2026", "accountant"),
     "Anil (Accountant)": ("anil2026", "accountant"),
-    "Pardeep (Munim)": ("pardeep2026", "munim"),
+    "Pardeep (Munim)": ("9797", "munim"),
     "Ravi (Munim)": ("ravi2026", "munim"),
     "Labour / Contractor": ("labour2026", "labour"),
     "Attendance": ("attendancedone", "attendance")
@@ -1017,17 +1017,38 @@ def render_munim_portal(firm_name):
 
     df_l = load_sheet("loading", firm_name)
     if not df_l.empty:
-        st.dataframe(df_l, use_container_width=True)
-        st.markdown("**👁️ Parchi Photo Dekhein:**")
-        for idx, row in df_l.tail(15).iterrows():
+        # 1. entry_date se time hatakar sirf clean DD-MM-YYYY dikhayein
+        if "entry_date" in df_l.columns:
+            df_l["entry_date"] = pd.to_datetime(df_l["entry_date"], errors="coerce").dt.strftime("%d-%m-%Y").fillna(df_l["entry_date"].astype(str).str.slice(0, 10))
+
+        st.markdown("---")
+        # Compact header row (remarks ke theek baad 👁️ column)
+        cols_w = [1.4, 1.3, 1.6, 1.7, 1.3, 0.9, 0.7, 0.8, 1.4, 0.6]
+        h = st.columns(cols_w)
+        headers = ["Date", "Munim", "Type", "Party", "Truck", "Item", "Bags", "Wt", "Remarks", "👁️"]
+        for col, title in zip(h, headers):
+            col.markdown(f"**{title}**")
+
+        for idx, row in df_l.tail(25).iterrows():
+            r_cols = st.columns(cols_w)
+            r_cols[0].write(str(row.get("entry_date", "")))
+            r_cols[1].write(str(row.get("munim_name", "")))
+            r_cols[2].write(str(row.get("type", "")))
+            r_cols[3].write(str(row.get("party_name", "")))
+            r_cols[4].write(str(row.get("truck_no", "")))
+            r_cols[5].write(str(row.get("item", "")))
+            r_cols[6].write(str(row.get("bags", "")))
+            r_cols[7].write(str(row.get("weight", "")))
+            r_cols[8].write(str(row.get("remarks", "")))
+
             fname = str(row.iloc[-1]).strip() if len(row) >= 11 else ""
             fpath = os.path.join(SLIP_FOLDER, fname)
-            if fname and fname != "None" and os.path.exists(fpath):
-                c_txt, c_eye = st.columns([6, 1])
-                c_txt.write(f"**{row.iloc[1]}** | {row.iloc[4]} | Truck: {row.iloc[5]}")
-                with c_eye:
+            with r_cols[9]:
+                if fname and fname != "None" and os.path.exists(fpath):
                     with st.popover("👁️", help="Parchi dekhein"):
                         st.image(fpath, caption=fname, use_container_width=True)
+                else:
+                    st.caption("—")
 
 def render_labour_portal(firm_name):
     st.subheader(f"👷 {firm_name} — Labour & Thekedar Hisab (लेबर हिसाब)")
