@@ -5,3 +5,4 @@ num2words
 pdfplumber
 requests
 google-genai
+Pillow
