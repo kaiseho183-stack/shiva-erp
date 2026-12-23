@@ -937,7 +937,7 @@ with st.sidebar:
 if st.session_state.nav_tab == "Home":
     _hdr_icon, _hdr_title, _hdr_sub = "🌾", "Shiva Group ERP", f"{active_firm} ({f_code})"
 elif st.session_state.nav_tab == "Work":
-    _hdr_icon, _hdr_title, _hdr_sub = "📋", "Services", "Manage all mill operations in one place"
+    _hdr_icon, _hdr_title, _hdr_sub = "📋", "Services", f"{active_firm} ({f_code})"
 else:
     _hdr_icon, _hdr_title, _hdr_sub = "⚙️", "Settings", "Manage your preferences and account"
 
