@@ -1031,15 +1031,14 @@ def render_munim_portal(firm_name):
                 with open(fpath, "rb") as imf:
                     b64_img = base64.b64encode(imf.read()).decode()
                 ext = "png" if fname.lower().endswith(".png") else "jpeg"
-                eye_html = f'''
-                <details style="cursor:pointer;">
-                    <summary style="list-style:none; font-size:18px;" title="Parchi dekhein">👁️</summary>
-                    <div style="margin-top:6px;">
-                        <img src="data:image/{ext};base64,{b64_img}" style="max-width:260px; border-radius:8px; border:1px solid #d1d5db; box-shadow:0 4px 12px rgba(0,0,0,0.15);" />
-                        <br>
-                        <a href="data:image/{ext};base64,{b64_img}" download="{html.escape(fname)}" style="font-size:11px; color:#059669; font-weight:600;">📥 Download</a>
+                eye_html = eye_html = f'''<button type="button" onclick="document.getElementById('modal_{idx}').style.display='flex'" style="background:none;border:none;font-size:19px;cursor:pointer;padding:0;" title="Parchi dekhein">👁️</button>
+                <div id="modal_{idx}" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.88);z-index:99999999;justify-content:center;align-items:center;flex-direction:column;padding:16px;box-sizing:border-box;">
+                    <img src="data:image/{ext};base64,{b64_img}" style="max-width:94vw;max-height:78vh;border-radius:10px;box-shadow:0 10px 35px rgba(0,0,0,0.6);" />
+                    <div style="margin-top:14px;display:flex;gap:14px;">
+                        <a href="data:image/{ext};base64,{b64_img}" download="{html.escape(fname)}" style="background:#10b981;color:#fff;padding:8px 18px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;">📥 Download</a>
+                        <button type="button" onclick="document.getElementById('modal_{idx}').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:8px 18px;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;">✖ Close</button>
                     </div>
-                </details>'''
+                </div>'''
             else:
                 eye_html = "<span style='color:#9ca3af;'>—</span>"
 
