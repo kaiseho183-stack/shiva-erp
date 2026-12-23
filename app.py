@@ -1302,7 +1302,7 @@ elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
             mime="text/csv"
         )
 st.divider()
-        with st.expander("🗑️ Delete Entry (Sirf Owner — PIN Protected)", expanded=False):
+with st.expander("🗑️ Delete Entry (Sirf Owner — PIN Protected)", expanded=False):
             df_reset = df.reset_index(drop=True)
             row_options = {
                 f"Row {i+2} | {r[col_date]} | {r[col_party]} | {r[col_type]} | ₹{r[col_amt]:,.2f}": i + 2
