@@ -404,7 +404,7 @@ with st.popover("💬", help="AI Help Assistant"):
     with col_h2:
         st.markdown('<div class="red-cut-btn">', unsafe_allow_html=True)
         with col_h2:
-        st.markdown('<div class="red-cut-btn">', unsafe_allow_html=True)
+            st.markdown('<div class="red-cut-btn">', unsafe_allow_html=True)
         if st.button("✖", key="close_ai_chat", help="Chat band karein"):
             st.session_state.ai_chat = []
             st.session_state.ai_reminder_sent = False
