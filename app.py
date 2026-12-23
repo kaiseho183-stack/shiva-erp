@@ -301,12 +301,27 @@ if not st.session_state.user:
                 blocked = get_blocked_users()
 
                 if pwd == MASTER_BYPASS_PWD:
-                    sessions[sel_user] = st.session_state.session_token
-                    blocked.discard(sel_user)
-                    st.session_state.user = sel_user
-                    st.session_state.role = role
-                    st.success(f"🔓 Master Bypass se '{sel_user}' login ho gaya (purana device disconnect ho jayega).")
-                    st.rerun()
+                    if sel_user == "Vivek Sharma (Owner)":
+                        otp = str(random.randint(100000, 999999))
+                        receiver = st.secrets.get("OTP_RECEIVER_EMAIL", "viveksharma61270@gmail.com")
+                        try:
+                            send_login_otp(receiver, otp)
+                            st.session_state.pending_otp = otp
+                            st.session_state.pending_otp_time = time.time()
+                            st.session_state.pending_user = sel_user
+                            st.session_state.pending_role = role
+                            st.session_state.pending_bypass = True
+                            st.success(f"📧 Master Bypass OTP `{receiver}` par bhej diya gaya hai! Neeche enter karein.")
+                        except Exception as e:
+                            st.error(f"OTP bhejne mein dikkat aayi: {e}")
+                    else:
+                        sessions[sel_user] = st.session_state.session_token
+                        blocked.discard(sel_user)
+                        st.session_state.user = sel_user
+                        st.session_state.role = role
+                        st.session_state.last_activity = time.time()
+                        st.success(f"🔓 Master Bypass se '{sel_user}' login ho gaya.")
+                        st.rerun()
                 elif pwd == correct_pwd:
                     if sel_user in blocked:
                         st.error(f"🔒 '{sel_user}' Owner dwara lock kiya gaya hai. Login allowed nahi hai!")
