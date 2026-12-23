@@ -524,7 +524,7 @@ if not st.session_state.user:
     st.markdown("<h1 style='text-align: center; color: #ffffff; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,0.6);'>🌾 RiceMill ERP</h1>", unsafe_allow_html=True)
     st.markdown("<p style='text-align: center; color: #f3f4f6; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,0.6);'>Smart Billing, Stock & Labour Management System</p>", unsafe_allow_html=True)
 
-    col_l1, col_l2, col_l3 = st.columns([1, 2, 1])
+    col_l1, col_l2, col_l3 = st.columns([0.05, 10, 0.05])
     with col_l2:
         with st.form("login_form"):
             sel_user = st.selectbox("Select User / उपयोगकर्ता चुनें", list(USERS.keys()))
