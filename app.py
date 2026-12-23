@@ -125,7 +125,7 @@ SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzacdy75-J8n2hvu-U5Lx3P
 
 USERS = {
     "Birbal Sharma (Owner)": ("birbal2026", "owner"),
-    "Vivek Sharma (Owner)": ("vivek2026", "owner"),
+    "Vivek Sharma (Owner)": ("Kyubtau@1067", "owner"),
     "Rajesh (Accountant)": ("rajesh2026", "accountant"),
     "Anil (Accountant)": ("anil2026", "accountant"),
     "Pardeep (Munim)": ("pardeep2026", "munim"),
