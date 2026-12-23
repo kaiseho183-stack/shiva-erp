@@ -490,6 +490,27 @@ if not st.session_state.user:
         footer, [data-testid="stBottom"] {
             display: none !important;
         }
+/* Login Form & Sign In Button Fix */
+    [data-testid="stForm"] {
+        width: 100% !important;
+        background: #ffffff !important;
+        border-radius: 18px !important;
+        padding: 20px !important;
+    }
+    [data-testid="stForm"] input,
+    [data-testid="stForm"] div[data-baseweb="select"] > div {
+        background: #f3f4f6 !important;
+        color: #111827 !important;
+        border: 1px solid #d1d5db !important;
+    }
+    [data-testid="stForm"] button,
+    [data-testid="stForm"] button[type="submit"] {
+        background: #007958 !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 12px !important;
+        font-weight: 700 !important;
+    }
         </style>
     """, unsafe_allow_html=True)
 
