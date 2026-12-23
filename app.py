@@ -1054,6 +1054,15 @@ def render_attendance_portal(firm_name):
     else:
         st.info("Abhi koi entry nahi hai / No entries yet.")
 if role == "munim":
+    munim_page = st.selectbox(
+        "📌 Select Section / विभाग चुनें",
+        ["🚛 Munim Loading Log", "🕒 Attendance"]
+    )
+    if munim_page == "🚛 Munim Loading Log":
+        render_munim_portal(active_firm)
+    else:
+        render_attendance_portal(active_firm)
+    st.stop()
     render_munim_portal(active_firm)
     st.stop()
 elif role == "labour":
