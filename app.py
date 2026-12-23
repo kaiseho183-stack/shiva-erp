@@ -82,24 +82,45 @@ components.html("""
 <script>
 (function() {
     const doc = window.parent.document;
-    function lockDropdownInputs() {
-        const inputs = doc.querySelectorAll('div[data-baseweb="select"] input');
-        inputs.forEach(inp => {
-            if (inp.getAttribute('readonly') !== 'readonly') {
-                inp.setAttribute('readonly', 'readonly');
-                inp.setAttribute('inputmode', 'none');
-                inp.style.caretColor = 'transparent';
-                inp.style.pointerEvents = 'none';
-            }
-        });
+
+    function lockOne(inp) {
+        if (!inp || inp.dataset.kbLocked === "1") return;
+        inp.dataset.kbLocked = "1";
+        inp.setAttribute("readonly", "readonly");
+        inp.setAttribute("inputmode", "none");
+        inp.setAttribute("autocomplete", "off");
+        inp.setAttribute("tabindex", "-1");
+        inp.style.caretColor = "transparent";
+        inp.style.pointerEvents = "none";
+
+        // Agar iOS/Android kisi bhi tarah focus kar de, turant blur kar do
+        inp.addEventListener("focus", function(e) {
+            this.setAttribute("readonly", "readonly");
+            this.setAttribute("inputmode", "none");
+            this.blur();
+        }, true);
     }
-    lockDropdownInputs();
-    const observer = new MutationObserver(lockDropdownInputs);
-    observer.observe(doc.body, { childList: true, subtree: true });
+
+    function lockAllDropdowns() {
+        doc.querySelectorAll('div[data-baseweb="select"] input, div[data-testid="stSelectbox"] input').forEach(lockOne);
+    }
+
+    lockAllDropdowns();
+    setInterval(lockAllDropdowns, 400);
+    new MutationObserver(lockAllDropdowns).observe(doc.body, { childList: true, subtree: true });
+
+    // Dropdown container par touch hote hi active text input se focus hata do
+    doc.addEventListener("touchstart", function(e) {
+        if (e.target.closest('div[data-baseweb="select"], div[data-testid="stSelectbox"]')) {
+            const active = doc.activeElement;
+            if (active && active.tagName === "INPUT" && active.closest('div[data-baseweb="select"]')) {
+                active.blur();
+            }
+        }
+    }, { passive: true, capture: true });
 })();
 </script>
 """, height=0, width=0)
-
 SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzacdy75-J8n2hvu-U5Lx3PgxO1WhbsAbouhqRLc_q-rQeQpwUNP_8zHtIbYxbyVwGy/exec"
 
 USERS = {
