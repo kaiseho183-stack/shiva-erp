@@ -25,7 +25,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from reportlab.lib.utils import simpleSplit
 
-st.set_page_config(page_title="RiceMill ERP | Smart Mill Management", page_icon="🌾", layout="wide")
+st.set_page_config(page_title="RiceMill ERP | Smart Mill Management", page_icon="🌾", layout="wide", initial_sidebar_state="collapsed")
 
 # --- EMAIL OTP HELPER (ONLY FOR VIVEK SHARMA) ---
 def send_login_otp(to_email, otp_code):
@@ -119,6 +119,22 @@ st.markdown("""
         padding: 8px 4px !important;
         margin: 0 !important;
         width: 100% !important;
+    }
+
+    /* Left Sidebar Drawer (32% width) + Clean Header */
+    section[data-testid="stSidebar"] {
+        width: 32vw !important;
+        min-width: 250px !important;
+        max-width: 340px !important;
+        padding-top: 52px !important;
+        background: #ffffff !important;
+        border-right: 2px solid #16a34a !important;
+        box-shadow: 4px 0 20px rgba(0,0,0,0.18) !important;
+    }
+    button[data-testid="stSidebarCollapseButton"],
+    button[data-testid="collapsedControl"] {
+        top: 50px !important;
+        z-index: 9999999 !important;
     }
     </style>
     <div class="top-ticker-bar">
@@ -773,6 +789,16 @@ pay_tab = f"{f_code}_payments"
 _u = str(st.session_state.get("user", "")).strip().lower()
 _r = str(role).strip().lower()
 is_owner = (_r == "owner") or ("birbal" in _u) or ("vivek" in _u)
+
+# ================= LEFT SIDEBAR (☰ FIRM SELECT ONLY) =================
+with st.sidebar:
+    st.markdown("### 🌾 Shiva Group")
+    st.markdown("---")
+    cur_idx_sb = list(FIRMS.keys()).index(st.session_state.active_firm)
+    sb_firm = st.selectbox("🏢 Select Firm / फर्म चुनें", list(FIRMS.keys()), index=cur_idx_sb, key="sb_firm_sel")
+    if sb_firm != st.session_state.active_firm:
+        st.session_state.active_firm = sb_firm
+        st.rerun()
 
 # Compact top header badge
 st.markdown(
@@ -1553,33 +1579,36 @@ def render_home_dashboard():
     st.caption("⚡ Quick tip: Kaam karne ke liye neeche **💼 Work** dabayein. Firm badalne ya logout ke liye **⚙️ Settings** dabayein.")
 
 def render_settings_page():
-    st.markdown("### ⚙️ Settings & Controls")
-    cur_idx = list(FIRMS.keys()).index(st.session_state.active_firm)
-    new_firm = st.selectbox("🏢 Active Firm / फर्म बदलें", list(FIRMS.keys()), index=cur_idx)
-    if new_firm != st.session_state.active_firm:
-        st.session_state.active_firm = new_firm
-        st.success(f"Firm switched to {new_firm}")
+    st.markdown("### ⚙️ Settings")
+    # 1. Person Name
+    st.markdown(
+        f"""
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; margin-bottom:14px;">
+            <div style="font-size:12px; color:#64748b; font-weight:600;">LOGGED IN AS</div>
+            <div style="font-size:17px; color:#064e3b; font-weight:800; margin-top:2px;">👤 {html.escape(str(st.session_state.user))}</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    # 2. Sync Data
+    if st.button("🔄 Sync Data", use_container_width=True, key="set_sync_btn"):
+        st.cache_data.clear()
+        st.toast("✅ Data synced!", icon="☁️")
         st.rerun()
 
-    st.markdown("---")
-    c1, c2 = st.columns(2)
-    with c1:
-        if st.button("🔄 Sync Latest Data", use_container_width=True):
-            st.cache_data.clear()
-            st.toast("✅ Data synced!", icon="☁️")
-            st.rerun()
-    with c2:
-        if st.button("🚪 Logout", use_container_width=True, type="primary"):
-            _s = get_active_sessions()
-            if _s.get(st.session_state.user) == st.session_state.session_token:
-                _s.pop(st.session_state.user, None)
-            get_logout_cooldowns()[st.session_state.user] = time.time() + RELOGIN_COOLDOWN_SECONDS
-            st.session_state.user = None
-            st.rerun()
+    # 3. Logout
+    if st.button("🚪 Logout", use_container_width=True, type="primary", key="set_logout_btn"):
+        _s = get_active_sessions()
+        if _s.get(st.session_state.user) == st.session_state.session_token:
+            _s.pop(st.session_state.user, None)
+        get_logout_cooldowns()[st.session_state.user] = time.time() + RELOGIN_COOLDOWN_SECONDS
+        st.session_state.user = None
+        st.rerun()
 
     if "vivek" in _u:
         st.markdown("---")
-        with st.expander("🔐 User Session & Lock Control (Vivek Sharma Only)", expanded=True):
+        with st.expander("🔐 User Session & Lock Control (Vivek Sharma Only)", expanded=False):
             all_u_list = list(USERS.keys())
             target_u = st.selectbox("Select Staff to Lock / Unlock", all_u_list, key="owner_lock_sel")
             c_l1, c_l2, c_l3 = st.columns(3)
@@ -1656,7 +1685,30 @@ else:  # WORK TAB
     if not allowed_menus:
         st.error("⛔ Aapke account ko is section ka access nahi hai. Owner se sampark karein.")
     else:
-        menu = st.selectbox("💼 Select Work Section / काम चुनें", allowed_menus)
+        # Sort strictly A-Z by label text (ignoring leading emoji)
+        def _sort_key(label):
+            return re.sub(r'^[^A-Za-z0-9]+', '', label).strip().lower()
+        allowed_menus = sorted(allowed_menus, key=_sort_key)
+
+        if "active_work_menu" not in st.session_state or st.session_state.active_work_menu not in allowed_menus:
+            st.session_state.active_work_menu = allowed_menus[0]
+
+        st.markdown("#### 💼 Work Modules (A–Z)")
+        btn_cols = st.columns(2)
+        for bi, m_label in enumerate(allowed_menus):
+            with btn_cols[bi % 2]:
+                is_active = (st.session_state.active_work_menu == m_label)
+                if st.button(
+                    m_label,
+                    use_container_width=True,
+                    type="primary" if is_active else "secondary",
+                    key=f"work_btn_{bi}"
+                ):
+                    st.session_state.active_work_menu = m_label
+                    st.rerun()
+
+        st.markdown("---")
+        menu = st.session_state.active_work_menu
 
         if menu == "📋 I-Form / J-Form":
             render_ij_form_portal(active_firm, f_code)
