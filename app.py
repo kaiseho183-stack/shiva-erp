@@ -260,7 +260,7 @@ if not st.session_state.user:
                 else:
                     st.error("Invalid Password!")
                         
-                 with st.expander("📱 Install Mobile App (Android / iPhone)"):
+        with st.expander("📱 Install Mobile App (Android / iPhone)"):
                 st.markdown("""
             * **Android (Chrome):** Upar **3 dots (⋮)** dabayein → **Add to Home screen / Install app** par click karein.
             * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein → **Add to Home Screen** par click karein.
