@@ -1017,14 +1017,12 @@ def render_munim_portal(firm_name):
 
     df_l = load_sheet("loading", firm_name)
     if not df_l.empty:
-        # 1. entry_date se time hatakar clean DD-MM-YYYY dikhayein
         if "entry_date" in df_l.columns:
             df_l["entry_date"] = pd.to_datetime(df_l["entry_date"], errors="coerce").dt.strftime("%d-%m-%Y").fillna(df_l["entry_date"].astype(str).str.slice(0, 10))
 
-        # 2. Clean Responsive HTML Table + Working Full-Screen Lightbox Popup (components.html)
         recent_l = df_l.tail(25).iloc[::-1]
         rows_html = ""
-        modals_html = ""
+        img_data_js = []
         for idx, row in recent_l.iterrows():
             fname = str(row.iloc[-1]).strip() if len(row) >= 11 else ""
             fpath = os.path.join(SLIP_FOLDER, fname)
@@ -1032,15 +1030,10 @@ def render_munim_portal(firm_name):
                 with open(fpath, "rb") as imf:
                     b64_img = base64.b64encode(imf.read()).decode()
                 ext = "png" if fname.lower().endswith(".png") else "jpeg"
-                eye_html = f'<button type="button" onclick="openModal(\'m_{idx}\')" style="background:none;border:none;font-size:19px;cursor:pointer;padding:0;" title="Parchi dekhein">👁️</button>'
-                modals_html += f'''
-                <div id="m_{idx}" class="modal-bg" onclick="if(event.target===this)closeModal('m_{idx}')">
-                    <img src="data:image/{ext};base64,{b64_img}" class="modal-img" />
-                    <div class="modal-actions">
-                        <a href="data:image/{ext};base64,{b64_img}" download="{html.escape(fname)}" class="btn-dl">📥 Download</a>
-                        <button type="button" onclick="closeModal('m_{idx}')" class="btn-close">✖ Close</button>
-                    </div>
-                </div>'''
+                img_id = f"slip_{idx}"
+                safe_fname = html.escape(fname)
+                img_data_js.append(f'"{img_id}": {{ src: "data:image/{ext};base64,{b64_img}", name: "{safe_fname}" }}')
+                eye_html = f'<button type="button" onclick="openParentModal(\'{img_id}\')" style="background:none;border:none;font-size:19px;cursor:pointer;padding:0;" title="Parchi dekhein">👁️</button>'
             else:
                 eye_html = "<span style='color:#9ca3af;'>—</span>"
 
@@ -1058,6 +1051,7 @@ def render_munim_portal(firm_name):
                 <td style="text-align:center;">{eye_html}</td>
             </tr>"""
 
+        img_map_str = "{\n" + ",\n".join(img_data_js) + "\n}"
         table_height = min(520, max(160, 75 + len(recent_l) * 42))
         html_page = f"""
         <!DOCTYPE html>
@@ -1070,15 +1064,6 @@ def render_munim_portal(firm_name):
             table {{ width:100%; border-collapse:collapse; font-size:13px; color:#111827; }}
             th {{ background:#f3f4f6; padding:9px 10px; border-bottom:2px solid #d1d5db; text-align:left; white-space:nowrap; }}
             td {{ padding:8px 10px; border-bottom:1px solid #e5e7eb; white-space:nowrap; }}
-            .modal-bg {{
-                display:none; position:fixed; top:0; left:0; width:100vw; height:100vh;
-                background:rgba(0,0,0,0.9); z-index:999999; justify-content:center;
-                align-items:center; flex-direction:column; padding:14px; box-sizing:border-box;
-            }}
-            .modal-img {{ max-width:94vw; max-height:74vh; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,0.6); }}
-            .modal-actions {{ margin-top:12px; display:flex; gap:12px; }}
-            .btn-dl {{ background:#10b981; color:#fff; padding:8px 16px; border-radius:8px; text-decoration:none; font-weight:600; font-size:13px; }}
-            .btn-close {{ background:#ef4444; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:600; font-size:13px; cursor:pointer; }}
         </style>
         </head>
         <body>
@@ -1095,10 +1080,56 @@ def render_munim_portal(firm_name):
                     <tbody>{rows_html}</tbody>
                 </table>
             </div>
-            {modals_html}
             <script>
-                function openModal(id) {{ document.getElementById(id).style.display = 'flex'; }}
-                function closeModal(id) {{ document.getElementById(id).style.display = 'none'; }}
+                const SLIPS = {img_map_str};
+
+                function openParentModal(id) {{
+                    const info = SLIPS[id];
+                    if (!info) return;
+                    const pDoc = window.parent.document;
+
+                    // Purana modal agar open ho toh hata dein
+                    const old = pDoc.getElementById("erp-slip-modal");
+                    if (old) old.remove();
+
+                    // Responsive style: phone par chhota, laptop par bada
+                    const isMobile = window.parent.innerWidth < 768;
+                    const boxWidth = isMobile ? "92vw" : "min(620px, 85vw)";
+                    const imgMaxH = isMobile ? "62vh" : "75vh";
+
+                    const overlay = pDoc.createElement("div");
+                    overlay.id = "erp-slip-modal";
+                    overlay.style.cssText = `
+                        position:fixed; top:0; left:0; width:100vw; height:100vh;
+                        background:rgba(0,0,0,0.65); backdrop-filter:blur(4px);
+                        z-index:999999999; display:flex; justify-content:center;
+                        align-items:center; padding:14px; box-sizing:border-box;
+                    `;
+                    overlay.onclick = function(e) {{ if (e.target === overlay) overlay.remove(); }};
+
+                    overlay.innerHTML = `
+                        <div style="
+                            background:#ffffff; border-radius:16px; padding:14px;
+                            width:${{boxWidth}}; max-width:95vw;
+                            box-shadow:0 20px 50px rgba(0,0,0,0.4);
+                            display:flex; flex-direction:column; align-items:center;
+                            position:relative; font-family:sans-serif;
+                        ">
+                            <div style="width:100%; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <span style="font-size:14px; font-weight:700; color:#064e3b;">📸 Parchi Preview</span>
+                                <button id="erp-modal-x" style="background:#ef4444; color:#fff; border:none; border-radius:50%; width:30px; height:30px; font-size:15px; font-weight:700; cursor:pointer;">✖</button>
+                            </div>
+                            <img src="${{info.src}}" style="max-width:100%; max-height:${{imgMaxH}}; border-radius:10px; border:1px solid #e5e7eb; object-fit:contain;" />
+                            <div style="margin-top:12px; display:flex; gap:10px;">
+                                <a href="${{info.src}}" download="${{info.name}}" style="background:#10b981; color:#fff; padding:8px 18px; border-radius:8px; text-decoration:none; font-weight:600; font-size:13px;">📥 Download</a>
+                                <button id="erp-modal-close" style="background:#6b7280; color:#fff; border:none; padding:8px 18px; border-radius:8px; font-weight:600; font-size:13px; cursor:pointer;">Close</button>
+                            </div>
+                        </div>
+                    `;
+                    pDoc.body.appendChild(overlay);
+                    pDoc.getElementById("erp-modal-x").onclick = () => overlay.remove();
+                    pDoc.getElementById("erp-modal-close").onclick = () => overlay.remove();
+                }}
             </script>
         </body>
         </html>
