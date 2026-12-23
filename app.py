@@ -1021,35 +1021,22 @@ def render_munim_portal(firm_name):
         if "entry_date" in df_l.columns:
             df_l["entry_date"] = pd.to_datetime(df_l["entry_date"], errors="coerce").dt.strftime("%d-%m-%Y").fillna(df_l["entry_date"].astype(str).str.slice(0, 10))
 
-        st.markdown("---")
-        # Compact header row (remarks ke theek baad 👁️ column)
-        cols_w = [1.4, 1.3, 1.6, 1.7, 1.3, 0.9, 0.7, 0.8, 1.4, 0.6]
-        h = st.columns(cols_w)
-        headers = ["Date", "Munim", "Type", "Party", "Truck", "Item", "Bags", "Wt", "Remarks", "👁️"]
-        for col, title in zip(h, headers):
-            col.markdown(f"**{title}**")
+        # 2. Clean Table (bina lag ke, horizontal scroll ke saath)
+        display_cols = [c for c in ["entry_date", "munim_name", "type", "party_name", "truck_no", "item", "bags", "weight", "remarks"] if c in df_l.columns]
+        st.dataframe(df_l[display_cols].tail(25), use_container_width=True, hide_index=True)
 
+        # 3. Compact Parchi Photo Dekhne ke liye (Sirf unhi entries ka jisme photo ho)
+        has_photos = False
         for idx, row in df_l.tail(25).iterrows():
-            r_cols = st.columns(cols_w)
-            r_cols[0].write(str(row.get("entry_date", "")))
-            r_cols[1].write(str(row.get("munim_name", "")))
-            r_cols[2].write(str(row.get("type", "")))
-            r_cols[3].write(str(row.get("party_name", "")))
-            r_cols[4].write(str(row.get("truck_no", "")))
-            r_cols[5].write(str(row.get("item", "")))
-            r_cols[6].write(str(row.get("bags", "")))
-            r_cols[7].write(str(row.get("weight", "")))
-            r_cols[8].write(str(row.get("remarks", "")))
-
             fname = str(row.iloc[-1]).strip() if len(row) >= 11 else ""
             fpath = os.path.join(SLIP_FOLDER, fname)
-            with r_cols[9]:
-                if fname and fname != "None" and os.path.exists(fpath):
-                    with st.popover("👁️", help="Parchi dekhein"):
-                        st.image(fpath, caption=fname, use_container_width=True)
-                else:
-                    st.caption("—")
-
+            if fname and fname != "None" and os.path.exists(fpath):
+                if not has_photos:
+                    st.markdown("**👁️ Parchi Photo Dekhein:**")
+                    has_photos = True
+                with st.expander(f"👁️ {row.get('entry_date', '')} | {row.get('party_name', '')} | {row.get('truck_no', '')}"):
+                    st.image(fpath, caption=fname, use_container_width=True)
+                    
 def render_labour_portal(firm_name):
     st.subheader(f"👷 {firm_name} — Labour & Thekedar Hisab (लेबर हिसाब)")
     df_lab = load_sheet("labour", firm_name)
