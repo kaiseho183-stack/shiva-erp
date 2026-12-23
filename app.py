@@ -1336,7 +1336,7 @@ elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
                     st.cache_data.clear()
                     st.success(f"✅ Entry ({selected_label}) delete ho gayi!")
                     st.rerun()
-        else:
+        if df.empty:
             st.info("Abhi koi entry nahi hai. Upar form se pehli entry jodein!")
 
     elif menu == "📑 Tally.ERP 9 Data & XML":
