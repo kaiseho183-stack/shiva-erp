@@ -2098,5 +2098,108 @@ else:  # WORK TAB
             pay_df = load_sheet(pay_tab)
             if not bills_df.empty:
                 bills_df['total_amount'] = pd.to_numeric(bills_df['total_amount'], errors='coerce').fillna(0)
-                sel_p = st.selectbox("Select Party", bills
-Preview shows the beginning of the file. Download it to see the rest.
+                sel_p = st.selectbox("Select Party", bills_df['party_name'].unique())
+                pb = bills_df[bills_df['party_name'] == sel_p]
+                pp = pay_df[pay_df['party_name'] == sel_p] if not pay_df.empty else pd.DataFrame()
+                tot_b = pb['total_amount'].sum()
+                tot_p = pd.to_numeric(pp['amount'], errors='coerce').fillna(0).sum() if not pp.empty else 0.0
+                c1, c2, c3 = st.columns(3)
+                c1.metric("Total Billed", f"₹{tot_b:,.2f}")
+                c2.metric("Total Received", f"₹{tot_p:,.2f}")
+                c3.metric("Balance Pending", f"₹{tot_b - tot_p:,.2f}")
+                for idx, row in pb.iterrows():
+                    st.write(f"**{row['inv_no']}** | {row['inv_date']} | Truck: {row['truck_no']} | ₹{row['total_amount']:,.2f}")
+                    sub_t = round(float(row['weight']) * float(row['rate']), 2)
+                    b_data = {'inv_no': row['inv_no'], 'inv_date': row['inv_date'], 'mode': row['mode'], 'party_name': row['party_name'], 'address': row['address'], 'state_code': row['state_code'], 'gstin': row['gstin'], 'station_to': row['station_to'], 'truck_no': row['truck_no'], 'particulars': row['particulars'], 'bags': int(float(row['bags'])), 'weight': float(row['weight']), 'rate': float(row['rate']), 'sub_total': sub_t, 'sgst': 0, 'cgst': 0, 'igst': 0, 'grand_total': row['total_amount'], 'words': amount_in_words(row['total_amount'])}
+                    sale_fname = str(row.iloc[16]).strip() if len(row) > 16 else ""
+                    sale_fpath = os.path.join(SALE_FOLDER, sale_fname)
+                    col1, col2, col3 = st.columns([2, 1, 5])
+                    with col1:
+                        st.download_button(f"📥 Excel {row['inv_no']}", data=generate_shiva_excel(b_data, active_firm), file_name=f"Bill_{str(row['inv_no']).replace('/', '_')}.xlsx", key=f"d_{idx}", type="primary")
+                    with col2:
+                        if sale_fname and sale_fname != "None" and os.path.exists(sale_fpath):
+                            with st.popover("👁️", help="Sale bill photo/PDF dekhein"):
+                                if sale_fname.lower().endswith((".jpg", ".jpeg", ".png")):
+                                    st.image(sale_fpath, caption=sale_fname, use_container_width=True)
+                                with open(sale_fpath, "rb") as sf:
+                                    st.download_button("📥 Open / Download", sf.read(), file_name=sale_fname, key=f"sale_eye_{idx}")
+                    with col3:
+                        if is_owner and st.button(f"🗑️ Delete {row['inv_no']}", key=f"x_{idx}"):
+                            delete_bill_sheet(bills_tab, row['inv_no'])
+                            st.rerun()
+                    st.divider()
+            else:
+                st.info(f"No bills recorded yet in {bills_tab}.")
+
+        elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
+            st.title("📒 Cash Book / Day Book (रोकड़ बही)")
+            HEADERS = ["Date (तारीख)", "Party / Person Name (किस से आए / किसको गए)", "Type (प्रकार)", "Mode (माध्यम / कैसे आए)", "Amount ₹ (कितने आए / गए)", "Running Balance ₹ (शेष राशि)", "Remarks (विवरण / नोट)"]
+            sheet_name = "Day_Book"
+            df = load_sheet(sheet_name)
+            if df.empty or len(df.columns) < 7:
+                df = pd.DataFrame(columns=HEADERS)
+            col_date, col_party, col_type, col_mode, col_amt, col_bal, col_rem = HEADERS
+            last_balance = float(pd.to_numeric(df[col_bal], errors="coerce").dropna().iloc[-1]) if (not df.empty and not pd.to_numeric(df[col_bal], errors="coerce").dropna().empty) else 0.0
+
+            with st.expander("➕ Nayi Entry Jodein / नई एंट्री जोड़ें", expanded=True):
+                with st.form("day_book_form", clear_on_submit=True):
+                    c1, c2 = st.columns(2)
+                    with c1:
+                        entry_date = st.date_input("Date (तारीख)", value=pd.Timestamp.today())
+                        entry_type = st.selectbox("Type (प्रकार)", ["Deposit (जमा)", "Paid (नामे / भुगतान)"])
+                    with c2:
+                        pay_mode = st.selectbox("Mode (माध्यम / कैसे आए)", ["Cash (नकद)", "Bank (बैंक)"])
+                        amount = st.number_input("Amount ₹ (कितने आए / गए)", min_value=0.0, step=100.0, format="%.2f")
+                    party_name = st.text_input("Party / Person Name (किस से आए / किसको गए)")
+                    remarks = st.text_input("Remarks (विवरण / नोट)")
+                    if st.form_submit_button("💾 Save Entry / सेव करें", use_container_width=True):
+                        if amount > 0 and party_name.strip():
+                            new_balance = last_balance + float(amount) if entry_type == "Deposit (जमा)" else last_balance - float(amount)
+                            append_sheet(sheet_name, [str(entry_date), party_name.strip(), entry_type, pay_mode, float(amount), round(new_balance, 2), remarks.strip()])
+                            st.success(f"✅ Entry save ho gayi! Naya Balance: ₹{new_balance:,.2f}")
+                            st.rerun()
+                        else:
+                            st.error("Amount aur Party Name zaroori hain!")
+
+            if not df.empty:
+                df[col_amt] = pd.to_numeric(df[col_amt], errors="coerce").fillna(0.0)
+                df[col_date] = pd.to_datetime(df[col_date], errors="coerce").dt.date
+                df["Signed_Amt"] = df.apply(lambda r: r[col_amt] if r[col_type] == "Deposit (जमा)" else -r[col_amt], axis=1)
+                df[col_bal] = df["Signed_Amt"].cumsum().round(2)
+                st.dataframe(df.drop(columns=["Signed_Amt"]), use_container_width=True, hide_index=True)
+
+        elif menu == "📑 Tally.ERP 9 Data & XML":
+            st.subheader(f"Tally.ERP 9 - {active_firm}")
+            tab_t1, tab_t2 = st.tabs(["Upload Tally.ERP 9 Data (Search Ledger)", "Export Firm Tally.ERP 9 XML"])
+            with tab_t1:
+                t_file = st.file_uploader("Upload Tally.ERP 9 Export (.xlsx / .csv)", type=["xlsx", "xls", "csv"])
+                if t_file:
+                    t_df = pd.read_csv(t_file) if t_file.name.endswith('.csv') else pd.read_excel(t_file)
+                    sq = st.text_input("Search Party / Voucher / Amount:")
+                    st.dataframe(t_df[t_df.astype(str).apply(lambda x: x.str.contains(sq, case=False, na=False)).any(axis=1)] if sq else t_df, use_container_width=True)
+            with tab_t2:
+                bills_df = load_sheet(bills_tab)
+                if not bills_df.empty:
+                    xml = "<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>"
+                    for _, r in bills_df.iterrows():
+                        dt = str(r['inv_date']).replace("-", "")
+                        xml += f"<TALLYMESSAGE><VOUCHER VCHTYPE='Sales' ACTION='Create'><DATE>{dt}</DATE><VOUCHERNUMBER>{r['inv_no']}</VOUCHERNUMBER><PARTYLEDGERNAME>{r['party_name']}</PARTYLEDGERNAME><ALLLEDGERENTRIES.LIST><LEDGERNAME>{r['party_name']}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>-{r['total_amount']}</AMOUNT></ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>Sales Account</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>{r['total_amount']}</AMOUNT></ALLLEDGERENTRIES.LIST></VOUCHER></TALLYMESSAGE>"
+                    xml += "</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>"
+                    st.download_button(f"📥 Download {f_code} Tally XML", data=xml.encode('utf-8'), file_name=f"{f_code}_Tally_ERP9.xml", mime="application/xml", type="primary")
+
+# ================= FIXED BOTTOM NAVIGATION BAR =================
+nav_c1, nav_c2, nav_c3 = st.columns(3)
+with nav_c1:
+    st.markdown('<span id="bottom-nav-anchor"></span>', unsafe_allow_html=True)
+    if st.button("🏠 Home", use_container_width=True, type="primary" if st.session_state.nav_tab == "Home" else "secondary", key="nav_home"):
+        st.session_state.nav_tab = "Home"
+        st.rerun()
+with nav_c2:
+    if st.button("📋 Services", use_container_width=True, type="primary" if st.session_state.nav_tab == "Work" else "secondary", key="nav_work"):
+        st.session_state.nav_tab = "Work"
+        st.rerun()
+with nav_c3:
+    if st.button("⚙️ Settings", use_container_width=True, type="primary" if st.session_state.nav_tab == "Settings" else "secondary", key="nav_settings"):
+        st.session_state.nav_tab = "Settings"
+        st.rerun()
+Displaying app.py.
