@@ -1339,9 +1339,9 @@ elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
         if df.empty:
             st.info("Abhi koi entry nahi hai. Upar form se pehli entry jodein!")
 
-    elif menu == "📑 Tally.ERP 9 Data & XML":
+elif menu == "📑 Tally.ERP 9 Data & XML":
+    st.subheader(f"Tally.ERP 9 - {active_firm}")
 
-    st.subheader(f"Tally.ERP 9 — {active_firm}")
     tab_t1, tab_t2 = st.tabs(["Upload Tally.ERP 9 Data (Search Ledger)", "Export Firm Tally.ERP 9 XML"])
     with tab_t1:
         t_file = st.file_uploader("Upload Tally.ERP 9 Export (.xlsx / .csv)", type=["xlsx", "xls", "csv"])
