@@ -266,6 +266,47 @@ st.markdown("""
         fill: #ffffff !important;
         stroke: #ffffff !important;
     }
+/* 1. Force Light Mode Buttons (Phone Dark Mode Override) */
+    .stApp button,
+    div[data-testid="stButton"] button {
+        background-color: #ffffff !important;
+        color: #111827 !important;
+        border: 1.5px solid #e2e8f0 !important;
+        border-radius: 14px !important;
+        font-weight: 700 !important;
+    }
+    .stApp button[kind="primary"],
+    div[data-testid="stButton"] button[kind="primary"] {
+        background-color: #007958 !important;
+        color: #ffffff !important;
+        border: none !important;
+    }
+
+    /* 2. Bottom Bar Phone Fix (No Left Cut-off) */
+    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
+        left: 0 !important;
+        right: 0 !important;
+        transform: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 0 !important;
+        padding: 8px 6px 12px 6px !important;
+    }
+
+    /* 3. Services Grid: Mobile par bhi 2-2 side-by-side chhote box */
+    @media (max-width: 640px) {
+        div[data-testid="stHorizontalBlock"]:not(:has(#bottom-nav-anchor)) {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 8px !important;
+        }
+        div[data-testid="stHorizontalBlock"]:not(:has(#bottom-nav-anchor)) > div[data-testid="stColumn"] {
+            flex: 1 1 50% !important;
+            width: 50% !important;
+            min-width: 0 !important;
+        }
+    }
     </style>
 """, unsafe_allow_html=True)
 
