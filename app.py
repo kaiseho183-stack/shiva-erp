@@ -1016,7 +1016,12 @@ def render_attendance_portal(firm_name):
     )
 
     if "Monthly" in entry_type:
-        cur_type = "Monthly"
+        cur_type = "Present → round(rate_val / 30, 2)
+
+Half Day → round((rate_val / 30) * 0.5, 2)
+
+Absent → 0.0"
+
     elif "Dihadi" in entry_type:
         cur_type = "Dihadi"
     elif "Advance" in entry_type:
