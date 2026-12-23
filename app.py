@@ -1047,8 +1047,8 @@ def render_attendance_portal(firm_name):
         if st.session_state.role == "owner":
             st.warning("🔒 Owner Controls / मालिक के लिए")
             if str(st.session_state.get("role", "")).strip().lower() == "owner":
-            if st.button("🗑️ Delete Last Entry / आखिरी एंट्री डिलीट करें"):
-                st.info("Delete action triggered (Owner only).")
+                if st.button("🗑️ Delete Last Entry / आखिरी एंट्री डिलीट करें"):
+                    st.info("Delete action triggered (Owner only).")
         else:
             st.info("🔒 Attendance edit / delete karne ka adhikar sirf Owner ke paas hai.")
     else:
