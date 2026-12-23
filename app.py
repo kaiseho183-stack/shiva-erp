@@ -66,9 +66,16 @@ st.markdown("""
     .block-container {
         padding-top: 14px !important;
         padding-bottom: 95px !important;
-        max-width: 900px !important;
+        max-width: 430px !important;
+        margin: 0 auto !important;
     }
-
+    /* Bottom nav bar ko bhi phone width (430px) mein center rakhega */
+    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
+        max-width: 430px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        border-radius: 16px 16px 0 0 !important;
+    }
     /* Emerald Top Header Card */
     .miller-header {
         background: #007958;
