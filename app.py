@@ -1122,15 +1122,15 @@ if not allowed_menus:
 
 menu = st.selectbox("📌 Select Section / विभाग चुनें", allowed_menus)
 
-elif menu == "📋 I-Form / J-Form":
+if menu == "📋 I-Form / J-Form":
     render_ij_form_portal(active_firm, f_code)
 
 elif menu == "🌾 CMR Account":
     render_cmr_portal(active_firm, f_code)
 
-if menu == "🧾 Purchase Bill Scanner":
+elif menu == "🧾 Purchase Bill Scanner":
     render_purchase_portal(active_firm)
-
+    
 elif menu == "📝 AI Letter Pad":
     render_letterhead_ai(active_firm)
 
