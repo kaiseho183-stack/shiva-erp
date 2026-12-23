@@ -1336,9 +1336,26 @@ with st.expander("🗑️ Delete Entry (Sirf Owner — PIN Protected)", expanded
                     st.cache_data.clear()
                     st.success(f"✅ Entry ({selected_label}) delete ho gayi!")
                     st.rerun()
-    if df.empty:
-st.info("Abhi koi entry nahi hai. Upar form se pehli entry jodein!")
-elif menu == "📂 Tally.ERP 9 Data & XML":
+        if delete_pin != "6864":
+            st.error("❌ Galat PIN! Sirf Owner hi entry delete kar sakte hain.")
+        else:
+            target_row = row_options[selected_label]
+            res = requests.get(
+                SHEET_API_URL,
+                params={
+                    "action": "delete_row",
+                    "sheet": sheet_name,
+                    "row_index": target_row
+                },
+                timeout=15
+            )
+            st.cache_data.clear()
+            st.success(f"✅ Entry ({selected_label}) delete ho gayi!")
+            st.rerun()
+        if df.empty:
+            st.info("Abhi koi entry nahi hai. Upar form se pehli entry jodein!")
+    elif menu == "📑 Tally.ERP 9 Data & XML":
+
     st.subheader(f"Tally.ERP 9 — {active_firm}")
     tab_t1, tab_t2 = st.tabs(["Upload Tally.ERP 9 Data (Search Ledger)", "Export Firm Tally.ERP 9 XML"])
     with tab_t1:
