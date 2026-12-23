@@ -265,7 +265,13 @@ sessions = get_active_sessions()
             * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein → **Add to Home Screen** par click karein.
             """)
     st.stop()
+_sessions = get_active_sessions()
+_blocked = get_blocked_users()
 
+if (st.session_state.user in _blocked) or (_sessions.get(st.session_state.user) != st.session_state.session_token):
+    st.session_state.user = None
+    st.warning("⚠️ Aapka session Owner dwara band/override kar diya gaya hai. Kripya dobara login karein.")
+    st.stop()
 # --- Gemini-Style Clean Floating AI Assistant ---
 st.markdown(
     """
