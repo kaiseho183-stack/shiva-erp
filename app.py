@@ -24,17 +24,17 @@ from reportlab.lib.utils import simpleSplit
 st.set_page_config(page_title="RiceMill ERP | Smart Mill Management", page_icon="🌾", layout="wide")
 
 st.markdown("""
+st.markdown("""
     <style>
     #MainMenu {visibility: hidden;}
-/* Mobile par Selectbox/Dropdown tap karne par keyboard khulna band karein */
-    div[data-baseweb="select"] input {
-        pointer-events: none !important;
-        caret-color: transparent !important;
-    }
     footer {visibility: hidden;}
     .stDeployButton {display:none;}
     [data-testid="stToolbar"] {display: none !important;}
     header {background: transparent !important; top: 44px !important;}
+    div[data-baseweb="select"] input {
+        pointer-events: none !important;
+        caret-color: transparent !important;
+    }
 
     .top-ticker-bar {
         position: fixed;
