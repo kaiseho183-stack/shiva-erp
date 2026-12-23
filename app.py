@@ -1255,12 +1255,28 @@ elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
 
     st.divider()
 
-    # --- SECTION 2: SUMMARY & TABLE ---
+    # --- SECTION 2: SUMMARY & TABLE (Auto-Recalculated Balance) ---
     if not df.empty:
         df[col_amt] = pd.to_numeric(df[col_amt], errors="coerce").fillna(0.0)
-        df[col_bal] = pd.to_numeric(df[col_bal], errors="coerce").fillna(0.0)
         df[col_date] = pd.to_datetime(df[col_date], errors="coerce").dt.date
 
+        # --- AUTO RECALCULATE RUNNING BALANCE (Row-by-Row) ---
+        df["Signed_Amt"] = df.apply(
+            lambda r: r[col_amt] if r[col_type] == "Deposit (जमा)" else -r[col_amt],
+            axis=1
+        )
+        df[col_bal] = df["Signed_Amt"].cumsum().round(2)
+
+        # Overall (All-Time) Cash & Bank Balance — Delete ke baad bhi sahi
+        all_cash_dep = df[(df[col_type] == "Deposit (जमा)") & (df[col_mode] == "Cash (नकद)")][col_amt].sum()
+        all_cash_paid = df[(df[col_type] == "Paid (नामे / भुगतान)") & (df[col_mode] == "Cash (नकद)")][col_amt].sum()
+        live_cash_bal = all_cash_dep - all_cash_paid
+
+        all_bank_dep = df[(df[col_type] == "Deposit (जमा)") & (df[col_mode] == "Bank (बैंक)")][col_amt].sum()
+        all_bank_paid = df[(df[col_type] == "Paid (नामे / भुगतान)") & (df[col_mode] == "Bank (बैंक)")][col_amt].sum()
+        live_bank_bal = all_bank_dep - all_bank_paid
+
+        # Filters
         f1, f2, f3 = st.columns(3)
         with f1:
             filter_date_from = st.date_input("From Date (कब से)", value=df[col_date].min())
@@ -1272,25 +1288,23 @@ elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
         mask = (df[col_date] >= filter_date_from) & (df[col_date] <= filter_date_to)
         if filter_mode != "All (सभी)":
             mask &= (df[col_mode] == filter_mode)
-        fdf = df[mask].copy()
+        fdf = df[mask].drop(columns=["Signed_Amt"]).copy()
 
-        # Calculations
+        # Filtered Period Totals
         total_dep = fdf[fdf[col_type] == "Deposit (जमा)"][col_amt].sum()
         total_paid = fdf[fdf[col_type] == "Paid (नामे / भुगतान)"][col_amt].sum()
 
-        cash_dep = fdf[(fdf[col_type] == "Deposit (जमा)") & (fdf[col_mode] == "Cash (नकद)")][col_amt].sum()
-        cash_paid = fdf[(fdf[col_type] == "Paid (नामे / भुगतान)") & (fdf[col_mode] == "Cash (नकद)")][col_amt].sum()
-        cash_bal = cash_dep - cash_paid
+        st.markdown("### 💰 Current Live Balance (अब तक का कुल शेष)")
+        b1, b2, b3 = st.columns(3)
+        b1.metric("💵 Cash in Hand (नकद बचा है)", f"₹{live_cash_bal:,.2f}")
+        b2.metric("🏦 Bank Account (अकाउंट में बचा है)", f"₹{live_bank_bal:,.2f}")
+        b3.metric("🧮 Total Balance (कुल शेष)", f"₹{(live_cash_bal + live_bank_bal):,.2f}")
 
-        bank_dep = fdf[(fdf[col_type] == "Deposit (जमा)") & (fdf[col_mode] == "Bank (बैंक)")][col_amt].sum()
-        bank_paid = fdf[(fdf[col_type] == "Paid (नामे / भुगतान)") & (fdf[col_mode] == "Bank (बैंक)")][col_amt].sum()
-        bank_bal = bank_dep - bank_paid
+        st.divider()
 
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("🟢 Total Deposit (जमा)", f"₹{total_dep:,.2f}")
-        m2.metric("🔴 Total Paid (भुगतान)", f"₹{total_paid:,.2f}")
-        m3.metric("💵 Cash Balance (नकद शेष)", f"₹{cash_bal:,.2f}")
-        m4.metric("🏦 Bank Balance (बैंक शेष)", f"₹{bank_bal:,.2f}")
+        m1, m2 = st.columns(2)
+        m1.metric("🟢 Filtered Deposit (जमा)", f"₹{total_dep:,.2f}")
+        m2.metric("🔴 Filtered Paid (भुगतान)", f"₹{total_paid:,.2f}")
 
         st.dataframe(fdf, use_container_width=True, hide_index=True)
 
