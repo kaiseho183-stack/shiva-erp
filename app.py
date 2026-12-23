@@ -1085,7 +1085,6 @@ all_menus = [
     "📒 Cash Book / Day Book (रोकड़ बही)",
 ]
     # ... (aapke baaki existing menu items yahan same rakhein)
-]
 
 if is_owner:
     allowed_menus = all_menus
