@@ -11,6 +11,8 @@ import pdfplumber
 import io
 
 st.set_page_config(page_title="RiceMill ERP | Smart Mill Management", page_icon="🌾", layout="wide")
+st.warning("🛠️ Shiva Group ERP abhi update (Under Maintenance) ho raha hai. Kripya 5–10 minute baad try karein.")
+st.stop()
 
 st.markdown("""
     <style>
