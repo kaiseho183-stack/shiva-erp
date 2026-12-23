@@ -556,6 +556,176 @@ with col_u4:
 
 f_code = FIRMS[active_firm]["code"]
 role = st.session_state.role
+def render_purchase_portal(firm_name):
+    import os
+    import re
+    import json
+    from io import BytesIO
+    from datetime import datetime
+    from PIL import Image
+    from google.genai import types
+
+    st.subheader(f"🧾 {firm_name} — Purchase Bill Scanner (खरीद बिल)")
+
+    # Purchase bills folder banayein
+    BILL_FOLDER = "purchase_bills"
+    os.makedirs(BILL_FOLDER, exist_ok=True)
+
+    if "pur_ai_data" not in st.session_state:
+        st.session_state.pur_ai_data = {}
+    if "pur_pdf_bytes" not in st.session_state:
+        st.session_state.pur_pdf_bytes = None
+    if "pur_pdf_name" not in st.session_state:
+        st.session_state.pur_pdf_name = ""
+
+    uploaded_bill = st.file_uploader(
+        "Purchase Bill / Form-I / Kachi Parchi upload karein (Photo ya PDF)",
+        type=["jpg", "jpeg", "png", "pdf"],
+        key="purchase_bill_upload"
+    )
+
+    if uploaded_bill is not None:
+        if st.button("🤖 Auto-Scan, PDF Banayein & AI se Read Karein", type="primary", key="pur_scan_btn"):
+            with st.spinner("Bill scan aur AI read ho raha hai..."):
+                try:
+                    raw_bytes = uploaded_bill.getvalue()
+                    mime = uploaded_bill.type or "image/jpeg"
+
+                    # 1. Photo ko PDF mein convert karein (agar already PDF hai to wahi rakhein)
+                    if mime == "application/pdf" or uploaded_bill.name.lower().endswith(".pdf"):
+                        pdf_bytes = raw_bytes
+                    else:
+                        img = Image.open(BytesIO(raw_bytes)).convert("RGB")
+                        pdf_buf = BytesIO()
+                        img.save(pdf_buf, format="PDF", resolution=150.0)
+                        pdf_bytes = pdf_buf.getvalue()
+
+                    st.session_state.pur_pdf_bytes = pdf_bytes
+
+                    # 2. AI se Bill Read karein
+                    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+                    prompt = """
+                    Aap ek Indian Rice Mill ke expert Accountant / Munim hain.
+                    Is purchase bill (GST invoice, Form-I, kachi parchi, ya handwritten bill) ko dhyan se padho.
+                    Hindi, English, Hinglish ya short forms ho sakte hain.
+
+                    Sirf valid JSON return karo, koi extra text nahi. Unclear/missing value ke liye "" do:
+                    {
+                      "bill_date": "",
+                      "bill_no": "",
+                      "supplier_name": "",
+                      "supplier_gstin": "",
+                      "item": "",
+                      "bags": "",
+                      "weight_qtl": "",
+                      "rate": "",
+                      "taxable_amount": "",
+                      "gst_amount": "",
+                      "total_amount": "",
+                      "remarks": ""
+                    }
+                    Date YYYY-MM-DD format mein do. Numbers bina ₹ ya comma ke do.
+                    """
+                    response = client.models.generate_content(
+                        model="gemini-3.5-flash-lite",
+                        contents=[
+                            prompt,
+                            types.Part.from_bytes(data=raw_bytes, mime_type=mime)
+                        ]
+                    )
+                    raw_txt = response.text.strip()
+                    if raw_txt.startswith("```"):
+                        raw_txt = raw_txt.split("```")[1]
+                        if raw_txt.startswith("json"):
+                            raw_txt = raw_txt[4:]
+                    data = json.loads(raw_txt.strip())
+                    st.session_state.pur_ai_data = data
+
+                    # 3. Clean PDF naam bana kar folder mein save karein
+                    safe_bill = re.sub(r"[^A-Za-z0-9_-]", "", str(data.get("bill_no", "") or "NOBILL"))
+                    safe_party = re.sub(r"[^A-Za-z0-9_-]", "", str(data.get("supplier_name", "") or "PARTY"))[:20]
+                    b_date = data.get("bill_date", "") or str(date.today())
+                    pdf_name = f"{firm_name[:4]}_{b_date}_{safe_bill}_{safe_party}.pdf"
+                    pdf_path = os.path.join(BILL_FOLDER, pdf_name)
+                    with open(pdf_path, "wb") as f:
+                        f.write(pdf_bytes)
+
+                    st.session_state.pur_pdf_name = pdf_name
+                    st.success(f"✅ Bill scan ho gaya aur `{pdf_path}` save ho gaya!")
+                except Exception as e:
+                    st.error(f"Scan karne mein dikkat aayi: {e}")
+
+    # Download button for generated PDF
+    if st.session_state.pur_pdf_bytes and st.session_state.pur_pdf_name:
+        st.download_button(
+            label=f"📄 Scanned PDF Download Karein ({st.session_state.pur_pdf_name})",
+            data=st.session_state.pur_pdf_bytes,
+            file_name=st.session_state.pur_pdf_name,
+            mime="application/pdf"
+        )
+
+    d = st.session_state.pur_ai_data
+
+    def to_float(v):
+        try:
+            return float(str(v).replace(",", "").strip()) if str(v).strip() else 0.0
+        except Exception:
+            return 0.0
+
+    def to_int(v):
+        try:
+            return int(float(str(v).replace(",", "").strip())) if str(v).strip() else 0
+        except Exception:
+            return 0
+
+    ai_date = date.today()
+    if d.get("bill_date"):
+        try:
+            ai_date = datetime.strptime(d["bill_date"], "%Y-%m-%d").date()
+        except Exception:
+            ai_date = date.today()
+
+    # Auto-filled Purchase Form
+    with st.form("purchase_form"):
+        c1, c2 = st.columns(2)
+        with c1:
+            p_date = st.date_input("Bill Date / दिनांक", value=ai_date)
+            p_no = st.text_input("Bill No. / बिल नंबर", value=d.get("bill_no", ""))
+            p_party = st.text_input("Supplier / Party Name", value=d.get("supplier_name", ""))
+            p_gstin = st.text_input("Supplier GSTIN", value=d.get("supplier_gstin", ""))
+            p_item = st.text_input("Item / माल", value=d.get("item", "") or "Paddy / Rice")
+        with c2:
+            p_bags = st.number_input("Bags / कट्टे", min_value=0, value=to_int(d.get("bags")))
+            p_wt = st.number_input("Weight (Qtl) / वज़न", min_value=0.0, value=to_float(d.get("weight_qtl")))
+            p_rate = st.number_input("Rate (₹)", min_value=0.0, value=to_float(d.get("rate")))
+            p_taxable = st.number_input("Taxable Amount (₹)", min_value=0.0, value=to_float(d.get("taxable_amount")))
+            p_gst = st.number_input("GST Amount (₹)", min_value=0.0, value=to_float(d.get("gst_amount")))
+            p_total = st.number_input("Total Bill Amount (₹)", min_value=0.0, value=to_float(d.get("total_amount")))
+
+        p_rem = st.text_input("Remarks / विवरण", value=d.get("remarks", ""))
+
+        if st.form_submit_button("💾 Save Purchase Entry", type="primary"):
+            if not p_party or p_total <= 0:
+                st.error("⚠️ Supplier Name aur Total Bill Amount zaroori hain.")
+            else:
+                append_sheet(
+                    "purchase",
+                    [
+                        firm_name, str(p_date), p_no, p_party.upper(), p_gstin.upper(),
+                        p_item, p_bags, p_wt, p_rate, p_taxable, p_gst, p_total,
+                        st.session_state.pur_pdf_name, p_rem, st.session_state.user
+                    ]
+                )
+                st.success("✅ Purchase entry Google Sheet mein save ho gayi!")
+                st.session_state.pur_ai_data = {}
+                st.session_state.pur_pdf_bytes = None
+                st.session_state.pur_pdf_name = ""
+                st.rerun()
+
+    # Saved Purchase History
+    df_p = load_sheet("purchase", firm_name)
+    if not df_p.empty:
+        st.dataframe(df_p, use_container_width=True)
 
 def render_munim_portal(firm_name):
     import json
