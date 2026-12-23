@@ -1172,6 +1172,143 @@ elif menu == "👷 Labour Hisab":
 elif menu == "🕒 Attendance":
     render_attendance_portal(active_firm)
 
+elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
+    st.title("📒 Cash Book / Day Book (रोकड़ बही)")
+    st.caption("Mandi Daily Cash / Bank Ledger — सिर्फ Cash और Bank")
+
+    # Exact headers matching your sheet
+    HEADERS = [
+        "Date (तारीख)",
+        "Party / Person Name (किस से आए / किसको गए)",
+        "Type (प्रकार)",
+        "Mode (माध्यम / कैसे आए)",
+        "Amount ₹ (कितने आए / गए)",
+        "Running Balance ₹ (शेष राशि)",
+        "Remarks (विवरण / नोट)"
+    ]
+
+    sheet_name = "Day_Book"
+    try:
+        ws = sh.worksheet(sheet_name)
+    except Exception:
+        ws = sh.add_worksheet(title=sheet_name, rows="2000", cols="10")
+        ws.append_row(HEADERS)
+
+    # Load existing records safely
+    all_values = ws.get_all_values()
+    if len(all_values) > 1:
+        df = pd.DataFrame(all_values[1:], columns=all_values[0])
+    else:
+        df = pd.DataFrame(columns=HEADERS)
+
+    # Current Running Balance nikalna
+    col_bal = HEADERS[5]
+    col_amt = HEADERS[4]
+    col_type = HEADERS[2]
+    col_mode = HEADERS[3]
+    col_date = HEADERS[0]
+
+    last_balance = 0.0
+    if not df.empty and col_bal in df.columns:
+        bal_series = pd.to_numeric(df[col_bal], errors="coerce").dropna()
+        if not bal_series.empty:
+            last_balance = float(bal_series.iloc[-1])
+
+    # --- SECTION 1: NEW ENTRY FORM ---
+    with st.expander("➕ Nayi Entry Jodein / नई एंट्री जोड़ें", expanded=True):
+        with st.form("day_book_form", clear_on_submit=True):
+            c1, c2 = st.columns(2)
+            with c1:
+                entry_date = st.date_input("Date (तारीख)", value=pd.Timestamp.today())
+                entry_type = st.selectbox("Type (प्रकार)", [
+                    "Deposit (जमा)",
+                    "Paid (नामे / भुगतान)"
+                ])
+            with c2:
+                pay_mode = st.selectbox("Mode (माध्यम / कैसे आए)", [
+                    "Cash (नकद)",
+                    "Bank (बैंक)"
+                ])
+                amount = st.number_input("Amount ₹ (कितने आए / गए)", min_value=0.0, step=100.0, format="%.2f")
+
+            party_name = st.text_input("Party / Person Name (किस से आए / किसको गए)")
+            remarks = st.text_input("Remarks (विवरण / नोट)")
+
+            submitted = st.form_submit_button("💾 Save Entry / सेव करें", use_container_width=True)
+            if submitted:
+                if amount <= 0:
+                    st.error("Kripya Amount ₹0 se zyada dalein!")
+                elif not party_name.strip():
+                    st.error("Kripya Party / Person Name zaroor likhein!")
+                else:
+                    # Naya Running Balance calculate karein
+                    if entry_type == "Deposit (जमा)":
+                        new_balance = last_balance + float(amount)
+                    else:
+                        new_balance = last_balance - float(amount)
+
+                    ws.append_row([
+                        str(entry_date),
+                        party_name.strip(),
+                        entry_type,
+                        pay_mode,
+                        float(amount),
+                        round(new_balance, 2),
+                        remarks.strip()
+                    ])
+                    st.success(f"✅ Entry save ho gayi! Naya Balance: ₹{new_balance:,.2f}")
+                    st.rerun()
+
+    st.divider()
+
+    # --- SECTION 2: SUMMARY & TABLE ---
+    if not df.empty:
+        df[col_amt] = pd.to_numeric(df[col_amt], errors="coerce").fillna(0.0)
+        df[col_bal] = pd.to_numeric(df[col_bal], errors="coerce").fillna(0.0)
+        df[col_date] = pd.to_datetime(df[col_date], errors="coerce").dt.date
+
+        f1, f2, f3 = st.columns(3)
+        with f1:
+            filter_date_from = st.date_input("From Date (कब से)", value=df[col_date].min())
+        with f2:
+            filter_date_to = st.date_input("To Date (कब तक)", value=df[col_date].max())
+        with f3:
+            filter_mode = st.selectbox("Filter Mode (माध्यम)", ["All (सभी)", "Cash (नकद)", "Bank (बैंक)"])
+
+        mask = (df[col_date] >= filter_date_from) & (df[col_date] <= filter_date_to)
+        if filter_mode != "All (सभी)":
+            mask &= (df[col_mode] == filter_mode)
+        fdf = df[mask].copy()
+
+        # Calculations
+        total_dep = fdf[fdf[col_type] == "Deposit (जमा)"][col_amt].sum()
+        total_paid = fdf[fdf[col_type] == "Paid (नामे / भुगतान)"][col_amt].sum()
+
+        cash_dep = fdf[(fdf[col_type] == "Deposit (जमा)") & (fdf[col_mode] == "Cash (नकद)")][col_amt].sum()
+        cash_paid = fdf[(fdf[col_type] == "Paid (नामे / भुगतान)") & (fdf[col_mode] == "Cash (नकद)")][col_amt].sum()
+        cash_bal = cash_dep - cash_paid
+
+        bank_dep = fdf[(fdf[col_type] == "Deposit (जमा)") & (fdf[col_mode] == "Bank (बैंक)")][col_amt].sum()
+        bank_paid = fdf[(fdf[col_type] == "Paid (नामे / भुगतान)") & (fdf[col_mode] == "Bank (बैंक)")][col_amt].sum()
+        bank_bal = bank_dep - bank_paid
+
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("🟢 Total Deposit (जमा)", f"₹{total_dep:,.2f}")
+        m2.metric("🔴 Total Paid (भुगतान)", f"₹{total_paid:,.2f}")
+        m3.metric("💵 Cash Balance (नकद शेष)", f"₹{cash_bal:,.2f}")
+        m4.metric("🏦 Bank Balance (बैंक शेष)", f"₹{bank_bal:,.2f}")
+
+        st.dataframe(fdf, use_container_width=True, hide_index=True)
+
+        csv_data = fdf.to_csv(index=False).encode("utf-8-sig")
+        st.download_button(
+            "📥 Download Day Book (Excel/CSV)",
+            data=csv_data,
+            file_name=f"Day_Book_{filter_date_from}_to_{filter_date_to}.csv",
+            mime="text/csv"
+        )
+    else:
+        st.info("Abhi koi entry nahi hai. Upar form se pehli entry jodein!")
 elif menu == "📂 Tally.ERP 9 Data & XML":
     st.subheader(f"Tally.ERP 9 — {active_firm}")
     tab_t1, tab_t2 = st.tabs(["Upload Tally.ERP 9 Data (Search Ledger)", "Export Firm Tally.ERP 9 XML"])
