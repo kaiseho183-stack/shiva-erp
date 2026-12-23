@@ -1176,7 +1176,6 @@ elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
     st.title("📒 Cash Book / Day Book (रोकड़ बही)")
     st.caption("Mandi Daily Cash / Bank Ledger — सिर्फ Cash और Bank")
 
-    # Exact headers matching your sheet
     HEADERS = [
         "Date (तारीख)",
         "Party / Person Name (किस से आए / किसको गए)",
@@ -1188,26 +1187,21 @@ elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
     ]
 
     sheet_name = "Day_Book"
-    try:
-        ws = sh.worksheet(sheet_name)
-    except Exception:
-        ws = sh.add_worksheet(title=sheet_name, rows="2000", cols="10")
-        ws.append_row(HEADERS)
 
-    # Load existing records safely
-    all_values = ws.get_all_values()
-    if len(all_values) > 1:
-        df = pd.DataFrame(all_values[1:], columns=all_values[0])
-    else:
+    # Aapke app.py ke existing Web URL function se data load karein
+    df = load_sheet(sheet_name)
+    if df.empty or len(df.columns) < 7:
         df = pd.DataFrame(columns=HEADERS)
 
-    # Current Running Balance nikalna
-    col_bal = HEADERS[5]
-    col_amt = HEADERS[4]
+    col_date = HEADERS[0]
+    col_party = HEADERS[1]
     col_type = HEADERS[2]
     col_mode = HEADERS[3]
-    col_date = HEADERS[0]
+    col_amt = HEADERS[4]
+    col_bal = HEADERS[5]
+    col_rem = HEADERS[6]
 
+    # Current Running Balance nikalna
     last_balance = 0.0
     if not df.empty and col_bal in df.columns:
         bal_series = pd.to_numeric(df[col_bal], errors="coerce").dropna()
@@ -1241,13 +1235,13 @@ elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
                 elif not party_name.strip():
                     st.error("Kripya Party / Person Name zaroor likhein!")
                 else:
-                    # Naya Running Balance calculate karein
                     if entry_type == "Deposit (जमा)":
                         new_balance = last_balance + float(amount)
                     else:
                         new_balance = last_balance - float(amount)
 
-                    ws.append_row([
+                    # Aapke app.py ke existing append_sheet function se save karein
+                    append_sheet(sheet_name, [
                         str(entry_date),
                         party_name.strip(),
                         entry_type,
