@@ -388,7 +388,15 @@ if "session_token" not in st.session_state:
 if "user" not in st.session_state:
     st.session_state.user = None
     st.session_state.role = None
-
+    # Auto-restore session on browser refresh
+    _qp_u = st.query_params.get("u")
+    _qp_t = st.query_params.get("t")
+    if _qp_u and _qp_t and get_active_sessions().get(_qp_u) == _qp_t:
+        st.session_state.session_token = _qp_t
+        st.session_state.user = _qp_u
+        st.session_state.role = USERS.get(_qp_u, ("", ""))[1]
+        st.session_state.last_activity = time.time()
+        
 if "nav_tab" not in st.session_state:
     st.session_state.nav_tab = "Home"
 
