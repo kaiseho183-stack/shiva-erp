@@ -43,105 +43,199 @@ def send_login_otp(to_email, otp_code):
         server.login(sender, app_pwd)
         server.send_message(msg)
 
-# --- CSS & TOP TICKER BAR + FIXED BOTTOM NAV ---
+# --- CSS & MILLER-STYLE EMERALD & WHITE UI ---
 st.markdown("""
     <style>
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     .stDeployButton {display:none;}
     [data-testid="stToolbar"] {display: none !important;}
-    header {background: transparent !important; top: 44px !important;}
+    header {background: transparent !important;}
     div[data-baseweb="select"] input {
         pointer-events: none !important;
         caret-color: transparent !important;
         user-select: none !important;
     }
 
-    .top-ticker-bar {
-        position: fixed;
-        top: 0px;
-        left: 0px;
-        width: 100%;
-        height: 44px;
-        background: linear-gradient(90deg, #111827, #064e3b, #111827);
-        color: #ffffff;
-        display: flex;
-        align-items: center;
-        overflow: hidden;
-        z-index: 99999999;
-        border-bottom: 2px solid #16a34a;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-    }
-    .ticker-text {
-        display: inline-block;
-        white-space: nowrap;
-        font-size: 15px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        padding-left: 100%;
-        animation: scroll-left 18s linear infinite;
-    }
-    @keyframes scroll-left {
-        0% { transform: translateX(0%); }
-        100% { transform: translateX(-100%); }
-    }
-    .block-container {
-        padding-top: 70px !important;
-        padding-bottom: 92px !important;
+    /* Clean light app background matching Miller app */
+    .stApp, [data-testid="stAppViewContainer"], .main {
+        background-color: #f4f7f6 !important;
+        color: #111827 !important;
     }
 
-    /* Fixed Bottom Navigation Bar Styling */
+    .block-container {
+        padding-top: 14px !important;
+        padding-bottom: 95px !important;
+        max-width: 900px !important;
+    }
+
+    /* Emerald Top Header Card */
+    .miller-header {
+        background: #007958;
+        color: #ffffff;
+        padding: 14px 16px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        box-shadow: 0 4px 14px rgba(0, 121, 88, 0.25);
+    }
+    .miller-header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .miller-icon-box {
+        background: rgba(255,255,255,0.18);
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+    .miller-title {
+        font-size: 19px;
+        font-weight: 800;
+        line-height: 1.15;
+        margin: 0;
+        color: #ffffff;
+    }
+    .miller-sub {
+        font-size: 12px;
+        opacity: 0.9;
+        margin-top: 2px;
+        color: #e6f4ef;
+    }
+
+    /* Season Banner */
+    .season-banner {
+        background: linear-gradient(135deg, #02543e 0%, #007958 100%);
+        color: #ffffff;
+        padding: 16px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 16px;
+        box-shadow: 0 6px 18px rgba(2, 84, 62, 0.22);
+    }
+
+    /* Overview Card & 2x2 Grid (NEVER stacks on mobile!) */
+    .overview-card {
+        background: #ffffff;
+        border: 1px solid #e5ece9;
+        border-radius: 18px;
+        padding: 16px;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .ov-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+    .ov-head-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .ov-icon {
+        background: #e6f4ef;
+        color: #007958;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+    .ov-title { font-size: 16px; font-weight: 800; color: #111827; margin: 0; }
+    .ov-sub { font-size: 12px; color: #6b7280; margin: 0; }
+    .grid-2x2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .stat-box {
+        background: #f8faf9;
+        border: 1px solid #e8efec;
+        border-radius: 12px;
+        padding: 12px;
+    }
+    .stat-lbl {
+        font-size: 10px;
+        font-weight: 700;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 4px;
+    }
+    .stat-val {
+        font-size: 18px;
+        font-weight: 800;
+        color: #007958;
+    }
+    .stat-val-dark {
+        font-size: 18px;
+        font-weight: 800;
+        color: #111827;
+    }
+    .stat-val-amber {
+        font-size: 18px;
+        font-weight: 800;
+        color: #d97706;
+    }
+
+    /* Fixed Bottom Navigation Bar — ALWAYS 1 straight row on Mobile & Desktop */
     div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
         position: fixed !important;
         bottom: 0 !important;
         left: 0 !important;
         right: 0 !important;
-        width: 100% !important;
+        width: 100vw !important;
         background: #ffffff !important;
         border-top: 1px solid #e2e8f0 !important;
         padding: 8px 12px 12px 12px !important;
-        box-shadow: 0 -4px 18px rgba(0,0,0,0.10) !important;
+        box-shadow: 0 -4px 16px rgba(0,0,0,0.06) !important;
         z-index: 999990 !important;
         margin: 0 !important;
         display: flex !important;
         flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-around !important;
         gap: 8px !important;
     }
     div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) > div[data-testid="stColumn"] {
-        flex: 1 1 0 !important;
+        flex: 1 1 33.33% !important;
         width: 33.33% !important;
         min-width: 0 !important;
     }
     div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) button {
-        border-radius: 12px !important;
+        border-radius: 20px !important;
         font-weight: 700 !important;
-        font-size: 13px !important;
-        padding: 8px 4px !important;
+        font-size: 12px !important;
+        padding: 8px 6px !important;
         margin: 0 !important;
-        width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
     }
 
-    /* Left Sidebar Drawer (32% width) + Clean Header */
+    /* Left Sidebar Drawer (32% width) */
     section[data-testid="stSidebar"] {
         width: 32vw !important;
-        min-width: 250px !important;
-        max-width: 340px !important;
-        padding-top: 52px !important;
+        min-width: 245px !important;
+        max-width: 330px !important;
         background: #ffffff !important;
-        border-right: 2px solid #16a34a !important;
-        box-shadow: 4px 0 20px rgba(0,0,0,0.18) !important;
-    }
-    button[data-testid="stSidebarCollapseButton"],
-    button[data-testid="collapsedControl"] {
-        top: 50px !important;
-        z-index: 9999999 !important;
+        border-right: 2px solid #007958 !important;
+        box-shadow: 4px 0 20px rgba(0,0,0,0.14) !important;
     }
     </style>
-    <div class="top-ticker-bar">
-        <div class="ticker-text">
-            <span style="color: #fbbf24;">🕉️ श्री गणेशाय नमः 🕉️</span> &nbsp;&nbsp;&nbsp;✨&nbsp;&nbsp;&nbsp; <span style="color: #fbbf24;">🙏 जय श्री राम 🙏</span> &nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp; 🌾 <b>Shiva Group</b>
-        </div>
-    </div>
 """, unsafe_allow_html=True)
 
 # --- MOBILE KEYBOARD BLOCKER (ONLY FOR SELECTBOX / DROPDOWNS) ---
@@ -800,12 +894,27 @@ with st.sidebar:
         st.session_state.active_firm = sb_firm
         st.rerun()
 
-# Compact top header badge
+# Miller-style Emerald Header Card (Dynamic per tab)
+if st.session_state.nav_tab == "Home":
+    _hdr_icon, _hdr_title, _hdr_sub = "🏪", "Miller ERP", f"{active_firm} ({f_code})"
+elif st.session_state.nav_tab == "Work":
+    _hdr_icon, _hdr_title, _hdr_sub = "📋", "Services", "Manage all mill operations in one place"
+else:
+    _hdr_icon, _hdr_title, _hdr_sub = "⚙️", "Settings", "Manage your preferences and account"
+
 st.markdown(
     f"""
-    <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:8px 14px; margin-bottom:14px;">
-        <div style="font-size:15px; font-weight:800; color:#064e3b;">🌾 {active_firm} <span style="font-size:12px; color:#6b7280;">({f_code})</span></div>
-        <div style="font-size:12px; font-weight:600; color:#374151;">👤 {st.session_state.user}</div>
+    <div class="miller-header">
+        <div class="miller-header-left">
+            <div class="miller-icon-box">{_hdr_icon}</div>
+            <div>
+                <div class="miller-title">{_hdr_title}</div>
+                <div class="miller-sub">{html.escape(_hdr_sub)}</div>
+            </div>
+        </div>
+        <div style="font-size:11px; background:rgba(255,255,255,0.18); padding:5px 10px; border-radius:20px; font-weight:700;">
+            👤 {html.escape(st.session_state.user.split('(')[0].strip())}
+        </div>
     </div>
     """,
     unsafe_allow_html=True
@@ -1531,32 +1640,111 @@ def render_letterhead_ai(firm_name):
         )
 
 def render_home_dashboard():
-    st.markdown("### 📊 Dashboard Overview")
+    st.markdown(
+        """
+        <div class="season-banner">
+            <div style="background:rgba(255,255,255,0.16); width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px;">🌱</div>
+            <div>
+                <div style="font-size:16px; font-weight:800;">Procurement Season (KMS-26-27)</div>
+                <div style="font-size:12px; opacity:0.9;">Track paddy arrivals, billing & mill progress.</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
     if role == "munim":
         df_l = load_sheet("loading", active_firm)
         ld_bags = 0
         ul_bags = 0
+        ld_wt = 0.0
+        ul_wt = 0.0
         if not df_l.empty and "bags" in df_l.columns and "type" in df_l.columns:
             df_l["bags_n"] = pd.to_numeric(df_l["bags"], errors="coerce").fillna(0)
-            ld_bags = int(df_l[df_l["type"].astype(str).str.contains("Loading", case=False, na=False)]["bags_n"].sum())
-            ul_bags = int(df_l[df_l["type"].astype(str).str.contains("Unloading", case=False, na=False)]["bags_n"].sum())
-        c1, c2 = st.columns(2)
-        c1.metric("⬆️ Loading Bags", f"{ld_bags:,}")
-        c2.metric("⬇️ Unloading Bags", f"{ul_bags:,}")
-        st.info("Neeche **💼 Work** button dabakar Loading, Unloading ya Attendance mein kaam karein.")
+            df_l["wt_n"] = pd.to_numeric(df_l["weight"], errors="coerce").fillna(0.0) if "weight" in df_l.columns else 0.0
+            t_col = df_l["type"].astype(str).str.strip()
+            # EXACT MATCH so "Unloading" is NOT counted in "Loading"
+            ld_df = df_l[t_col == "Loading (लदाई)"]
+            ul_df = df_l[t_col == "Unloading (उतराई)"]
+            ld_bags = int(ld_df["bags_n"].sum())
+            ul_bags = int(ul_df["bags_n"].sum())
+            ld_wt = float(ld_df["wt_n"].sum())
+            ul_wt = float(ul_df["wt_n"].sum())
+
+        st.markdown(
+            f"""
+            <div class="overview-card">
+                <div class="ov-head">
+                    <div class="ov-head-left">
+                        <div class="ov-icon">🚚</div>
+                        <div>
+                            <div class="ov-title">Loading & Unloading Overview</div>
+                            <div class="ov-sub">Live bag & weight status</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-2x2">
+                    <div class="stat-box">
+                        <div class="stat-lbl">Loading Bags (लदाई)</div>
+                        <div class="stat-val">{ld_bags:,}</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-lbl">Unloading Bags (उतराई)</div>
+                        <div class="stat-val-dark">{ul_bags:,}</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-lbl">Loading Weight (Qtl)</div>
+                        <div class="stat-val">{ld_wt:,.1f}</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-lbl">Unloading Weight (Qtl)</div>
+                        <div class="stat-val-amber">{ul_wt:,.1f}</div>
+                    </div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
         return
 
     if role == "labour":
         df_lab = load_sheet("labour", active_firm)
         tot_lab = pd.to_numeric(df_lab["total_amount"], errors="coerce").fillna(0).sum() if (not df_lab.empty and "total_amount" in df_lab.columns) else 0.0
-        st.metric("👷 Total Labour Payable", f"₹{tot_lab:,.2f}")
-        st.info("Neeche **💼 Work** button dabakar Labour entries dekhein.")
+        st.markdown(
+            f"""
+            <div class="overview-card">
+                <div class="ov-head">
+                    <div class="ov-head-left">
+                        <div class="ov-icon">👷</div>
+                        <div>
+                            <div class="ov-title">Labour Overview</div>
+                            <div class="ov-sub">Total payable summary</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-lbl">Total Labour Payable</div>
+                    <div class="stat-val">₹{tot_lab:,.2f}</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
         return
 
     if role == "attendance":
-        st.info("Neeche **💼 Work** button dabakar aaj ki Attendance lagayein.")
+        st.markdown(
+            """
+            <div class="overview-card">
+                <div class="ov-title">🕒 Attendance Portal</div>
+                <div class="ov-sub" style="margin-top:6px;">Tap <b>Services</b> below to mark today's attendance.</div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
         return
 
+    # Owner & Accountant Dashboard (2x2 Grid + Progress Card)
     bills_df = load_sheet(bills_tab)
     pay_df = load_sheet(pay_tab)
     df_l = load_sheet("loading", active_firm)
@@ -1565,49 +1753,119 @@ def render_home_dashboard():
     tot_sale = pd.to_numeric(bills_df["total_amount"], errors="coerce").fillna(0).sum() if (not bills_df.empty and "total_amount" in bills_df.columns) else 0.0
     tot_rec = pd.to_numeric(pay_df["amount"], errors="coerce").fillna(0).sum() if (not pay_df.empty and "amount" in pay_df.columns) else 0.0
     tot_pur = pd.to_numeric(df_p.iloc[:, 11], errors="coerce").fillna(0).sum() if (not df_p.empty and df_p.shape[1] > 11) else 0.0
-    tot_bags = int(pd.to_numeric(df_l["bags"], errors="coerce").fillna(0).sum()) if (not df_l.empty and "bags" in df_l.columns) else 0
+    tot_pending = max(0.0, tot_sale - tot_rec)
 
-    m1, m2 = st.columns(2)
-    m1.metric("💰 Total Sales", f"₹{tot_sale:,.0f}")
-    m2.metric("🧾 Total Purchase", f"₹{tot_pur:,.0f}")
+    ld_bags = ul_bags = 0
+    if not df_l.empty and "bags" in df_l.columns and "type" in df_l.columns:
+        df_l["bags_n"] = pd.to_numeric(df_l["bags"], errors="coerce").fillna(0)
+        t_col = df_l["type"].astype(str).str.strip()
+        ld_bags = int(df_l[t_col == "Loading (लदाई)"]["bags_n"].sum())
+        ul_bags = int(df_l[t_col == "Unloading (उतराई)"]["bags_n"].sum())
 
-    m3, m4 = st.columns(2)
-    m3.metric("⏳ Pending Payment", f"₹{(tot_sale - tot_rec):,.0f}")
-    m4.metric("🚚 Total Bags (L/U)", f"{tot_bags:,}")
+    pct_rec = int(round((tot_rec / tot_sale) * 100)) if tot_sale > 0 else 0
 
-    st.markdown("---")
-    st.caption("⚡ Quick tip: Kaam karne ke liye neeche **💼 Work** dabayein. Firm badalne ya logout ke liye **⚙️ Settings** dabayein.")
-
-def render_settings_page():
-    st.markdown("### ⚙️ Settings")
-    # 1. Person Name
     st.markdown(
         f"""
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; margin-bottom:14px;">
-            <div style="font-size:12px; color:#64748b; font-weight:600;">LOGGED IN AS</div>
-            <div style="font-size:17px; color:#064e3b; font-weight:800; margin-top:2px;">👤 {html.escape(str(st.session_state.user))}</div>
+        <div class="overview-card">
+            <div class="ov-head">
+                <div class="ov-head-left">
+                    <div class="ov-icon">📊</div>
+                    <div>
+                        <div class="ov-title">Mill Financial Overview</div>
+                        <div class="ov-sub">Sales, purchase & payment status</div>
+                    </div>
+                </div>
+            </div>
+            <div class="grid-2x2">
+                <div class="stat-box">
+                    <div class="stat-lbl">Total Sales</div>
+                    <div class="stat-val">₹{tot_sale:,.0f}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-lbl">Total Purchase</div>
+                    <div class="stat-val-dark">₹{tot_pur:,.0f}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-lbl">Pending Payment</div>
+                    <div class="stat-val-amber">₹{tot_pending:,.0f}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-lbl">Received ({pct_rec}%)</div>
+                    <div class="stat-val">₹{tot_rec:,.0f}</div>
+                </div>
+            </div>
+            <div style="margin-top:14px; background:#f8faf9; border:1px solid #e8efec; border-radius:12px; padding:12px;">
+                <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#374151; margin-bottom:6px;">
+                    <span>Collection Progress</span>
+                    <span style="color:#007958;">{pct_rec}% Received</span>
+                </div>
+                <div style="width:100%; height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden;">
+                    <div style="width:{min(100, pct_rec)}%; height:100%; background:#007958; border-radius:99px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="overview-card">
+            <div class="ov-head">
+                <div class="ov-head-left">
+                    <div class="ov-icon">🚚</div>
+                    <div>
+                        <div class="ov-title">Gatepass & Bag Summary</div>
+                        <div class="ov-sub">Loading & unloading totals</div>
+                    </div>
+                </div>
+                <span style="background:#e6f4ef; color:#007958; font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px;">{ld_bags + ul_bags:,} Bags</span>
+            </div>
+            <div class="grid-2x2">
+                <div class="stat-box">
+                    <div class="stat-lbl">Loading Bags (लदाई)</div>
+                    <div class="stat-val">{ld_bags:,}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-lbl">Unloading Bags (उतराई)</div>
+                    <div class="stat-val-dark">{ul_bags:,}</div>
+                </div>
+            </div>
         </div>
         """,
         unsafe_allow_html=True
     )
 
-    # 2. Sync Data
-    if st.button("🔄 Sync Data", use_container_width=True, key="set_sync_btn"):
-        st.cache_data.clear()
-        st.toast("✅ Data synced!", icon="☁️")
-        st.rerun()
+def render_settings_page():
+    # Top Profile Card (Exact Screenshot #3 style)
+    role_badge = str(role).upper()
+    st.markdown(
+        f"""
+        <div class="overview-card" style="padding:18px;">
+            <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+                <div style="background:#007958; color:#ffffff; width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px;">👤</div>
+                <div>
+                    <div style="font-size:17px; font-weight:800; color:#111827;">{html.escape(str(st.session_state.user))}</div>
+                    <span style="background:#e6f4ef; color:#007958; font-size:11px; font-weight:700; padding:2px 10px; border-radius:12px;">{html.escape(role_badge)}</span>
+                </div>
+            </div>
+            <div class="grid-2x2">
+                <div class="stat-box">
+                    <div class="stat-lbl">Active Firm</div>
+                    <div style="font-size:13px; font-weight:800; color:#111827;">{html.escape(active_firm)}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-lbl">Firm Code</div>
+                    <div style="font-size:13px; font-weight:800; color:#007958;">{html.escape(f_code)}</div>
+                </div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
-    # 3. Logout
-    if st.button("🚪 Logout", use_container_width=True, type="primary", key="set_logout_btn"):
-        _s = get_active_sessions()
-        if _s.get(st.session_state.user) == st.session_state.session_token:
-            _s.pop(st.session_state.user, None)
-        get_logout_cooldowns()[st.session_state.user] = time.time() + RELOGIN_COOLDOWN_SECONDS
-        st.session_state.user = None
+    st.markdown("**Account & Sync**")
+    if st.button("🔄 Sync Master Data", use_container_width=True, key="set_sync_btn"):
+        st.cache_data.clear()
+        st.toast("✅ Data synced from Google Sheets!", icon="☁️")
         st.rerun()
 
     if "vivek" in _u:
-        st.markdown("---")
         with st.expander("🔐 User Session & Lock Control (Vivek Sharma Only)", expanded=False):
             all_u_list = list(USERS.keys())
             target_u = st.selectbox("Select Staff to Lock / Unlock", all_u_list, key="owner_lock_sel")
@@ -1627,12 +1885,20 @@ def render_settings_page():
                 active_now = list(get_active_sessions().keys())
                 st.caption(f"**Online Now:** {', '.join(active_now) if active_now else 'None'}")
 
-    st.markdown("---")
     with st.expander("📱 Install Mobile App (Android / iPhone)"):
         st.markdown("""
 * **Android (Chrome):** Upar **3 dots (⋮)** dabayein → **Add to Home screen / Install app** par click karein.
 * **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein → **Add to Home Screen** par click karein.
 """)
+
+    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+    if st.button("🚪 Logout", use_container_width=True, type="primary", key="set_logout_btn"):
+        _s = get_active_sessions()
+        if _s.get(st.session_state.user) == st.session_state.session_token:
+            _s.pop(st.session_state.user, None)
+        get_logout_cooldowns()[st.session_state.user] = time.time() + RELOGIN_COOLDOWN_SECONDS
+        st.session_state.user = None
+        st.rerun()
 
 # ================= ROLE-BASED WORK MENUS =================
 def get_allowed_menus():
@@ -1690,25 +1956,26 @@ else:  # WORK TAB
             return re.sub(r'^[^A-Za-z0-9]+', '', label).strip().lower()
         allowed_menus = sorted(allowed_menus, key=_sort_key)
 
-        if "active_work_menu" not in st.session_state or st.session_state.active_work_menu not in allowed_menus:
-            st.session_state.active_work_menu = allowed_menus[0]
+        if "active_work_menu" not in st.session_state:
+            st.session_state.active_work_menu = None
 
-        st.markdown("#### 💼 Work Modules (A–Z)")
-        btn_cols = st.columns(2)
-        for bi, m_label in enumerate(allowed_menus):
-            with btn_cols[bi % 2]:
-                is_active = (st.session_state.active_work_menu == m_label)
-                if st.button(
-                    m_label,
-                    use_container_width=True,
-                    type="primary" if is_active else "secondary",
-                    key=f"work_btn_{bi}"
-                ):
-                    st.session_state.active_work_menu = m_label
-                    st.rerun()
-
-        st.markdown("---")
-        menu = st.session_state.active_work_menu
+        if st.session_state.active_work_menu is None or st.session_state.active_work_menu not in allowed_menus:
+            # Show Clean Services Card Grid (Exact Screenshot #2 style)
+            st.markdown("#### All Services (A–Z)")
+            grid_cols = st.columns(2)
+            for bi, m_label in enumerate(allowed_menus):
+                with grid_cols[bi % 2]:
+                    with st.container(border=True):
+                        if st.button(m_label, use_container_width=True, key=f"srv_card_{bi}"):
+                            st.session_state.active_work_menu = m_label
+                            st.rerun()
+            st.stop()
+        else:
+            # Dedicated page view with Back button at top
+            if st.button("⬅ Back to Services", key="back_to_services"):
+                st.session_state.active_work_menu = None
+                st.rerun()
+            menu = st.session_state.active_work_menu
 
         if menu == "📋 I-Form / J-Form":
             render_ij_form_portal(active_firm, f_code)
@@ -1831,107 +2098,5 @@ else:  # WORK TAB
             pay_df = load_sheet(pay_tab)
             if not bills_df.empty:
                 bills_df['total_amount'] = pd.to_numeric(bills_df['total_amount'], errors='coerce').fillna(0)
-                sel_p = st.selectbox("Select Party", bills_df['party_name'].unique())
-                pb = bills_df[bills_df['party_name'] == sel_p]
-                pp = pay_df[pay_df['party_name'] == sel_p] if not pay_df.empty else pd.DataFrame()
-                tot_b = pb['total_amount'].sum()
-                tot_p = pd.to_numeric(pp['amount'], errors='coerce').fillna(0).sum() if not pp.empty else 0.0
-                c1, c2, c3 = st.columns(3)
-                c1.metric("Total Billed", f"₹{tot_b:,.2f}")
-                c2.metric("Total Received", f"₹{tot_p:,.2f}")
-                c3.metric("Balance Pending", f"₹{tot_b - tot_p:,.2f}")
-                for idx, row in pb.iterrows():
-                    st.write(f"**{row['inv_no']}** | {row['inv_date']} | Truck: {row['truck_no']} | ₹{row['total_amount']:,.2f}")
-                    sub_t = round(float(row['weight']) * float(row['rate']), 2)
-                    b_data = {'inv_no': row['inv_no'], 'inv_date': row['inv_date'], 'mode': row['mode'], 'party_name': row['party_name'], 'address': row['address'], 'state_code': row['state_code'], 'gstin': row['gstin'], 'station_to': row['station_to'], 'truck_no': row['truck_no'], 'particulars': row['particulars'], 'bags': int(float(row['bags'])), 'weight': float(row['weight']), 'rate': float(row['rate']), 'sub_total': sub_t, 'sgst': 0, 'cgst': 0, 'igst': 0, 'grand_total': row['total_amount'], 'words': amount_in_words(row['total_amount'])}
-                    sale_fname = str(row.iloc[16]).strip() if len(row) > 16 else ""
-                    sale_fpath = os.path.join(SALE_FOLDER, sale_fname)
-                    col1, col2, col3 = st.columns([2, 1, 5])
-                    with col1:
-                        st.download_button(f"📥 Excel {row['inv_no']}", data=generate_shiva_excel(b_data, active_firm), file_name=f"Bill_{str(row['inv_no']).replace('/', '_')}.xlsx", key=f"d_{idx}", type="primary")
-                    with col2:
-                        if sale_fname and sale_fname != "None" and os.path.exists(sale_fpath):
-                            with st.popover("👁️", help="Sale bill photo/PDF dekhein"):
-                                if sale_fname.lower().endswith((".jpg", ".jpeg", ".png")):
-                                    st.image(sale_fpath, caption=sale_fname, use_container_width=True)
-                                with open(sale_fpath, "rb") as sf:
-                                    st.download_button("📥 Open / Download", sf.read(), file_name=sale_fname, key=f"sale_eye_{idx}")
-                    with col3:
-                        if is_owner and st.button(f"🗑️ Delete {row['inv_no']}", key=f"x_{idx}"):
-                            delete_bill_sheet(bills_tab, row['inv_no'])
-                            st.rerun()
-                    st.divider()
-            else:
-                st.info(f"No bills recorded yet in {bills_tab}.")
-
-        elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
-            st.title("📒 Cash Book / Day Book (रोकड़ बही)")
-            HEADERS = ["Date (तारीख)", "Party / Person Name (किस से आए / किसको गए)", "Type (प्रकार)", "Mode (माध्यम / कैसे आए)", "Amount ₹ (कितने आए / गए)", "Running Balance ₹ (शेष राशि)", "Remarks (विवरण / नोट)"]
-            sheet_name = "Day_Book"
-            df = load_sheet(sheet_name)
-            if df.empty or len(df.columns) < 7:
-                df = pd.DataFrame(columns=HEADERS)
-            col_date, col_party, col_type, col_mode, col_amt, col_bal, col_rem = HEADERS
-            last_balance = float(pd.to_numeric(df[col_bal], errors="coerce").dropna().iloc[-1]) if (not df.empty and not pd.to_numeric(df[col_bal], errors="coerce").dropna().empty) else 0.0
-
-            with st.expander("➕ Nayi Entry Jodein / नई एंट्री जोड़ें", expanded=True):
-                with st.form("day_book_form", clear_on_submit=True):
-                    c1, c2 = st.columns(2)
-                    with c1:
-                        entry_date = st.date_input("Date (तारीख)", value=pd.Timestamp.today())
-                        entry_type = st.selectbox("Type (प्रकार)", ["Deposit (जमा)", "Paid (नामे / भुगतान)"])
-                    with c2:
-                        pay_mode = st.selectbox("Mode (माध्यम / कैसे आए)", ["Cash (नकद)", "Bank (बैंक)"])
-                        amount = st.number_input("Amount ₹ (कितने आए / गए)", min_value=0.0, step=100.0, format="%.2f")
-                    party_name = st.text_input("Party / Person Name (किस से आए / किसको गए)")
-                    remarks = st.text_input("Remarks (विवरण / नोट)")
-                    if st.form_submit_button("💾 Save Entry / सेव करें", use_container_width=True):
-                        if amount > 0 and party_name.strip():
-                            new_balance = last_balance + float(amount) if entry_type == "Deposit (जमा)" else last_balance - float(amount)
-                            append_sheet(sheet_name, [str(entry_date), party_name.strip(), entry_type, pay_mode, float(amount), round(new_balance, 2), remarks.strip()])
-                            st.success(f"✅ Entry save ho gayi! Naya Balance: ₹{new_balance:,.2f}")
-                            st.rerun()
-                        else:
-                            st.error("Amount aur Party Name zaroori hain!")
-
-            if not df.empty:
-                df[col_amt] = pd.to_numeric(df[col_amt], errors="coerce").fillna(0.0)
-                df[col_date] = pd.to_datetime(df[col_date], errors="coerce").dt.date
-                df["Signed_Amt"] = df.apply(lambda r: r[col_amt] if r[col_type] == "Deposit (जमा)" else -r[col_amt], axis=1)
-                df[col_bal] = df["Signed_Amt"].cumsum().round(2)
-                st.dataframe(df.drop(columns=["Signed_Amt"]), use_container_width=True, hide_index=True)
-
-        elif menu == "📑 Tally.ERP 9 Data & XML":
-            st.subheader(f"Tally.ERP 9 - {active_firm}")
-            tab_t1, tab_t2 = st.tabs(["Upload Tally.ERP 9 Data (Search Ledger)", "Export Firm Tally.ERP 9 XML"])
-            with tab_t1:
-                t_file = st.file_uploader("Upload Tally.ERP 9 Export (.xlsx / .csv)", type=["xlsx", "xls", "csv"])
-                if t_file:
-                    t_df = pd.read_csv(t_file) if t_file.name.endswith('.csv') else pd.read_excel(t_file)
-                    sq = st.text_input("Search Party / Voucher / Amount:")
-                    st.dataframe(t_df[t_df.astype(str).apply(lambda x: x.str.contains(sq, case=False, na=False)).any(axis=1)] if sq else t_df, use_container_width=True)
-            with tab_t2:
-                bills_df = load_sheet(bills_tab)
-                if not bills_df.empty:
-                    xml = "<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>"
-                    for _, r in bills_df.iterrows():
-                        dt = str(r['inv_date']).replace("-", "")
-                        xml += f"<TALLYMESSAGE><VOUCHER VCHTYPE='Sales' ACTION='Create'><DATE>{dt}</DATE><VOUCHERNUMBER>{r['inv_no']}</VOUCHERNUMBER><PARTYLEDGERNAME>{r['party_name']}</PARTYLEDGERNAME><ALLLEDGERENTRIES.LIST><LEDGERNAME>{r['party_name']}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>-{r['total_amount']}</AMOUNT></ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>Sales Account</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>{r['total_amount']}</AMOUNT></ALLLEDGERENTRIES.LIST></VOUCHER></TALLYMESSAGE>"
-                    xml += "</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>"
-                    st.download_button(f"📥 Download {f_code} Tally XML", data=xml.encode('utf-8'), file_name=f"{f_code}_Tally_ERP9.xml", mime="application/xml", type="primary")
-
-# ================= FIXED BOTTOM NAVIGATION BAR =================
-nav_c1, nav_c2, nav_c3 = st.columns(3)
-with nav_c1:
-    st.markdown('<span id="bottom-nav-anchor"></span>', unsafe_allow_html=True)
-    if st.button("🏠 Home", use_container_width=True, type="primary" if st.session_state.nav_tab == "Home" else "secondary", key="nav_home"):
-        st.session_state.nav_tab = "Home"
-        st.rerun()
-with nav_c2:
-    if st.button("💼 Work", use_container_width=True, type="primary" if st.session_state.nav_tab == "Work" else "secondary", key="nav_work"):
-        st.session_state.nav_tab = "Work"
-        st.rerun()
-with nav_c3:
-    if st.button("⚙️ Settings", use_container_width=True, type="primary" if st.session_state.nav_tab == "Settings" else "secondary", key="nav_settings"):
-        st.session_state.nav_tab = "Settings"
-        st.rerun()
+                sel_p = st.selectbox("Select Party", bills
+Preview shows the beginning of the file. Download it to see the rest.
