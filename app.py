@@ -934,7 +934,17 @@ def render_attendance_portal(firm_name):
     with st.form("attendance_form"):
         c1, c2, c3 = st.columns(3)
         with c1:
-            att_date = st.date_input("Date / तारीख", value=date.today())
+            is_att_owner = str(st.session_state.get("role", "")).strip().lower() == "owner"
+            if is_att_owner:
+                att_date = st.date_input("Date / तारीख", value=date.today())
+            else:
+                att_date = st.date_input(
+                    "Date / तारीख (Locked to Today)",
+                    value=date.today(),
+                    min_value=date.today(),
+                    max_value=date.today(),
+                    disabled=True
+                )
         with c2:
             if "Milk" in entry_type:
                 staff_name = st.text_input("Vendor / दूध वाले का नाम")
