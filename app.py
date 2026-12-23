@@ -261,6 +261,9 @@ st.markdown(
         color: #ffffff !important;
         font-weight: 700 !important;
     }
+    div[data-testid="stPopover"] button[aria-expanded="true"] * {
+        display: none !important;
+    }
     /* 2. Chat Popup Box */
     div[data-testid="stPopoverBody"] {
         width: min(360px, 92vw) !important;
