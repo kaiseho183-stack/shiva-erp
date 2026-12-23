@@ -1333,13 +1333,12 @@ elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
                         },
                         timeout=15
                     )
-                    st.cache_data.clear()
+                                        st.cache_data.clear()
                     st.success(f"✅ Entry ({selected_label}) delete ho gayi!")
                     st.rerun()
-    else:
-        st.info("Abhi koi entry nahi hai. Upar form se pehli entry jodein!")
+        else:
+            st.info("Abhi koi entry nahi hai. Upar form se pehli entry jodein!")
 
-        st.info("Abhi koi entry nahi hai. Upar form se pehli entry jodein!")
     elif menu == "📑 Tally.ERP 9 Data & XML":
 
     st.subheader(f"Tally.ERP 9 — {active_firm}")
