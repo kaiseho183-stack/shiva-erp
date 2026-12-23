@@ -235,6 +235,30 @@ st.markdown("""
         border-right: 2px solid #007958 !important;
         box-shadow: 4px 0 20px rgba(0,0,0,0.14) !important;
     }
+/* Make Left Sidebar Open Button (☰) Clearly Visible */
+    button[data-testid="stSidebarCollapseButton"],
+    button[data-testid="collapsedControl"],
+    [data-testid="stSidebarCollapsedControl"] {
+        position: fixed !important;
+        top: 14px !important;
+        left: 12px !important;
+        z-index: 9999999 !important;
+        background: #007958 !important;
+        color: #ffffff !important;
+        border-radius: 10px !important;
+        width: 40px !important;
+        height: 40px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-shadow: 0 4px 12px rgba(0, 121, 88, 0.35) !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stSidebarCollapsedControl"] svg {
+        fill: #ffffff !important;
+        stroke: #ffffff !important;
+    }
     </style>
 """, unsafe_allow_html=True)
 
