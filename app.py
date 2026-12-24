@@ -282,7 +282,7 @@ st.markdown("""
     /* Fixed Bottom Navigation Bar — Clean & Centered (430px) */
     div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
         position: fixed !important;
-        bottom: 0 !important;
+        bottom: 58px !important;
         left: 0 !important;
         right: 0 !important;
         width: 100% !important;
@@ -290,9 +290,10 @@ st.markdown("""
         margin: 0 auto !important;
         background: #ffffff !important;
         border-top: 1px solid #e5e7eb !important;
-        padding: 8px 10px 14px 10px !important;
+        padding: 8px 10px 10px 10px !important;
         box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06) !important;
-        z-index: 999990 !important;
+        z-index: 9999999 !important;
+        pointer-events: auto !important;
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
