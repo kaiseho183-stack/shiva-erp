@@ -198,20 +198,11 @@ st.markdown("""
         margin-bottom: 8px;
         box-shadow: 0 4px 14px rgba(0, 121, 88, 0.25);
     }
-    .miller-header-left {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
+    .miller-header-left { display: flex; align-items: center; gap: 12px; }
     .miller-icon-box {
         background: rgba(255,255,255,0.18);
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
+        width: 40px; height: 40px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center; font-size: 20px;
     }
     .miller-title { font-size: 19px; font-weight: 800; line-height: 1.15; margin: 0; color: #ffffff; }
     .miller-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; color: #e6f4ef; }
@@ -234,116 +225,63 @@ st.markdown("""
     /* Season Banner */
     .season-banner {
         background: linear-gradient(135deg, #02543e 0%, #007958 100%);
-        color: #ffffff;
-        padding: 14px 16px;
-        border-radius: 16px;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 14px;
+        color: #ffffff; padding: 14px 16px; border-radius: 16px;
+        display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
         box-shadow: 0 6px 18px rgba(2, 84, 62, 0.22);
     }
 
     /* Overview Card & 2x2 Grid */
     .overview-card {
-        background: #ffffff;
-        border: 1px solid #e5ece9;
-        border-radius: 18px;
-        padding: 16px;
-        margin-bottom: 14px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        background: #ffffff; border: 1px solid #e5ece9; border-radius: 18px;
+        padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
     }
     .ov-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .ov-head-left { display: flex; align-items: center; gap: 10px; }
     .ov-icon {
-        background: #e6f4ef;
-        color: #007958;
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
+        background: #e6f4ef; color: #007958; width: 38px; height: 38px;
+        border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px;
     }
     .ov-title { font-size: 16px; font-weight: 800; color: #111827; margin: 0; }
     .ov-sub { font-size: 12px; color: #6b7280; margin: 0; }
     .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat-box {
-        background: #f8faf9;
-        border: 1px solid #e8efec;
-        border-radius: 12px;
-        padding: 12px;
-    }
-    .stat-lbl {
-        font-size: 10px;
-        font-weight: 700;
-        color: #6b7280;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        margin-bottom: 4px;
-    }
+    .stat-box { background: #f8faf9; border: 1px solid #e8efec; border-radius: 12px; padding: 12px; }
+    .stat-lbl { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
     .stat-val { font-size: 18px; font-weight: 800; color: #007958; }
     .stat-val-dark { font-size: 18px; font-weight: 800; color: #111827; }
     .stat-val-amber { font-size: 18px; font-weight: 800; color: #d97706; }
 
     /* Force Light Mode Buttons */
-    .stApp button,
-    div[data-testid="stButton"] button {
-        background-color: #ffffff !important;
-        color: #111827 !important;
-        border: 1.5px solid #e2e8f0 !important;
-        border-radius: 14px !important;
-        font-weight: 700 !important;
+    .stApp button, div[data-testid="stButton"] button {
+        background-color: #ffffff !important; color: #111827 !important;
+        border: 1.5px solid #e2e8f0 !important; border-radius: 14px !important; font-weight: 700 !important;
     }
     .stApp button[kind="primary"],
     div[data-testid="stButton"] button[kind="primary"],
     [data-testid="stForm"] button,
     [data-testid="stForm"] button[type="submit"] {
-        background-color: #007958 !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 12px !important;
-        font-weight: 700 !important;
+        background-color: #007958 !important; color: #ffffff !important;
+        border: none !important; border-radius: 12px !important; font-weight: 700 !important;
     }
 
-    /* Compact EN | हिं Toggle — Perfectly Aligned & Visible on Phone + Laptop */
+    /* Compact EN | हिं Toggle */
     div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) {
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        justify-content: flex-end !important;
-        align-items: center !important;
-        gap: 6px !important;
-        margin-bottom: 6px !important;
+        display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+        justify-content: flex-end !important; align-items: center !important; gap: 6px !important; margin-bottom: 6px !important;
     }
     div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) > div[data-testid="stColumn"] {
-        width: auto !important;
-        min-width: 48px !important;
-        flex: 0 0 auto !important;
-        padding: 0 !important;
+        width: auto !important; min-width: 48px !important; flex: 0 0 auto !important; padding: 0 !important;
     }
     div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) button {
-        height: 32px !important;
-        min-height: 32px !important;
-        width: 50px !important;
-        padding: 0 10px !important;
-        font-size: 12px !important;
-        border-radius: 20px !important;
-        line-height: 1 !important;
+        height: 32px !important; min-height: 32px !important; width: 50px !important;
+        padding: 0 10px !important; font-size: 12px !important; border-radius: 20px !important; line-height: 1 !important;
     }
 
-    /* 2x2 Square Cards inside Services Grid */
+    /* 2x2 Square Cards inside Services Grid (Crisp Mint Green + Dark Border) */
     div[data-testid="stHorizontalBlock"]:has(#srv-grid-anchor) {
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        gap: 10px !important;
+        display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; gap: 10px !important;
     }
     div[data-testid="stHorizontalBlock"]:has(#srv-grid-anchor) > div[data-testid="stColumn"] {
-        flex: 1 1 50% !important;
-        width: 50% !important;
-        min-width: 0 !important;
+        flex: 1 1 50% !important; width: 50% !important; min-width: 0 !important;
     }
     div[data-testid="stHorizontalBlock"]:has(#srv-grid-anchor) button {
         height: 105px !important;
@@ -355,128 +293,57 @@ st.markdown("""
         line-height: 1.25 !important;
         font-size: 13px !important;
         border-radius: 16px !important;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
+        box-shadow: 0 3px 8px rgba(11, 122, 83, 0.14) !important;
         background: #e6f4ee !important;
         border: 1.5px solid #0b7a53 !important;
         color: #064e35 !important;
-        font-weight: 600 !important;
+        font-weight: 700 !important;
     }
 
-    /* Fixed Bottom Navigation Bar — Clean & Centered (430px) */
+    /* Fixed Bottom Navigation Bar */
     div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
-        position: fixed !important;
-        bottom: 58px !important;
-        left: 0 !important;
-        right: 0 !important;
-        width: 100% !important;
-        max-width: 430px !important;
-        margin: 0 auto !important;
-        background: #ffffff !important;
-        border-top: 1px solid #e5e7eb !important;
-        padding: 8px 10px 10px 10px !important;
-        box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06) !important;
-        z-index: 9999999 !important;
-        pointer-events: auto !important;
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 6px !important;
-        border-radius: 16px 16px 0 0 !important;
-    }
-    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) > div[data-testid="stColumn"] {
-        flex: 1 1 33.33% !important;
-        width: 33.33% !important;
-        min-width: 0 !important;
-        padding: 0 !important;
-    }
-    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) button {
-        height: 44px !important;
-        padding: 0 4px !important;
-        font-size: 13px !important;
-        border-radius: 12px !important;
-        white-space: nowrap !important;
-        border: none !important;
-        box-shadow: none !important;
-        pointer-events: auto !important;
-        touch-action: manipulation !important;
-    }
-/* 1. Header ko upar kheenchne ke liye */
-    [data-testid="stAppViewContainer"] > .main,
-    [data-testid="stMainBlockContainer"],
-    .block-container {
-        padding-top: 0rem !important;
-        margin-top: -18px !important;
-    }
-
-    /* 2. Bottom Bar ke neeche 0 aur 0 chhupane ke liye (Solid White Patti) */
-    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
-        position: fixed !important;
-        bottom: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        width: 100% !important;
-        max-width: 430px !important;
-        margin: 0 auto !important;
-        background: #ffffff !important;
-        padding: 10px 10px 68px 10px !important;
-        z-index: 9999999 !important;
-        border-radius: 16px 16px 0 0 !important;
+        position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important;
+        width: 100% !important; max-width: 430px !important; margin: 0 auto !important;
+        background: #ffffff !important; border-top: 1px solid #e5e7eb !important;
+        padding: 10px 10px 68px 10px !important; z-index: 9999999 !important;
+        pointer-events: auto !important; display: flex !important; flex-direction: row !important;
+        flex-wrap: nowrap !important; align-items: center !important; justify-content: space-between !important;
+        gap: 6px !important; border-radius: 16px 16px 0 0 !important;
         box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08) !important;
     }
-/* Home button ko Services & Settings ke exact level mein laana */
     div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) > div[data-testid="stColumn"] {
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: center !important;
-        align-items: stretch !important;
+        flex: 1 1 33.33% !important; width: 33.33% !important; min-width: 0 !important; padding: 0 !important;
+        display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: stretch !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) button {
+        height: 44px !important; padding: 0 4px !important; font-size: 13px !important;
+        border-radius: 12px !important; white-space: nowrap !important; border: none !important;
+        box-shadow: none !important; pointer-events: auto !important; touch-action: manipulation !important;
     }
     div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) div[data-testid="stMarkdownContainer"]:has(#bottom-nav-anchor) {
-        display: none !important;
-        height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-/* --- 1. ALL FORM LABELS & RADIO TEXT: Crisp Dark Black on Light Mode --- */
-    div[data-testid="stWidgetLabel"] label,
-    div[data-testid="stWidgetLabel"] p,
-    div[data-testid="stRadio"] label,
-    div[data-testid="stRadio"] label p,
-    div[data-testid="stRadio"] div[role="radiogroup"] p,
-    div[data-testid="stRadio"] div[role="radiogroup"] span {
-        color: #111827 !important;
-        -webkit-text-fill-color: #111827 !important;
-        opacity: 1 !important;
-        font-weight: 600 !important;
+        display: none !important; height: 0 !important; margin: 0 !important; padding: 0 !important;
     }
 
-    /* --- 2. ALL INPUT BOXES (Text, Number, Date, TextArea): White Background + Black Text --- */
-    div[data-testid="stTextInput"] input,
-    div[data-testid="stNumberInput"] input,
-    div[data-testid="stDateInput"] input,
-    div[data-testid="stTextArea"] textarea,
-    div[data-testid="stTextInput"] > div > div,
-    div[data-testid="stNumberInput"] > div > div,
-    div[data-testid="stDateInput"] > div > div {
-        background-color: #ffffff !important;
-        color: #111827 !important;
-        -webkit-text-fill-color: #111827 !important;
-        border-color: #d1d5db !important;
+    [data-testid="stAppViewContainer"] > .main, [data-testid="stMainBlockContainer"], .block-container {
+        padding-top: 0rem !important; margin-top: -18px !important;
     }
 
-    /* --- 3. DATAFRAME / TABLE TOOLBAR (Eye, Download, Search, Fullscreen) HIDE --- */
-    div[data-testid="stElementToolbar"],
-    [data-testid="stDataFrame"] [data-testid="stElementToolbar"] {
-        display: none !important;
-        visibility: hidden !important;
-    }
-/* Sabhi Form Labels ko Dark Black banana */
+    /* Form Labels & Input Boxes */
+    div[data-testid="stWidgetLabel"] label, div[data-testid="stWidgetLabel"] p,
+    div[data-testid="stRadio"] label, div[data-testid="stRadio"] label p,
+    div[data-testid="stRadio"] div[role="radiogroup"] p, div[data-testid="stRadio"] div[role="radiogroup"] span,
     label, label p, [data-testid="stForm"] label, [data-testid="stForm"] p {
-        color: #111827 !important;
-        -webkit-text-fill-color: #111827 !important;
-        opacity: 1 !important;
-        font-weight: 600 !important;
+        color: #111827 !important; -webkit-text-fill-color: #111827 !important; opacity: 1 !important; font-weight: 600 !important;
+    }
+    div[data-testid="stTextInput"] input, div[data-testid="stNumberInput"] input,
+    div[data-testid="stDateInput"] input, div[data-testid="stTextArea"] textarea,
+    div[data-testid="stTextInput"] > div > div, div[data-testid="stNumberInput"] > div > div,
+    div[data-testid="stDateInput"] > div > div {
+        background-color: #ffffff !important; color: #111827 !important;
+        -webkit-text-fill-color: #111827 !important; border-color: #d1d5db !important;
+    }
+    div[data-testid="stElementToolbar"], [data-testid="stDataFrame"] [data-testid="stElementToolbar"] {
+        display: none !important; visibility: hidden !important;
     }
     </style>
 """, unsafe_allow_html=True)
@@ -605,157 +472,44 @@ if "nav_tab" not in st.session_state:
 
 if "active_firm" not in st.session_state:
     st.session_state.active_firm = list(FIRMS.keys())[0]
-
 # ================= LOGIN PAGE (WITH COMPACT EN | हिं TOGGLE) =================
 if not st.session_state.user:
     st.markdown("""
         <style>
-        /* --- 1. LOGIN CARD: Solid White Box + Dark Text (No Transparent Bug) --- */
-    div[data-testid="stForm"],
-    section[data-testid="stMain"] div[data-testid="stForm"] {
-        background: #ffffff !important;
-        background-color: #ffffff !important;
-        border-radius: 18px !important;
-        padding: 22px 18px !important;
-        border: 1px solid #e5e7eb !important;
-        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25) !important;
-        opacity: 1 !important;
-    }
-    div[data-testid="stForm"] label,
-    div[data-testid="stForm"] label p,
-    div[data-testid="stForm"] p,
-    div[data-testid="stForm"] span {
-        color: #111827 !important;
-        font-weight: 700 !important;
-    }
-
-    /* Install Mobile App Expander: Solid White */
-    div[data-testid="stExpander"] {
-        background: #ffffff !important;
-        background-color: #ffffff !important;
-        border-radius: 14px !important;
-        border: 1px solid #e5e7eb !important;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15) !important;
-        opacity: 1 !important;
-    }
-    div[data-testid="stExpander"] summary,
-    div[data-testid="stExpander"] summary p,
-    div[data-testid="stExpander"] summary span {
-        color: #111827 !important;
-        font-weight: 700 !important;
-    }
-
-    /* --- 2. ALL DROPDOWNS & INPUTS: Solid White + Dark Text --- */
-    div[data-baseweb="select"] > div,
-    div[data-baseweb="select"] span,
-    div[data-baseweb="select"] div,
-    div[data-testid="stTextInput"] input,
-    div[data-testid="stNumberInput"] input,
-    div[data-testid="stDateInput"] input,
-    div[data-testid="stTextArea"] textarea {
-        background-color: #f8fafc !important;
-        color: #111827 !important;
-        -webkit-text-fill-color: #111827 !important;
-    }
-
-    /* --- 3. EN | हिं Toggle: Exact Same Horizontal Line --- */
-    div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) {
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        justify-content: flex-end !important;
-        align-items: center !important;
-        gap: 6px !important;
-        margin: 0 0 8px 0 !important;
-    }
-    div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) > div[data-testid="stColumn"] {
-        width: auto !important;
-        flex: 0 0 auto !important;
-        display: flex !important;
-        align-items: center !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-    div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) button {
-        height: 32px !important;
-        min-height: 32px !important;
-        width: 48px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        font-size: 12px !important;
-        border-radius: 20px !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-    }
-
-    /* --- 4. BOTTOM BAR: Solid White Background Down to Screen Edge (Hides 0, 0) --- */
-    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
-        position: fixed !important;
-        bottom: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        width: 100% !important;
-        max-width: 430px !important;
-        margin: 0 auto !important;
-        background: #ffffff !important;
-        border-top: 1px solid #e5e7eb !important;
-        padding: 10px 10px 66px 10px !important;
-        z-index: 9999999 !important;
-        border-radius: 16px 16px 0 0 !important;
-        box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08) !important;
-    }
-    /* Force Dark Black Text inside Selectbox / Dropdown on iPhone Dark Mode */
-    div[data-baseweb="select"] *,
-    div[data-baseweb="select"] > div,
-    div[data-baseweb="select"] input,
-    div[data-baseweb="select"] span,
-    div[data-testid="stSelectbox"] * {
-        color: #111827 !important;
-        -webkit-text-fill-color: #111827 !important;
-        opacity: 1 !important;
-    }
-    /* Dropdown open hone par list items bhi crisp white + dark text */
-    ul[role="listbox"],
-    ul[role="listbox"] li,
-    ul[role="listbox"] li * {
-        background-color: #ffffff !important;
-        color: #111827 !important;
-        -webkit-text-fill-color: #111827 !important;
-    }
-[data-testid="stMainBlockContainer"], .block-container {
-        padding-top: 0.1rem !important;
-        margin-top: -12px !important;
-    }
-div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) > div[data-testid="stColumn"] {
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: flex-start !important;
-        align-items: stretch !important;
-    }
-    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) [data-testid="stElementContainer"]:has(#bottom-nav-anchor),
-    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) [data-testid="stElementContainer"]:has(.nav-eq-spacer) {
-        height: 0 !important;
-        min-height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        overflow: hidden !important;
-    }
-/* Smooth iPhone-like scrolling & touch */
-    html, body, .stApp, [data-testid="stAppViewContainer"] {
-        scroll-behavior: smooth !important;
-        -webkit-overflow-scrolling: touch !important;
-        overscroll-behavior-y: contain !important;
-    }
-
-    /* Page change par subtle smooth fade (no hard flash) */
-    .block-container {
-   /* Smooth iPhone-like scrolling only (no jumpy animations) */
-    html, body, .stApp, [data-testid="stAppViewContainer"] {
-        scroll-behavior: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-        overscroll-behavior-y: contain !important;
-    }
+        div[data-testid="stForm"],
+        section[data-testid="stMain"] div[data-testid="stForm"] {
+            background: #ffffff !important; background-color: #ffffff !important;
+            border-radius: 18px !important; padding: 22px 18px !important;
+            border: 1px solid #e5e7eb !important; box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25) !important; opacity: 1 !important;
+        }
+        div[data-testid="stForm"] label, div[data-testid="stForm"] label p,
+        div[data-testid="stForm"] p, div[data-testid="stForm"] span {
+            color: #111827 !important; font-weight: 700 !important;
+        }
+        div[data-testid="stExpander"] {
+            background: #ffffff !important; background-color: #ffffff !important;
+            border-radius: 14px !important; border: 1px solid #e5e7eb !important;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15) !important; opacity: 1 !important;
+        }
+        div[data-testid="stExpander"] summary, div[data-testid="stExpander"] summary p,
+        div[data-testid="stExpander"] summary span {
+            color: #111827 !important; font-weight: 700 !important;
+        }
+        div[data-baseweb="select"] > div, div[data-baseweb="select"] span, div[data-baseweb="select"] div,
+        div[data-testid="stTextInput"] input, div[data-testid="stNumberInput"] input,
+        div[data-testid="stDateInput"] input, div[data-testid="stTextArea"] textarea {
+            background-color: #f8fafc !important; color: #111827 !important; -webkit-text-fill-color: #111827 !important;
+        }
+        div[data-baseweb="select"] *, div[data-baseweb="select"] > div, div[data-baseweb="select"] input,
+        div[data-baseweb="select"] span, div[data-testid="stSelectbox"] * {
+            color: #111827 !important; -webkit-text-fill-color: #111827 !important; opacity: 1 !important;
+        }
+        ul[role="listbox"], ul[role="listbox"] li, ul[role="listbox"] li * {
+            background-color: #ffffff !important; color: #111827 !important; -webkit-text-fill-color: #111827 !important;
+        }
+        [data-testid="stMainBlockContainer"], .block-container {
+            padding-top: 0.1rem !important; margin-top: -12px !important;
+        }
         </style>
     """, unsafe_allow_html=True)
 
@@ -772,9 +526,7 @@ div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) > div[data-testid="
             [data-testid="stAppViewContainer"], .stApp {{
                 background: linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.42)),
                             url("data:image/jpeg;base64,{_encoded}") !important;
-                background-size: cover !important;
-                background-position: center !important;
-                background-attachment: fixed !important;
+                background-size: cover !important; background-position: center !important; background-attachment: fixed !important;
             }}
             </style>
             """,
@@ -783,7 +535,6 @@ div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) > div[data-testid="
     except FileNotFoundError:
         pass
 
-    # Ultra-clean EN | हिं pill toggle (works identically on Phone & Laptop)
     _lang_en_active = "background:#007958; color:#ffffff;" if st.session_state.lang == "en" else "background:transparent; color:#111827;"
     _lang_hi_active = "background:#007958; color:#ffffff;" if st.session_state.lang == "hi" else "background:transparent; color:#111827;"
     st.markdown(
@@ -930,38 +681,20 @@ st.markdown(
     """
     <style>
     div[data-testid="stPopover"] {
-        position: fixed !important;
-        bottom: 122px !important;
-        right: 16px !important;
-        left: auto !important;
-        width: auto !important;
-        z-index: 999995 !important;
+        position: fixed !important; bottom: 122px !important; right: 16px !important; left: auto !important;
+        width: auto !important; z-index: 999995 !important;
     }
     div[data-testid="stPopover"] > button {
-        width: 48px !important;
-        height: 48px !important;
-        min-width: 48px !important;
-        max-width: 48px !important;
-        border-radius: 50% !important;
-        padding: 0 !important;
-        background: linear-gradient(135deg, #065f46 0%, #10b981 100%) !important;
-        color: #ffffff !important;
-        font-size: 20px !important;
-        box-shadow: 0 8px 24px rgba(6, 95, 70, 0.45) !important;
-        border: 2.5px solid #ffffff !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
+        width: 48px !important; height: 48px !important; min-width: 48px !important; max-width: 48px !important;
+        border-radius: 50% !important; padding: 0 !important;
+        background: linear-gradient(135deg, #065f46 0%, #10b981 100%) !important; color: #ffffff !important;
+        font-size: 20px !important; box-shadow: 0 8px 24px rgba(6, 95, 70, 0.45) !important;
+        border: 2.5px solid #ffffff !important; display: flex !important; align-items: center !important; justify-content: center !important;
     }
     div[data-testid="stPopover"] button svg { display: none !important; }
     div[data-testid="stPopoverBody"] {
-        width: min(360px, 92vw) !important;
-        max-height: 70vh !important;
-        overflow-y: auto !important;
-        border-radius: 20px !important;
-        padding: 10px 12px !important;
-        background: #ffffff !important;
-        color: #1e293b !important;
+        width: min(360px, 92vw) !important; max-height: 70vh !important; overflow-y: auto !important;
+        border-radius: 20px !important; padding: 10px 12px !important; background: #ffffff !important; color: #1e293b !important;
     }
     </style>
     """,
@@ -1117,7 +850,7 @@ _u = str(st.session_state.get("user", "")).strip().lower()
 _r = str(role).strip().lower()
 is_owner = (_r == "owner") or ("birbal" in _u) or ("vivek" in _u)
 
-# ================= CLEAN TOP HEADER (NO USER NAME, NO 3 DANDAS) =================
+# ================= CLEAN TOP HEADER =================
 if st.session_state.nav_tab == "Home":
     _hdr_icon, _hdr_title, _hdr_sub = "🌾", tr("hdr_home_title"), f"{active_firm} ({f_code})"
 elif st.session_state.nav_tab == "Work":
@@ -1140,7 +873,7 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# ================= INLINE FIRM SWITCHER (REPLACES ☰ SIDEBAR) =================
+# ================= INLINE FIRM SWITCHER =================
 if st.session_state.nav_tab in ["Home", "Work"]:
     st.markdown('<span id="firm-switcher-anchor"></span>', unsafe_allow_html=True)
     cur_idx_f = list(FIRMS.keys()).index(st.session_state.active_firm)
@@ -1148,7 +881,6 @@ if st.session_state.nav_tab in ["Home", "Work"]:
     if new_firm != st.session_state.active_firm:
         st.session_state.active_firm = new_firm
         st.rerun()
-
 # ================= SMART NOTE PARSER FOR LOADING / UNLOADING =================
 def parse_lu_note(note_text):
     txt = str(note_text or "").strip()
@@ -1260,7 +992,8 @@ def render_purchase_portal(firm_name):
                 raw_txt = response.text.strip()
                 if raw_txt.startswith("```"):
                     raw_txt = raw_txt.split("```")[1]
-                    if raw_txt.startswith("json"): raw_txt = raw_txt[4:]
+                    if raw_txt.startswith("json"):
+                        raw_txt = raw_txt[4:]
                 data = json.loads(raw_txt.strip())
                 st.session_state.pur_ai_data = data
                 safe_bill = re.sub(r"[^A-Za-z0-9_-]", "", str(data.get("bill_no", "") or "NOBILL"))
@@ -1315,35 +1048,112 @@ def render_purchase_portal(firm_name):
     if not df_p.empty:
         st.dataframe(df_p, use_container_width=True)
 
+@st.dialog("📷 Loading / Unloading Photo")
+def upload_photo_to_drive(file_bytes, filename, mime_type="image/jpeg"):
+    try:
+        payload = {
+            "action": "upload_photo",
+            "filename": filename,
+            "mime_type": mime_type,
+            "image_base64": base64.b64encode(file_bytes).decode("utf-8")
+        }
+        res = requests.post(SHEET_API_URL, json=payload, timeout=25)
+        data = res.json()
+        if data.get("status") == "ok":
+            return data.get("url", "")
+    except Exception as e:
+        st.warning(f"Drive upload failed: {e}")
+    return ""
+@st.dialog("📷 Photo")
+def show_lu_photo_dialog(photo_val, title_txt):
+    p_str = str(photo_val or "").strip()
+    if p_str.startswith("http"):
+        st.image(p_str, use_container_width=True)
+    elif p_str and os.path.exists(os.path.join("loading_slips", p_str)):
+        st.image(os.path.join("loading_slips", p_str), use_container_width=True)
+    else:
+        st.error("No photo found")
+        
+@st.dialog("⚠️ Entry Confirm Karein")
+def confirm_loading_popup(entry_data):
+    st.markdown("Aage badhne ke liye **Item** aur **Entry Type** dono select karna zaroori hai:")
+    item_options = ["Rice", "Paddy", "Polish", "PDS Rice", "CMR Rice"]
+    raw_item = str(entry_data.get("item", "")).strip()
+    ai_idx = None
+    for idx, opt in enumerate(item_options):
+        if raw_item and raw_item.lower() in opt.lower():
+            ai_idx = idx
+            break
+
+    sel_item = st.selectbox("Item kya hai? *", item_options, index=ai_idx, placeholder="-- Select Item --", key="popup_sel_item")
+    sel_txn = st.radio("Yeh entry kya hai? *", ["PURCHASE", "SALE", "JOB WORK"], index=None, horizontal=True, key="popup_sel_txn")
+
+    if st.button("✅ Confirm & Save Entry", type="primary", use_container_width=True, key="popup_confirm_btn"):
+        if not sel_item:
+            st.error("Pehle Item (Rice / Paddy / Polish) select karein!")
+        elif not sel_txn:
+            st.error("Pehle Entry Type (PURCHASE / SALE / JOB WORK) select karein!")
+        else:
+            full_rem = f"[{sel_txn}] {entry_data['remarks']}".strip()
+            append_sheet("loading", [
+                entry_data["firm"], entry_data["entry_date"], entry_data["user"],
+                entry_data["type"], entry_data["party"], entry_data["truck"],
+                sel_item, entry_data["bags"], entry_data["weight"],
+                full_rem, entry_data.get("photo", "")
+            ])
+            st.session_state.lu_ai_data = {}
+            st.session_state.lu_photo_name = ""
+            st.session_state.pop("pending_loading_entry", None)
+            st.success(f"✅ Saved: {sel_item} ({sel_txn})!")
+            st.rerun()
+
 def render_munim_portal(firm_name, fixed_mode=None):
     st.subheader(f"{'⬆️' if fixed_mode=='Loading (लदाई)' else '⬇️'} {firm_name} — {fixed_mode or 'Loading / Unloading'}")
     SLIP_FOLDER = "loading_slips"
     os.makedirs(SLIP_FOLDER, exist_ok=True)
     if "lu_ai_data" not in st.session_state:
         st.session_state.lu_ai_data = {}
+    if "lu_photo_name" not in st.session_state:
+        st.session_state.lu_photo_name = ""
     k_sfx = "ld" if fixed_mode == "Loading (लदाई)" else ("ul" if fixed_mode == "Unloading (उतराई)" else "all")
-
-    
 
     with st.expander("📸 AI Photo Read (Auto-Fill)", expanded=False):
         uploaded_slip = st.file_uploader("Upload parchi / builty", type=["jpg", "jpeg", "png"], key=f"lu_slip_{k_sfx}")
-        if uploaded_slip is not None and st.button("🤖 AI Read Photo", type="primary", key=f"lu_scan_{k_sfx}"):
-            with st.spinner("Reading..."):
-                try:
-                    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-                    prompt = """Return ONLY valid JSON: {"date":"","type":"","party_name":"","truck_no":"","item":"","bags":"","weight":"","remarks":""} Date YYYY-MM-DD."""
-                    response = client.models.generate_content(
-                        model="gemini-3.5-flash-lite",
-                        contents=[prompt, types.Part.from_bytes(data=uploaded_slip.getvalue(), mime_type=uploaded_slip.type or "image/jpeg")]
+        if uploaded_slip is not None:
+            safe_fname = f"{k_sfx}_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{re.sub(r'[^A-Za-z0-9._-]', '', uploaded_slip.name)}"
+        if uploaded_slip is not None:
+            safe_fname = f"{k_sfx}_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{re.sub(r'[^A-Za-z0-9._-]', '', uploaded_slip.name)}"
+            if st.session_state.get("last_uploaded_key") != safe_fname:
+                with st.spinner("Photo Google Drive par safe ho rahi hai..."):
+                    drive_url = upload_photo_to_drive(
+                        uploaded_slip.getvalue(),
+                        safe_fname,
+                        uploaded_slip.type or "image/jpeg"
                     )
-                    raw = response.text.strip()
-                    if raw.startswith("```"):
-                        raw = raw.split("```")[1]
-                        if raw.startswith("json"): raw = raw[4:]
-                    st.session_state.lu_ai_data = json.loads(raw.strip())
-                    st.success("✅ Read complete!")
-                except Exception as e:
-                    st.error(f"Photo read error: {e}")
+                    if drive_url:
+                        st.session_state.lu_photo_name = drive_url
+                        st.session_state.last_uploaded_key = safe_fname
+                        st.success("☁️ Photo Google Drive par permanently save ho gayi!")
+            st.session_state.lu_photo_name = safe_fname
+
+            if st.button("🤖 AI Read Photo", type="primary", key=f"lu_scan_{k_sfx}"):
+                with st.spinner("Reading..."):
+                    try:
+                        client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+                        prompt = """Return ONLY valid JSON: {"date":"","type":"","party_name":"","truck_no":"","item":"","bags":"","weight":"","remarks":""} Date YYYY-MM-DD."""
+                        response = client.models.generate_content(
+                            model="gemini-3.5-flash-lite",
+                            contents=[prompt, types.Part.from_bytes(data=uploaded_slip.getvalue(), mime_type=uploaded_slip.type or "image/jpeg")]
+                        )
+                        raw = response.text.strip()
+                        if raw.startswith("```"):
+                            raw = raw.split("```")[1]
+                            if raw.startswith("json"):
+                                raw = raw[4:]
+                        st.session_state.lu_ai_data = json.loads(raw.strip())
+                        st.success("✅ Read complete!")
+                    except Exception as e:
+                        st.error(f"Photo read error: {e}")
 
     d = st.session_state.lu_ai_data
     ai_date = date.today()
@@ -1376,85 +1186,59 @@ def render_munim_portal(firm_name, fixed_mode=None):
         if st.form_submit_button("💾 Save Entry", type="primary", use_container_width=True):
             if m_party and m_bags > 0:
                 st.session_state["pending_loading_entry"] = {
-                    "firm": firm_name,
-                    "entry_date": str(m_date),
-                    "user": st.session_state.user,
-                    "type": m_type,
-                    "party": m_party.upper(),
-                    "truck": m_truck.upper(),
-                    "item": m_item,
-                    "bags": m_bags,
-                    "weight": m_wt,
-                    "remarks": m_rem,
-                    "photo": ""
+                    "firm": firm_name, "entry_date": str(m_date), "user": st.session_state.user,
+                    "type": m_type, "party": m_party.upper(), "truck": m_truck.upper(),
+                    "item": m_item, "bags": m_bags, "weight": m_wt, "remarks": m_rem,
+                    "photo": st.session_state.get("lu_photo_name", "")
                 }
                 st.session_state["show_lu_popup"] = True
             else:
                 st.warning("Party Name & Bags > 0 required.")
+
     if st.session_state.get("show_lu_popup") and st.session_state.get("pending_loading_entry"):
         st.session_state["show_lu_popup"] = False
         confirm_loading_popup(st.session_state["pending_loading_entry"])
 
-        df_l = load_sheet("loading", firm_name)
+    st.markdown("---")
+    st.markdown(f"#### 📋 Recent {fixed_mode or 'Loading / Unloading'} Entries")
+    df_l = load_sheet("loading", firm_name)
+    if not df_l.empty:
         if fixed_mode and "type" in df_l.columns:
             t_col = df_l["type"].astype(str).str.lower()
             if "unload" in fixed_mode.lower():
                 df_l = df_l[t_col.str.contains("unload|utrai|उतर|उत्त", na=False)].copy()
             else:
                 df_l = df_l[t_col.str.contains("load|ladai|लदा", na=False) & (~t_col.str.contains("unload|utrai|उतर|उत्त", na=False))].copy()
-        st.dataframe(df_l.tail(25).iloc[::-1], use_container_width=True)
-@st.dialog("⚠️ Entry Confirm Karein")
-def confirm_loading_popup(entry_data):
-    st.markdown("Aage badhne ke liye **Item** aur **Entry Type** dono select karna zaroori hai:")
 
-    item_options = ["Rice", "Paddy", "Polish", "PDS Rice", "CMR Rice"]
-    raw_item = str(entry_data.get("item", "")).strip()
-    ai_idx = None
-    for idx, opt in enumerate(item_options):
-        if raw_item and raw_item.lower() in opt.lower():
-            ai_idx = idx
-            break
+        recent_df = df_l.tail(25).iloc[::-1].reset_index(drop=True)
+        for idx, row in recent_df.iterrows():
+            r_date = row.get("date", row.iloc[1] if len(row) > 1 else "")
+            r_party = row.get("party_name", row.iloc[4] if len(row) > 4 else "")
+            r_truck = row.get("truck_no", row.iloc[5] if len(row) > 5 else "")
+            r_item = row.get("item", row.iloc[6] if len(row) > 6 else "")
+            r_bags = row.get("bags", row.iloc[7] if len(row) > 7 else 0)
+            r_wt = row.get("weight", row.iloc[8] if len(row) > 8 else 0)
+            r_rem = row.get("remarks", row.iloc[9] if len(row) > 9 else "")
+            r_photo = row.get("photo", row.iloc[10] if len(row) > 10 else "")
 
-    sel_item = st.selectbox(
-        "Item kya hai? *",
-        item_options,
-        index=ai_idx,
-        placeholder="-- Select Item --",
-        key="popup_sel_item"
-    )
+            c_info, c_eye = st.columns([5, 1])
+            with c_info:
+                st.markdown(
+                    f"""
+                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; margin-bottom:6px;">
+                        <div style="font-size:13px; font-weight:800; color:#0f172a;">{html.escape(str(r_party))} — {html.escape(str(r_bags))} Bags</div>
+                        <div style="font-size:11px; color:#475569;">📅 {html.escape(str(r_date))} | 🚛 {html.escape(str(r_truck))} | 🌾 {html.escape(str(r_item))} ({html.escape(str(r_wt))} Qtl)</div>
+                        <div style="font-size:11px; color:#007958;">{html.escape(str(r_rem))}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+            with c_eye:
+                if st.button("👁️", key=f"eye_{k_sfx}_{idx}", help="View Photo", use_container_width=True):
+                    show_lu_photo_dialog(r_photo, f"{r_party} — {r_date} ({r_bags} Bags)")
+    else:
+        st.info("Abhi koi entry nahi mili.")
 
-    sel_txn = st.radio(
-        "Yeh entry kya hai? *",
-        ["PURCHASE", "SALE", "JOB WORK"],
-        index=None,
-        horizontal=True,
-        key="popup_sel_txn"
-    )
-
-    if st.button("✅ Confirm & Save Entry", type="primary", use_container_width=True, key="popup_confirm_btn"):
-        if not sel_item:
-            st.error("Pehle Item (Rice / Paddy / Polish) select karein!")
-        elif not sel_txn:
-            st.error("Pehle Entry Type (PURCHASE / SALE / JOB WORK) select karein!")
-        else:
-            full_rem = f"[{sel_txn}] {entry_data['remarks']}".strip()
-            append_sheet("loading", [
-                entry_data["firm"],
-                entry_data["entry_date"],
-                entry_data["user"],
-                entry_data["type"],
-                entry_data["party"],
-                entry_data["truck"],
-                sel_item,
-                entry_data["bags"],
-                entry_data["weight"],
-                full_rem,
-                entry_data.get("photo", "")
-            ])
-            st.session_state.lu_ai_data = {}
-            st.session_state.pop("pending_loading_entry", None)
-            st.success(f"✅ Saved: {sel_item} ({sel_txn})!")
-            st.rerun()
 def render_labour_portal(firm_name):
     st.subheader(f"👷 {firm_name} — Labour & Thekedar Hisab")
     df_lab = load_sheet("labour", firm_name)
@@ -1515,40 +1299,191 @@ def render_attendance_portal(firm_name):
 
 def render_letterhead_ai(firm_name):
     st.subheader(f"📝 {firm_name} — AI Letter Pad")
-    f = FIRMS[firm_name]
-    typed_msg = st.text_area("Write rough points:", height=90)
+
+    # SA (Shiva Agro) Mandi selector — Owner se poochhegi
+    sa_mandi = "Lukhi Mandi"
+    if firm_name == "SHIVA AGRO":
+        sa_mandi = st.radio(
+            "📍 Kis Mandi ka letter pad banana hai?",
+            ["Lukhi Mandi", "Pipli Mandi"],
+            horizontal=True,
+            key="sa_mandi_choice"
+        )
+
+    # Exact Original Letterhead Details
+    if firm_name == "SHIVA ENTERPRISES":
+        lh_pan = "PAN:- ARCPS1616F"
+        lh_gst = "GSTIN:- 06ARCPS1616F2Z1"
+        lh_title = "Shiva Enterprises"
+        lh_addr = "Ladwa Road, Village. Sirsma, Distt. Kurukshetra"
+        lh_contact = "Email: birbalsharmabs456@gmail.com   |   Mob. 94160-35837"
+        lh_sign = "For Shiva Enterprises"
+        lh_code = "SE"
+    elif firm_name == "SHIVA AGRO":
+        lh_pan = "PAN:- MYAPS4685M"
+        lh_gst = ""
+        lh_title = "Shiva Agro"
+        if sa_mandi == "Pipli Mandi":
+            lh_addr = "Anaj Mandi, Pipli (Kurukshetra)"
+            lh_contact = "Email: birbalsharmabs456@gmail.com   |   Mobile No. 70157-39095"
+            lh_code = "SA_Pipli"
+        else:
+            lh_addr = "Anaj Mandi, Lukhi (Kurukshetra)"
+            lh_contact = "Email: birbalsharmabs456@gmail.com   |   Mob. 70157-39095, 94160-35837"
+            lh_code = "SA_Lukhi"
+        lh_sign = "For Shiva Agro"
+    else:
+        lh_pan = "PAN:- AQPPS9253C"
+        lh_gst = ""
+        lh_title = "Radhey Agro Industries"
+        lh_addr = "Ladwa Road Vill. Mathana, Distt Kurukshetra"
+        lh_contact = "Email: birbalsharmabs456@gmail.com   |   Mob. 70157-39095, 94160-35837"
+        lh_sign = "For Radhey Agro Industries"
+        lh_code = "RAI"
+
+    # In-App Voice Mic Input
+    st.markdown("**🎤 Voice se bol kar letter banayein:**")
+    audio_val = st.audio_input("Mic button daba kar bolein", key=f"lh_mic_{lh_code}")
+    typed_msg = st.text_area("Ya rough points type karein:", height=95, key="lh_rough_txt")
+
+    c_l1, c_l2 = st.columns(2)
+    with c_l1:
+        ref_no = st.text_input("Ref. No.", value="", placeholder="e.g. 2026/01")
+    with c_l2:
+        letter_date = st.date_input("Date", value=date.today())
+
     letter_lang = st.radio("Language:", ["English (Formal)", "Hindi (औपचारिक)"], horizontal=True)
-    if st.button("🤖 Generate Letter", type="primary"):
-        if typed_msg.strip():
-            client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-            resp = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
-                contents=f"Write a clean formal official letter for {firm_name} ({f['addr']}) in {letter_lang}. Date: {date.today().strftime('%d/%m/%Y')}. Points: {typed_msg}"
-            )
-            st.session_state["draft_letter"] = resp.text.strip()
+
+    if st.button("🤖 Generate Letter", type="primary", use_container_width=True):
+        if audio_val is not None or typed_msg.strip():
+            with st.spinner("AI letter draft kar raha hai..."):
+                try:
+                    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+                    contents = []
+                    prompt = (
+                        f"Write a clean, formal official business letter body ONLY (no top letterhead address, no extra commentary) "
+                        f"for {lh_title} ({lh_addr}) in {letter_lang}. "
+                        "Do NOT include Ref No or Date at the top of the letter body. Start directly with 'To,'. "
+                        f"Write a clean, formal official business letter body ONLY (no top letterhead address, no extra commentary) "
+                        f"Ref No: {ref_no or 'N/A'}, Date: {letter_date.strftime('%d/%m/%Y')}. "
+                        f"Use the following instructions/points: {typed_msg}"
+                    )
+                    contents.append(prompt)
+                    if audio_val is not None:
+                        contents.append(types.Part.from_bytes(data=audio_val.getvalue(), mime_type="audio/wav"))
+                    resp = client.models.generate_content(model="gemini-3.5-flash-lite", contents=contents)
+                    st.session_state["draft_letter"] = resp.text.strip()
+                    st.success("✅ Letter ready!")
+                except Exception as e:
+                    st.error(f"AI Error: {e}")
+        else:
+            st.warning("⚠️ Pehle mic se bolein ya rough points likhein!")
+
     if st.session_state.get("draft_letter"):
-        edited = st.text_area("Edit Letter:", value=st.session_state["draft_letter"], height=260)
+        edited = st.text_area("Edit Letter Body:", value=st.session_state["draft_letter"], height=260, key="lh_edit_area")
+
+        # --- CLEAN MARKDOWN STARS (**...**) ---
+        from pypdf import PdfReader, PdfWriter
+        lh_files = {
+            "SE": "lh_se.pdf",
+            "SA_Lukhi": "lh_sa_lukhi.pdf",
+            "SA_Pipli": "lh_sa_pipli.pdf",
+            "RAI": "lh_rai.pdf"
+        }
+        tpl_path = lh_files.get(lh_code, "")
+        use_tpl = bool(tpl_path and os.path.exists(tpl_path))
+
         buf = io.BytesIO()
         c = canvas.Canvas(buf, pagesize=A4)
         w, h = A4
-        c.setFont("Helvetica-Bold", 16)
-        c.drawCentredString(w / 2, h - 55, firm_name)
-        c.setFont("Helvetica", 9.5)
-        c.drawCentredString(w / 2, h - 72, f["addr"])
-        c.line(35, h - 84, w - 35, h - 84)
-        c.setFont("Helvetica", 10.5)
-        y = h - 110
-        for para in edited.split("\n"):
-            for line in simpleSplit(para, "Helvetica", 10.5, w - 80):
-                if y < 60:
-                    c.showPage()
-                    y = h - 60
-                c.drawString(40, y, line)
-                y -= 15
-        c.save()
-        st.download_button("📥 Download PDF", data=buf.getvalue(), file_name=f"{f['code']}_Letter.pdf", mime="application/pdf", type="primary")
 
-# ================= HOME DASHBOARD (FLEXIBLE PARSING FOR 332 BAGS!) =================
+        if not use_tpl:
+            # Fallback if PDF template not uploaded yet
+            c.setStrokeColorRGB(0.15, 0.15, 0.15)
+            c.setLineWidth(1)
+            c.rect(24, 24, w - 48, h - 48)
+            c.setFont("Helvetica-Bold", 9)
+            c.drawString(40, h - 46, lh_pan)
+            if lh_gst:
+                c.drawRightString(w - 40, h - 46, lh_gst)
+            c.setFillColorRGB(0.0, 0.35, 0.25)
+            c.setFont("Helvetica-Bold", 20)
+            c.drawCentredString(w / 2, h - 72, lh_title.upper())
+            c.setFillColorRGB(0.1, 0.1, 0.1)
+            c.setFont("Helvetica-Bold", 10.5)
+            c.drawCentredString(w / 2, h - 89, lh_addr)
+            c.setFont("Helvetica", 9.5)
+            c.drawCentredString(w / 2, h - 104, lh_contact)
+            c.setLineWidth(1.5)
+            c.line(32, h - 114, w - 32, h - 114)
+
+        # Ref No & Date row (aligned for original letterhead)
+        c.setFillColorRGB(0.05, 0.05, 0.05)
+        c.setFont("Helvetica-Bold", 10)
+        y_ref = h - 195 if use_tpl else h - 136
+        if not use_tpl:
+            if ref_no:
+                c.drawString(40, y_ref, f"{ref_no}")
+            c.drawRightString(w - 45, y_ref, f"{letter_date.strftime('%d/%m/%Y')}")
+        y = y_ref - 8
+        # Sirf Date — black line ke neeche right side mein clean gap ke saath
+        c.setFillColorRGB(0.05, 0.05, 0.05)
+        c.setFont("Helvetica-Bold", 10)
+        y_date = h - 242 if use_tpl else h - 136
+        c.drawRightString(w - 45, y_date, f"Date: {letter_date.strftime('%d/%m/%Y')}")
+        y = y_date - 20
+        for para in edited.split("\n"):
+            p_txt = para.strip()
+            if not p_txt:
+                y -= 8
+                continue
+            is_bold = p_txt.startswith("**") and p_txt.endswith("**") or p_txt.lower().startswith("subject:")
+            clean_p = p_txt.replace("**", "").strip()
+            f_name = "Helvetica-Bold" if is_bold else "Helvetica"
+            c.setFont(f_name, 10.5)
+            for line in simpleSplit(clean_p, f_name, 10.5, w - 90):
+                if y < 95:
+                    c.showPage()
+                    c.setFont(f_name, 10.5)
+                    y = h - 60
+                c.drawString(45, y, line)
+                y -= 15
+
+        # Signature Block
+        y_sig = min(y - 32, 115)
+        c.setFont("Helvetica-Bold", 10.5)
+        c.drawRightString(w - 48, y_sig, lh_sign)
+        c.setFont("Helvetica", 9.5)
+        c.drawRightString(w - 48, y_sig - 30, "(Prop. / Authorised Signatory)")
+        c.save()
+
+        # Merge text layer ON TOP of your exact original letterhead PDF
+        if use_tpl:
+            base_pdf = PdfReader(tpl_path)
+            overlay_pdf = PdfReader(io.BytesIO(buf.getvalue()))
+            writer = PdfWriter()
+            writer.add_page(base_pdf.pages[0])
+            writer.pages[0].merge_page(overlay_pdf.pages[0])
+            for i in range(1, len(overlay_pdf.pages)):
+                writer.add_page(overlay_pdf.pages[i])
+            final_buf = io.BytesIO()
+            writer.write(final_buf)
+            pdf_out = final_buf.getvalue()
+            final_buf = io.BytesIO()
+            writer.write(final_buf)
+            pdf_out = final_buf.getvalue()
+        else:
+            pdf_out = buf.getvalue()
+        st.download_button(
+            f"📥 Download {lh_code} Letterhead PDF",
+            data=pdf_out,
+            file_name=f"{lh_code}_Letter_{letter_date.strftime('%Y%m%d')}.pdf",
+            mime="application/pdf",
+            type="primary",
+            use_container_width=True
+        )
+
+# ================= HOME DASHBOARD =================
 def render_home_dashboard():
     st.markdown(
         f"""
@@ -1701,7 +1636,6 @@ def render_settings_page():
         unsafe_allow_html=True
     )
 
-    # Language switch inside Settings too
     lc1, lc2 = st.columns(2)
     with lc1:
         if st.button("English", use_container_width=True, type="primary" if st.session_state.lang == "en" else "secondary", key="set_lang_en"):
@@ -1787,11 +1721,13 @@ else:
             st.session_state.active_work_menu = None
         if "active_srv_cat" not in st.session_state:
             st.session_state.active_srv_cat = None
+
         def _set_cat(c):
             st.session_state.active_srv_cat = c
 
         def _set_menu(m):
             st.session_state.active_work_menu = m
+
         if st.session_state.active_work_menu is None or st.session_state.active_work_menu not in allowed_menus:
             _acc_items = [m for m in allowed_menus if any(k in m for k in ["Invoice", "Purchase", "Banking", "Ledger", "CMR", "Day Book", "Tally", "I-Form", "AI Letter"])]
             _lu_items = [m for m in allowed_menus if any(k in m for k in ["Loading", "Unloading"])]
@@ -1956,7 +1892,7 @@ else:
                     xml += "</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>"
                     st.download_button(f"📥 Download {f_code} Tally XML", data=xml.encode('utf-8'), file_name=f"{f_code}_Tally_ERP9.xml", mime="application/xml", type="primary")
 
-# ================= SINGLE FIXED BOTTOM NAVIGATION BAR (NO DOUBLE RERUN) =================
+# ================= SINGLE FIXED BOTTOM NAVIGATION BAR =================
 def _go_tab(tab_name):
     st.session_state.nav_tab = tab_name
     if tab_name == "Work":
@@ -1973,4 +1909,3 @@ with nav_c2:
 with nav_c3:
     st.button(tr("nav_set"), use_container_width=True, type="primary" if st.session_state.nav_tab == "Settings" else "secondary", key="nav_settings", on_click=_go_tab, args=("Settings",))
     st.markdown('<span class="nav-eq-spacer"></span>', unsafe_allow_html=True)
-        
