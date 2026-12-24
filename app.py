@@ -620,6 +620,24 @@ if not st.session_state.user:
         border-radius: 16px 16px 0 0 !important;
         box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08) !important;
     }
+    /* Force Dark Black Text inside Selectbox / Dropdown on iPhone Dark Mode */
+    div[data-baseweb="select"] *,
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="select"] input,
+    div[data-baseweb="select"] span,
+    div[data-testid="stSelectbox"] * {
+        color: #111827 !important;
+        -webkit-text-fill-color: #111827 !important;
+        opacity: 1 !important;
+    }
+    /* Dropdown open hone par list items bhi crisp white + dark text */
+    ul[role="listbox"],
+    ul[role="listbox"] li,
+    ul[role="listbox"] li * {
+        background-color: #ffffff !important;
+        color: #111827 !important;
+        -webkit-text-fill-color: #111827 !important;
+    }
         </style>
     """, unsafe_allow_html=True)
 
