@@ -1963,12 +1963,13 @@ else:
                     c2.metric("Received", f"₹{tot_p:,.0f}")
                     c3.metric("Balance", f"₹{tot_b - tot_p:,.0f}")
                     st.dataframe(pb, use_container_width=True)
-                elif "Cash Book" in str(menu) or "Day Book" in str(menu):
-                    st.subheader("📒 Cash Book / Day Book")
-                    df = load_sheet("Day_Book")
-                    if df.empty or len(df.columns) < 7:
-                        df = pd.DataFrame(columns=HEADERS)
-                    else:
+    st.write("DEBUG MENU:", menu)
+    if "Cash Book" in str(menu) or "Day Book" in str(menu):
+        st.subheader("📒 Cash Book / Day Book")
+        df = load_sheet("Day_Book")
+        if df.empty or len(df.columns) < 7:
+            df = pd.DataFrame(columns=HEADERS)
+        else:
                         bal = 0.0
                         new_bals = []
                         for _, row in df.iterrows():
