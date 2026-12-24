@@ -302,18 +302,27 @@ st.markdown("""
         font-weight: 700 !important;
     }
 
-    /* Compact EN | हिं Toggle on Login */
+    /* Compact EN | हिं Toggle — Perfectly Aligned & Visible on Phone + Laptop */
     div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) {
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
-        gap: 4px !important;
-        margin-bottom: 4px !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        gap: 6px !important;
+        margin-bottom: 6px !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) > div[data-testid="stColumn"] {
+        width: auto !important;
+        min-width: 48px !important;
+        flex: 0 0 auto !important;
+        padding: 0 !important;
     }
     div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) button {
-        height: 30px !important;
-        min-height: 30px !important;
-        padding: 0 8px !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        width: 50px !important;
+        padding: 0 10px !important;
         font-size: 12px !important;
         border-radius: 20px !important;
         line-height: 1 !important;
