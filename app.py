@@ -1916,7 +1916,7 @@ else:
                 for i in range(0, len(cats), 2):
                     cols = st.columns(2)
                     for i in range(0, len(cats), 2):
-                    cols = st.columns(2)
+                        cols = st.columns(2)
                     for j in range(2):
                         if i + j < len(cats):
                             c_key, c_lbl = cats[i + j]
