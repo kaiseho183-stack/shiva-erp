@@ -836,7 +836,7 @@ with st.popover("💬", help="AI Help Assistant"):
         elif getattr(user_input, "text", None):
             ask_erp_ai(user_input.text)
             st.rerun()
-@st.cache_data(ttl=60, show_spinner=False)
+@st.cache_data(ttl=600, show_spinner=False)
 def load_sheet(sheet_name, firm_filter=None):
     try:
         res = requests.get(SHEET_API_URL, params={"action": "read", "sheet": sheet_name}, timeout=15)
