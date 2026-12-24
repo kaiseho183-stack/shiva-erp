@@ -1426,12 +1426,12 @@ def render_letterhead_ai(firm_name):
                 c.drawString(40, y_ref, f"{ref_no}")
             c.drawRightString(w - 45, y_ref, f"{letter_date.strftime('%d/%m/%Y')}")
         y = y_ref - 8
-        # Sirf Date — black line ke neeche right side mein clean
+        # Sirf Date — black line ke neeche right side mein clean gap ke saath
         c.setFillColorRGB(0.05, 0.05, 0.05)
         c.setFont("Helvetica-Bold", 10)
-        y_date = h - 195 if use_tpl else h - 136
+        y_date = h - 220 if use_tpl else h - 136
         c.drawRightString(w - 45, y_date, f"Date: {letter_date.strftime('%d/%m/%Y')}")
-        y = y_date - 18
+        y = y_date - 20
         for para in edited.split("\n"):
             p_txt = para.strip()
             if not p_txt:
