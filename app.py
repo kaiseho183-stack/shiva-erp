@@ -1786,7 +1786,7 @@ def render_home_dashboard():
                 </div>
                 <span style="background:#e6f4ef; color:#007958; font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px;">{total_all_bags:,} Bags</span>
             </div>
-            <div class="grid-2x2">
+            
                 <div class="grid-2x2">
                 <div class="stat-box"><div class="stat-lbl">RICE RECEIVED (IN)</div><div class="stat-val">{rice_rec:,}</div></div>
                 <div class="stat-box"><div class="stat-lbl">RICE DISPATCHED (OUT)</div><div class="stat-val-dark">{rice_disp:,}</div></div>
