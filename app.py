@@ -1384,10 +1384,9 @@ def render_munim_portal(firm_name, fixed_mode=None):
                     "remarks": m_rem,
                     "photo": ""
                 }
-                confirm_loading_popup(st.session_state["pending_loading_entry"])
+                st.session_state["show_lu_popup"] = True
             else:
                 st.warning("Party Name & Bags > 0 required.")
-
     df_l = load_sheet("loading", firm_name)
     if not df_l.empty:
         if fixed_mode and "type" in df_l.columns:
