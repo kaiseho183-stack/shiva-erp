@@ -421,6 +421,19 @@ st.markdown("""
         border-radius: 16px 16px 0 0 !important;
         box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08) !important;
     }
+/* Home button ko Services & Settings ke exact level mein laana */
+    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) > div[data-testid="stColumn"] {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: stretch !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) div[data-testid="stMarkdownContainer"]:has(#bottom-nav-anchor) {
+        display: none !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
     </style>
 """, unsafe_allow_html=True)
 
