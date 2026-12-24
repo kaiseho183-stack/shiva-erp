@@ -1794,39 +1794,39 @@ else:
             _oth_items = [m for m in allowed_menus if m not in _acc_items and m not in _lu_items]
 
         if st.session_state.active_srv_cat is None:
-            cats = []
-            if _acc_items: cats.append(("Accounts", tr("cat_acc")))
-            if _lu_items: cats.append(("Loading", tr("cat_lu")))
-            if _oth_items: cats.append(("Staff", tr("cat_oth")))
+                cats = []
+                if _acc_items: cats.append(("Accounts", tr("cat_acc")))
+                if _lu_items: cats.append(("Loading", tr("cat_lu")))
+                if _oth_items: cats.append(("Staff", tr("cat_oth")))
 
-            for i in range(0, len(cats), 2):
-                cols = st.columns(2)
-                for j in range(2):
-                    if i + j < len(cats):
-                        c_key, c_lbl = cats[i + j]
-                        with cols[j]:
-                            st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
-                            st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}", on_click=_set_cat, args=(c_key,))
-        else:
-            st.button(tr("back_srv"), key="back_to_cats_2", on_click=_set_cat, args=(None,))
-            if st.session_state.active_srv_cat == "Accounts":
-                st.markdown(tr("cat_acc_h"))
-                show_items = _acc_items
-            elif st.session_state.active_srv_cat == "Loading":
-                st.markdown(tr("cat_lu_h"))
-                show_items = _lu_items
+                for i in range(0, len(cats), 2):
+                    cols = st.columns(2)
+                    for j in range(2):
+                        if i + j < len(cats):
+                            c_key, c_lbl = cats[i + j]
+                            with cols[j]:
+                                st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
+                                st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}", on_click=_set_cat, args=(c_key,))
             else:
-                st.markdown(tr("cat_oth_h"))
-                show_items = _oth_items
+                st.button(tr("back_srv"), key="back_to_cats_2", on_click=_set_cat, args=(None,))
+                if st.session_state.active_srv_cat == "Accounts":
+                    st.markdown(tr("cat_acc_h"))
+                    show_items = _acc_items
+                elif st.session_state.active_srv_cat == "Loading":
+                    st.markdown(tr("cat_lu_h"))
+                    show_items = _lu_items
+                else:
+                    st.markdown(tr("cat_oth_h"))
+                    show_items = _oth_items
 
-            for i in range(0, len(show_items), 2):
-                cols = st.columns(2)
-                for j in range(2):
-                    if i + j < len(show_items):
-                        m_label = show_items[i + j]
-                        with cols[j]:
-                            st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
-                            st.button(m_label, use_container_width=True, key=f"srv_box_{i+j}", on_click=_set_menu, args=(m_label,))
+                for i in range(0, len(show_items), 2):
+                    cols = st.columns(2)
+                    for j in range(2):
+                        if i + j < len(show_items):
+                            m_label = show_items[i + j]
+                            with cols[j]:
+                                st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
+                                st.button(m_label, use_container_width=True, key=f"srv_box_{i+j}", on_click=_set_menu, args=(m_label,))
 else:
     if st.button(tr("back_srv"), key="back_to_services"):
         st.session_state.active_work_menu = None
