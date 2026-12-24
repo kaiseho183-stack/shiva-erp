@@ -1915,15 +1915,8 @@ else:
                 st.markdown("#### Services")
                 cats = []
                 if _acc_items: cats.append(("Accounts", "💼\nAccounts"))
-                if _lu_items:
-                    st.markdown("#### 🚛 Loading / Unloading")
-                ...
-                            st.rerun()
-
-            if _oth_items:
-                st.markdown("#### 👷 Staff & Other")
-                ...
-                            st.rerun()
+                if _lu_items: cats.append(("Loading", "🚛\nLoading / Unloading"))
+                if _oth_items: cats.append(("Staff", "👷\nStaff & Other"))
                 for i in range(0, len(cats), 2):
                     cols = st.columns(2)
                     for j in range(2):
