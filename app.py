@@ -218,12 +218,17 @@ st.markdown("""
 
     /* Compact Firm Dropdown inside Home/Services */
     div[data-testid="stSelectbox"]:has(#firm-switcher-anchor) label { display: none !important; }
-    div[data-testid="stSelectbox"] > div > div {
+    div[data-testid="stSelectbox"] > div > div,
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] div {
         background-color: #ffffff !important;
         border: 1.5px solid #d1e3dc !important;
         border-radius: 12px !important;
         font-weight: 700 !important;
-        color: #064e3b !important;
+        color: #111827 !important;
+        -webkit-text-fill-color: #111827 !important;
+        opacity: 1 !important;
     }
 
     /* Season Banner */
