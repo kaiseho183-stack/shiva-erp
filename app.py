@@ -730,6 +730,9 @@ with st.popover("💬", help="AI Help Assistant"):
 # --- SHEET HELPERS ---
 @st.cache_data(ttl=0, show_spinner=False)
 def load_sheet(sheet_name, firm_filter=None):
+    @st.cache_data(ttl=120) # 2 minute tak sheet ka data memory mein save rakhega
+def load_sheet(sheet_name):
+    ...
     try:
         res = requests.get(SHEET_API_URL, params={"action": "read", "sheet": sheet_name}, timeout=15)
         data = res.json()
