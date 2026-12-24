@@ -2003,7 +2003,7 @@ else:
                 else:
                     view_df = df
                 st.dataframe(view_df, use_container_width=True)                        
-elif "menu" in locals() and menu == "📄 Tally.ERP 9 Data & XML":
+  if "menu" in locals() and menu == "📄 Tally.ERP 9 Data & XML":
     st.subheader(f"Tally.ERP 9 – {active_firm}")
     bills_df = load_sheet(bills_tab)
     if not bills_df.empty:
