@@ -1788,7 +1788,7 @@ else:
 
         def _set_menu(m):
             st.session_state.active_work_menu = m
-                if st.session_state.active_work_menu is None or st.session_state.active_work_menu not in allowed_menus:
+        if st.session_state.active_work_menu is None or st.session_state.active_work_menu not in allowed_menus:
             _acc_items = [m for m in allowed_menus if any(k in m for k in ["Invoice", "Purchase", "Banking", "Ledger", "CMR", "Day Book", "Tally", "I-Form", "AI Letter"])]
             _lu_items = [m for m in allowed_menus if any(k in m for k in ["Loading", "Unloading"])]
             _oth_items = [m for m in allowed_menus if m not in _acc_items and m not in _lu_items]
