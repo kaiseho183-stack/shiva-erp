@@ -1329,7 +1329,7 @@ def render_munim_portal(firm_name, fixed_mode=None):
         """
         components.html(html_page, height=table_height, scrolling=True)
     def render_labour_portal(firm_name):
-    st.subheader(f"👷 {firm_name} — Labour & Thekedar Hisab (लेबर हिसाब)")
+        st.subheader(f"👷 {firm_name} — Labour & Thekedar Hisab (लेबर हिसाब)")
     df_lab = load_sheet("labour", firm_name)
     existing_t = df_lab['thekedar'].unique().tolist() if (not df_lab.empty and 'thekedar' in df_lab.columns) else ["Madho", "Devram Yadav", "Om Prakash Kumar"]
     c1, c2 = st.columns(2)
