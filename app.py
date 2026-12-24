@@ -1819,14 +1819,14 @@ else:
                 st.markdown(tr("cat_oth_h"))
                 show_items = _oth_items
 
-        for i in range(0, len(show_items), 2):
-                cols = st.columns(2)
-                for j in range(2):
-                    if i + j < len(show_items):
-                        m_label = show_items[i + j]
-                        with cols[j]:
-                            st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
-                            st.button(m_label, use_container_width=True, key=f"srv_box_{i+j}", on_click=_set_menu, args=(m_label,))
+            for i in range(0, len(show_items), 2):
+                    cols = st.columns(2)
+                    for j in range(2):
+                        if i + j < len(show_items):
+                            m_label = show_items[i + j]
+                            with cols[j]:
+                                st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
+                                st.button(m_label, use_container_width=True, key=f"srv_box_{i+j}", on_click=_set_menu, args=(m_label,))
         else:
             if st.button(tr("back_srv"), key="back_to_services"):
                 st.session_state.active_work_menu = None
