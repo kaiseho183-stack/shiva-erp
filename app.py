@@ -356,6 +356,10 @@ st.markdown("""
         font-size: 13px !important;
         border-radius: 16px !important;
         box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
+        background: #e6f4ee !important;
+        border: 1.5px solid #0b7a53 !important;
+        color: #064e35 !important;
+        font-weight: 600 !important;
     }
 
     /* Fixed Bottom Navigation Bar — Clean & Centered (430px) */
