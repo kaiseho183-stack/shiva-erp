@@ -2006,7 +2006,7 @@ def _go_tab(tab_name):
     if tab_name == "Work":
         st.session_state.active_work_menu = None
         st.session_state.active_srv_cat = None
-
+        st.query_params.pop("work", None)
 nav_c1, nav_c2, nav_c3 = st.columns(3)
 with nav_c1:
     st.button(tr("nav_home"), use_container_width=True, type="primary" if st.session_state.nav_tab == "Home" else "secondary", key="nav_home", on_click=_go_tab, args=("Home",))
