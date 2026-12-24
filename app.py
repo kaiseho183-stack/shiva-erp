@@ -1049,6 +1049,21 @@ def render_purchase_portal(firm_name):
         st.dataframe(df_p, use_container_width=True)
 
 @st.dialog("📷 Loading / Unloading Photo")
+def upload_photo_to_drive(file_bytes, filename, mime_type="image/jpeg"):
+    try:
+        payload = {
+            "action": "upload_photo",
+            "filename": filename,
+            "mime_type": mime_type,
+            "image_base64": base64.b64encode(file_bytes).decode("utf-8")
+        }
+        res = requests.post(SHEET_API_URL, json=payload, timeout=25)
+        data = res.json()
+        if data.get("status") == "ok":
+            return data.get("url", "")
+    except Exception as e:
+        st.warning(f"Drive upload failed: {e}")
+    return ""
 def show_lu_photo_dialog(photo_val, title_txt):
     st.markdown(f"**{title_txt}**")
     p_str = str(photo_val or "").strip()
