@@ -1281,25 +1281,26 @@ def render_attendance_portal(firm_name):
     # Owner check (Vivek Sharma)
     is_vivek_owner = "vivek sharma" in str(st.session_state.get("user", "")).lower()
 
-    # Form hata diya taaki Name change hote hi Rate/Salary auto-fill ho sake
+    # Form ki jagah direct columns taaki Name change hote hi Rate/Salary auto-fill ho sake
     c1, c2, c3 = st.columns(3)
     with c1:
         att_date = st.date_input("Date", value=date.today(), disabled=not is_att_owner, key=f"att_dt_{cur_type}")
     with c2:
         staff_name = st.text_input("Name", key=f"att_new_name_{cur_type}") if (add_new_mode or not saved_names) else st.selectbox("Select Name", saved_names, key=f"att_sel_name_{cur_type}")
 
-    # Selected bande ki pichhli saved Monthly Salary / Rate sheet se auto-fetch karo
+    # Selected bande ka pichhla saved Rate/Salary sheet se auto-fetch karo
     default_rate = 500.0 if cur_type != "Milk" else 60.0
     if not add_new_mode and not firm_df.empty and staff_name:
         prev_rows = firm_df[firm_df['Staff Name'].astype(str).str.strip() == str(staff_name).strip()]
         if 'Type' in prev_rows.columns:
             prev_rows = prev_rows[prev_rows['Type'].astype(str).str.strip().str.lower() == cur_type.lower()]
         if not prev_rows.empty:
-            rate_col = 'Monthly Salary' if 'Monthly Salary' in prev_rows.columns else ('Rate' if 'Rate' in prev_rows.columns else 'Amount')
-            try:
-                default_rate = float(prev_rows.iloc[-1][rate_col])
-            except Exception:
-                pass
+            rate_col = 'Rate' if 'Rate' in prev_rows.columns else ('Amount' if 'Amount' in prev_rows.columns else None)
+            if rate_col:
+                try:
+                    default_rate = float(prev_rows.iloc[-1][rate_col])
+                except Exception:
+                    pass
 
     with c3:
         rate_val = st.number_input(
@@ -1324,10 +1325,10 @@ def render_attendance_portal(firm_name):
     if not firm_df.empty:
         st.dataframe(firm_df, use_container_width=True)
 
-        # --- Owner-Only Edit Access (Vivek Sharma) ---
+        # --- Owner-Only Edit Access (Vivek Sharma) — Old Attendance / Monthly Salary / All Entries ---
         if is_vivek_owner:
             with st.expander("🔐 Owner Edit Panel (Old Attendance / Monthly Salary / All Entries)"):
-                df_all = load_sheet(att_tab)
+                df_all = get_sheet_df(att_tab) if "get_sheet_df" in globals() else firm_df.copy()
                 if not df_all.empty:
                     options = [
                         f"{idx} | {r.get('Date', '')} | {r.get('Staff Name', '')} | {r.get('Type', '')} | {r.get('Status', '')} | ₹{r.get('Amount', '')}"
@@ -1340,7 +1341,7 @@ def render_attendance_portal(firm_name):
                     ec1, ec2, ec3 = st.columns(3)
                     with ec1:
                         try:
-                            cur_r = float(old_r.get("Monthly Salary", old_r.get("Amount", 0)) or 0)
+                            cur_r = float(old_r.get("Rate", old_r.get("Amount", 0)) or 0)
                         except Exception:
                             cur_r = 0.0
                         new_rate = st.number_input("New Rate / Salary (₹)", min_value=0.0, value=cur_r, step=50.0, key=f"ow_rate_{r_idx}")
@@ -1362,10 +1363,10 @@ def render_attendance_portal(firm_name):
                     if st.button("💾 Update Entry in Sheet", key=f"ow_upd_{r_idx}"):
                         try:
                             ws = sh.worksheet(att_tab)
-                            row_num = r_idx + 2
+                            row_num = r_idx + 2  # row 1 header hai
                             updated_vals = [
                                 str(old_r.get("Date", "")),
-                                str(old_r.get("Firm Name", firm_name)),
+                                str(old_r.get("Firm", firm_name)),
                                 str(old_r.get("Staff Name", "")),
                                 new_rate,
                                 new_status,
@@ -1380,6 +1381,7 @@ def render_attendance_portal(firm_name):
                             st.rerun()
                         except Exception as e:
                             st.error(f"Update error: {e}")
+
 def render_letterhead_ai(firm_name):
     st.subheader(f"📝 {firm_name} — AI Letter Pad")
 
