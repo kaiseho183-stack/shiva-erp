@@ -1346,11 +1346,8 @@ def render_letterhead_ai(firm_name):
     audio_val = st.audio_input("Mic button daba kar bolein", key=f"lh_mic_{lh_code}")
     typed_msg = st.text_area("Ya rough points type karein:", height=95, key="lh_rough_txt")
 
-    c_l1, c_l2 = st.columns(2)
-    with c_l1:
-        ref_no = st.text_input("Ref. No.", value="", placeholder="e.g. 2026/01")
-    with c_l2:
-        letter_date = st.date_input("Date", value=date.today())
+    ref_no = ""
+    letter_date = st.date_input("Date", value=date.today())
 
     letter_lang = st.radio("Language:", ["English (Formal)", "Hindi (औपचारिक)"], horizontal=True)
 
