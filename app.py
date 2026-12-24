@@ -726,6 +726,35 @@ with st.popover("💬", help="AI Help Assistant"):
     if user_input:
         ask_erp_ai(user_input)
         st.rerun()
+# --- LANGUAGE HELPER ---
+LANG_DICT = {
+    "hi": {
+        "confirm_title": "⚠️ प्रविष्टि की पुष्टि करें",
+        "confirm_msg": "आगे बढ़ने के लिए **वस्तु (Item)** और **प्रविष्टि का प्रकार (Entry Type)** दोनों चुनना ज़रूरी है:",
+        "item_label": "वस्तु क्या है? *",
+        "entry_type_label": "यह प्रविष्टि क्या है? *",
+        "btn_confirm": "✅ पुष्टि करें और सेव करें",
+        "select_item": "-- वस्तु चुनें --",
+        "purchase": "खरीद (Purchase)",
+        "sale": "बिक्री (Sale)",
+        "job_work": "जॉब वर्क (Job Work)",
+    },
+    "en": {
+        "confirm_title": "⚠️ Confirm Entry",
+        "confirm_msg": "To proceed, please select both **Item** and **Entry Type**:",
+        "item_label": "What is the item? *",
+        "entry_type_label": "What type of entry is this? *",
+        "btn_confirm": "✅ Confirm & Save Entry",
+        "select_item": "-- Select Item --",
+        "purchase": "PURCHASE",
+        "sale": "SALE",
+        "job_work": "JOB WORK",
+    }
+}
+
+def tr(key):
+    lang = st.query_params.get("lang", "en")
+    return LANG_DICT.get(lang, LANG_DICT["en"]).get(key, key)
 
 # --- SHEET HELPERS ---
 @st.cache_data(ttl=120, show_spinner=False)
