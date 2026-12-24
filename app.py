@@ -1827,7 +1827,7 @@ else:
                             with cols[j]:
                                 st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
                                 st.button(m_label, use_container_width=True, key=f"srv_box_{i+j}", on_click=_set_menu, args=(m_label,))
-else:
+        else:
             if st.button(tr("back_srv"), key="back_to_services"):
                 st.session_state.active_work_menu = None
                 st.rerun()
