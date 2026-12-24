@@ -1876,23 +1876,21 @@ else:
                     xml += "</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>"
                     st.download_button(f"📥 Download {f_code} Tally XML", data=xml.encode('utf-8'), file_name=f"{f_code}_Tally_ERP9.xml", mime="application/xml", type="primary")
 
-# ================= SINGLE FIXED BOTTOM NAVIGATION BAR =================
-nav_c1, nav_c2, nav_c3 = st.columns(3)
-with nav_c1:
-    if st.button(tr("nav_home"), use_container_width=True, type="primary" if st.session_state.nav_tab == "Home" else "secondary", key="nav_home"):
-        st.session_state.nav_tab = "Home"
-        st.rerun()
-    st.markdown('<span id="bottom-nav-anchor"></span>', unsafe_allow_html=True)
-with nav_c2:
-    if st.button(tr("nav_srv"), use_container_width=True, type="primary" if st.session_state.nav_tab == "Work" else "secondary", key="nav_work"):
-        st.session_state.nav_tab = "Work"
+# ================= SINGLE FIXED BOTTOM NAVIGATION BAR (NO DOUBLE RERUN) =================
+def _go_tab(tab_name):
+    st.session_state.nav_tab = tab_name
+    if tab_name == "Work":
         st.session_state.active_work_menu = None
         st.session_state.active_srv_cat = None
-        st.rerun()
+
+nav_c1, nav_c2, nav_c3 = st.columns(3)
+with nav_c1:
+    st.button(tr("nav_home"), use_container_width=True, type="primary" if st.session_state.nav_tab == "Home" else "secondary", key="nav_home", on_click=_go_tab, args=("Home",))
+    st.markdown('<span id="bottom-nav-anchor"></span>', unsafe_allow_html=True)
+with nav_c2:
+    st.button(tr("nav_srv"), use_container_width=True, type="primary" if st.session_state.nav_tab == "Work" else "secondary", key="nav_work", on_click=_go_tab, args=("Work",))
     st.markdown('<span class="nav-eq-spacer"></span>', unsafe_allow_html=True)
 with nav_c3:
-    if st.button(tr("nav_set"), use_container_width=True, type="primary" if st.session_state.nav_tab == "Settings" else "secondary", key="nav_settings"):
-        st.session_state.nav_tab = "Settings"
-        st.rerun()
+    st.button(tr("nav_set"), use_container_width=True, type="primary" if st.session_state.nav_tab == "Settings" else "secondary", key="nav_settings", on_click=_go_tab, args=("Settings",))
     st.markdown('<span class="nav-eq-spacer"></span>', unsafe_allow_html=True)
         
