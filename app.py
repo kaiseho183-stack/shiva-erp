@@ -1902,7 +1902,7 @@ else:
 
         if st.session_state.active_work_menu is None or st.session_state.active_work_menu not in allowed_menus:
             _acc_items = [m for m in allowed_menus if any(k in m for k in ["Invoice", "Purchase", "Banking", "Ledger", "CMR", "Day Book", "Tally", "I-Form", "AI Letter"])]
-            _lu_items = [m for m in allowed_menus if any(k in m for k in ["Loading", "Unloading"])]
+_lu_items = [m for m in allowed_menus if any(k in m for k in ["Loading", "Unloading"])]
             _oth_items = [m for m in allowed_menus if m not in _acc_items and m not in _lu_items]
 
             if st.session_state.active_srv_cat is None:
@@ -1913,7 +1913,7 @@ else:
                 if _lu_items: cats.append(("Loading", "🚛\nLoading / Unloading"))
                 if _oth_items: cats.append(("Staff", "👷\nStaff & Other"))
 
-for i in range(0, len(cats), 2):
+                for i in range(0, len(cats), 2):
                     cols = st.columns(2)
                     for j in range(2):
                         if i + j < len(cats):
@@ -1923,7 +1923,7 @@ for i in range(0, len(cats), 2):
                                 if st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}"):
                                     st.session_state.active_srv_cat = c_key
                                     st.rerun()
-                else:
+            else:
                 # Level 2: Selected Category ke andar 2x2 Sub-Boxes
                 if st.button("⬅ Back to Services", key="back_to_cats"):
                     st.session_state.active_srv_cat = None
