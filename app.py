@@ -1966,37 +1966,37 @@ else:
                 elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
                     st.subheader("📒 Cash Book / Day Book")
                     df = load_sheet("Day_Book")
-                            if df.empty or len(df.columns) < 7:
-                                df = pd.DataFrame(columns=HEADERS)
+                    if df.empty or len(df.columns) < 7:
+                        df = pd.DataFrame(columns=HEADERS)
+                    else:
+                        bal = 0.0
+                        new_bals = []
+                        for _, row in df.iterrows():
+                            amt_val = float(pd.to_numeric(row.iloc[4], errors="coerce") or 0)
+                            typ_val = str(row.iloc[2]).lower()
+                            if "deposit" in typ_val or "जमा" in typ_val:
+                                bal += amt_val
                             else:
-                                bal = 0.0
-                                new_bals = []
-                                for _, row in df.iterrows():
-                                    amt_val = float(pd.to_numeric(row.iloc[4], errors="coerce") or 0)
-                                    typ_val = str(row.iloc[2]).lower()
-                                    if "deposit" in typ_val or "जमा" in typ_val:
-                                        bal += amt_val
-                                    else:
-                                        bal -= amt_val
-                                    new_bals.append(round(bal, 2))
-                                df.iloc[:, 5] = new_bals
-                            last_bal = float(df.iloc[-1, 5]) if not df.empty else 0.0                
-    with st.form("day_book_form", clear_on_submit=True):
-                    c1, c2 = st.columns(2)
-                    with c1:
-                        ed = st.date_input("Date", value=date.today())
-                        et = st.selectbox("Type", ["Deposit (जमा)", "Paid (नामे / भुगतान)"])
-                    with c2:
-                        pm = st.selectbox("Mode", ["Cash (नकद)", "Bank (बैंक)"])
-                        amt = st.number_input("Amount ₹", min_value=0.0, step=100.0)
-                    pn = st.text_input("Party Name")
-                    rm = st.text_input("Remarks")
-                    if st.form_submit_button("💾 Save Entry", use_container_width=True, type="primary"):
-                        if amt > 0 and pn.strip():
-                            nb = last_bal + amt if "Deposit" in et else last_bal - amt
-                            append_sheet("Day_Book", [str(ed), pn.strip(), et, pm, float(amt), round(nb, 2), rm.strip(), active_firm])
-                            st.success(f"Saved! Balance: ₹{nb:,.2f}")
-                            st.rerun()
+                                bal -= amt_val
+                            new_bals.append(round(bal, 2))
+                            df.iloc[:, 5] = new_bals
+                            last_bal = float(df.iloc[-1, 5]) if not df.empty else 0.0
+                            with st.form("day_book_form", clear_on_submit=True):
+                                c1, c2 = st.columns(2)
+                                with c1:
+                                    ed = st.date_input("Date", value=date.today())
+                                    et = st.selectbox("Type", ["Deposit (जमा)", "Paid (नामे / भुगतान)"])
+                                with c2:
+                                    pm = st.selectbox("Mode", ["Cash (नकद)", "Bank (बैंक)"])
+                                    amt = st.number_input("Amount ₹", min_value=0.0, step=100.0)
+                                pn = st.text_input("Party Name")
+                                rm = st.text_input("Remarks")
+                                if st.form_submit_button("💾 Save Entry", use_container_width=True, type="primary"):
+                                    if amt > 0 and pn.strip():
+                                        nb = last_bal + amt if "Deposit" in et else last_bal - amt
+                                        append_sheet("Day_Book", [str(ed), pn.strip(), et, pm, float(amt), round(nb, 2), rm.strip(), active_firm])
+                                        st.success(f"Saved! Balance: ₹{nb:,.2f}")
+                                        st.rerun()
 if "df" in locals() and not df.empty:
         if "firm_name" in df.columns:
             view_df = df[df["firm_name"].astype(str).str.strip().str.upper() == str(active_firm).strip().upper()]
