@@ -1391,7 +1391,7 @@ def render_munim_portal(firm_name, fixed_mode=None):
         st.session_state["show_lu_popup"] = False
         confirm_loading_popup(st.session_state["pending_loading_entry"])
 
-    df_l = load_sheet("loading", firm_name)
+                df_l = load_sheet("loading", firm_name)
         if fixed_mode and "type" in df_l.columns:
             t_col = df_l["type"].astype(str).str.lower()
             if "unload" in fixed_mode.lower():
