@@ -65,8 +65,8 @@ st.markdown("""
 
     /* Unified 430px Mobile Frame on Phone & Laptop */
     .block-container {
-        padding-top: 14px !important;
-        padding-bottom: 95px !important;
+        padding-top: 1.2rem !important;
+        padding-bottom: 130px !important;
         max-width: 430px !important;
         margin: 0 auto !important;
     }
