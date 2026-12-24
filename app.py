@@ -1982,7 +1982,8 @@ else:
                 bal -= amt_val
             new_bals.append(round(bal, 2))
         df.iloc[:, 5] = new_bals
-    last_bal = float(df.iloc[-1, 5]) if not df.empty else 0.0                with st.form("day_book_form", clear_on_submit=True):
+    last_bal = float(df.iloc[-1, 5]) if not df.empty else 0.0                
+    with st.form("day_book_form", clear_on_submit=True):
                     c1, c2 = st.columns(2)
                     with c1:
                         ed = st.date_input("Date", value=date.today())
