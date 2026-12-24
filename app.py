@@ -1876,11 +1876,15 @@ else:
                     if st.form_submit_button("💾 Save Entry", use_container_width=True, type="primary"):
                         if amt > 0 and pn.strip():
                             nb = last_bal + amt if "Deposit" in et else last_bal - amt
-                            append_sheet("Day_Book", [str(ed), pn.strip(), et, pm, float(amt), round(nb, 2), rm.strip()])
+                            append_sheet("Day_Book", [str(ed), pn.strip(), et, pm, float(amt), round(nb, 2), rm.strip(), active_firm])
                             st.success(f"Saved! Balance: ₹{nb:,.2f}")
                             st.rerun()
                 if not df.empty:
-                    st.dataframe(df, use_container_width=True)
+        if "firm_name" in df.columns:
+            view_df = df[df["firm_name"].astype(str).str.strip().str.upper() == str(active_firm).strip().upper()]
+        else:
+            view_df = df
+        st.dataframe(view_df, use_container_width=True)
             elif menu == "📑 Tally.ERP 9 Data & XML":
                 st.subheader(f"Tally.ERP 9 — {active_firm}")
                 bills_df = load_sheet(bills_tab)
