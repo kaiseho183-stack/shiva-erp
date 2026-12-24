@@ -1970,7 +1970,7 @@ if "df" in locals() and not df.empty:
         else:
             view_df = df
         st.dataframe(view_df, use_container_width=True)
-if menu == "Day Book" and not df.empty:
+if "df" in locals() and not df.empty:
         if "firm_name" in df.columns:
             view_df = df[df["firm_name"].astype(str).str.strip().str.upper() == str(active_firm).strip().upper()]
         else:
