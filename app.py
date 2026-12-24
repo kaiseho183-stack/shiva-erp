@@ -1793,7 +1793,7 @@ else:
             _lu_items = [m for m in allowed_menus if any(k in m for k in ["Loading", "Unloading"])]
             _oth_items = [m for m in allowed_menus if m not in _acc_items and m not in _lu_items]
 
-        if st.session_state.active_srv_cat is None:
+if st.session_state.active_srv_cat is None:
                 cats = []
                 if _acc_items: cats.append(("Accounts", tr("cat_acc")))
                 if _lu_items: cats.append(("Loading", tr("cat_lu")))
@@ -1807,7 +1807,7 @@ else:
                             with cols[j]:
                                 st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
                                 st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}", on_click=_set_cat, args=(c_key,))
-        else:
+            else:
                 st.button(tr("back_srv"), key="back_to_cats_2", on_click=_set_cat, args=(None,))
                 if st.session_state.active_srv_cat == "Accounts":
                     st.markdown(tr("cat_acc_h"))
@@ -1828,9 +1828,10 @@ else:
                                 st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
                                 st.button(m_label, use_container_width=True, key=f"srv_box_{i+j}", on_click=_set_menu, args=(m_label,))
         else:
-    if st.button(tr("back_srv"), key="back_to_services"):
-        st.session_state.active_work_menu = None
-        st.rerun()
+            if st.button(tr("back_srv"), key="back_to_services"):
+                st.session_state.active_work_menu = None
+                st.rerun()
+            menu = st.session_state.active_work_menu
             if menu == "📋 I-Form / J-Form":
                 render_ij_form_portal(active_firm, f_code)
             elif menu == "🌾 CMR Account":
