@@ -1966,8 +1966,8 @@ else:
             elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
                 st.subheader("📒 Cash Book / Day Book")
                 df = load_sheet("Day_Book")
-    if df.empty or len(df.columns) < 7:
-        df = pd.DataFrame(columns=HEADERS)
+                if df.empty or len(df.columns) < 7:
+                    df = pd.DataFrame(columns=HEADERS)
     else:
         bal = 0.0
         new_bals = []
