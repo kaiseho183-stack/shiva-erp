@@ -1938,10 +1938,6 @@ else:
                 else:
                     st.markdown("#### 👷 Staff & Other")
                     show_items = _oth_items
-                    show_items = _lu_items
-                else:
-                    st.markdown("#### 👷 Staff & Other")
-                    show_items = _oth_items
 
                 for i in range(0, len(show_items), 2):
                     cols = st.columns(2)
