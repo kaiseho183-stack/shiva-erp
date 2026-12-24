@@ -1686,13 +1686,23 @@ def render_home_dashboard():
     )
 
     df_l = load_sheet("loading", active_firm)
-    rice_bags = paddy_bags = 0
+    rice_rec = rice_disp = paddy_rec = paddy_disp = 0
     if not df_l.empty and "bags" in df_l.columns:
         df_l["bags_n"] = pd.to_numeric(df_l["bags"], errors="coerce").fillna(0)
         item_col = df_l["item"].astype(str).str.lower() if "item" in df_l.columns else pd.Series([""] * len(df_l))
-        rice_bags = int(df_l[item_col.str.contains("rice|chawal|चावल", na=False)]["bags_n"].sum())
-        paddy_bags = int(df_l[item_col.str.contains("paddy|jeeri|जीरी|धान", na=False)]["bags_n"].sum())
+        type_col = df_l["type"].astype(str).str.lower() if "type" in df_l.columns else pd.Series([""] * len(df_l))
 
+        is_rice = item_col.str.contains("rice|chawal|चावल", na=False)
+        is_paddy = item_col.str.contains("paddy|jeeri|जीरी|धान", na=False)
+        is_unload = type_col.str.contains("unload|उतराई", na=False)
+        is_load = type_col.str.contains("load|लदाई", na=False) & (~is_unload)
+
+        rice_rec = int(df_l[is_rice & is_unload]["bags_n"].sum())
+        rice_disp = int(df_l[is_rice & is_load]["bags_n"].sum())
+        paddy_rec = int(df_l[is_paddy & is_unload]["bags_n"].sum())
+        paddy_disp = int(df_l[is_paddy & is_load]["bags_n"].sum())
+
+    total_all_bags = rice_rec + rice_disp + paddy_rec + paddy_disp
     if role == "munim":
         st.markdown(
             f"""
