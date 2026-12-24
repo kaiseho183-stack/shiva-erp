@@ -1793,7 +1793,7 @@ else:
             _lu_items = [m for m in allowed_menus if any(k in m for k in ["Loading", "Unloading"])]
             _oth_items = [m for m in allowed_menus if m not in _acc_items and m not in _lu_items]
 
-if st.session_state.active_srv_cat is None:
+        if st.session_state.active_srv_cat is None:
             cats = []
             if _acc_items: cats.append(("Accounts", tr("cat_acc")))
             if _lu_items: cats.append(("Loading", tr("cat_lu")))
