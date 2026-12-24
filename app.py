@@ -1913,16 +1913,14 @@ else:
                 if _lu_items: cats.append(("Loading", "🚛\nLoading / Unloading"))
                 if _oth_items: cats.append(("Staff", "👷\nStaff & Other"))
 
-                for i in range(0, len(cats), 2):
+for i in range(0, len(cats), 2):
                     cols = st.columns(2)
-                    for i in range(0, len(cats), 2):
-                        cols = st.columns(2)
                     for j in range(2):
                         if i + j < len(cats):
                             c_key, c_lbl = cats[i + j]
                             with cols[j]:
                                 st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
-                            if st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}"):
+                                if st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}"):
                                     st.session_state.active_srv_cat = c_key
                                     st.rerun()
             else:
