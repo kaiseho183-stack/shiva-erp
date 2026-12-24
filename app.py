@@ -1825,6 +1825,8 @@ else:
 
         def _set_menu(m):
             st.session_state.active_work_menu = m
+            st.query_params["work"] = m
+            
 
         if st.session_state.active_work_menu is None or st.session_state.active_work_menu not in allowed_menus:
             _acc_items = [m for m in allowed_menus if any(k in m for k in ["Invoice", "Purchase", "Banking", "Ledger", "CMR", "Day Book", "Tally", "I-Form", "AI Letter"])]
