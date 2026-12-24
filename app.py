@@ -26,7 +26,24 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.utils import simpleSplit
 
 st.set_page_config(page_title="Shiva Group ERP | Smart Mill Management", page_icon="🌾", layout="wide", initial_sidebar_state="collapsed")
+# --- MAINTENANCE MODE SWITCH ---
+MAINTENANCE_MODE = True  # Kaam poora hone par ise False kar dena
 
+if MAINTENANCE_MODE:
+    st.markdown(
+        """
+        <div style="text-align:center; padding:80px 20px; font-family:sans-serif;">
+            <h1 style="color:#007958; font-size:32px; margin-bottom:10px;">🛠️ App Under Maintenance</h1>
+            <h3 style="color:#111827; margin-bottom:8px;">Shiva Group ERP</h3>
+            <p style="color:#4b5563; font-size:16px;">
+                System update aur design improvement chal raha hai.<br>
+                Kripya kuch der baad dobara koshish karein.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.stop()
 # --- EMAIL OTP HELPER (ONLY FOR VIVEK SHARMA) ---
 def send_login_otp(to_email, otp_code):
     sender = st.secrets.get("OTP_SENDER_EMAIL", "viveksharmavs124@gmail.com")
