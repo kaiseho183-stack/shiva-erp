@@ -1715,7 +1715,7 @@ def render_home_dashboard():
                             <div class="ov-sub">Total rice & paddy bags</div>
                         </div>
                     </div>
-                    <span style="background:#e6f4ef; color:#007958; font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px;">{rice_bags + paddy_bags:,} Bags</span>
+                    <span style="background:#e6f4ef; color:#007958; font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px;">{total_all_bags:,} Bags</span>
                 </div>
                 <div class="grid-2x2">
                     <div class="stat-box"><div class="stat-lbl">TOTAL RICE</div><div class="stat-val">{rice_bags:,}</div></div>
