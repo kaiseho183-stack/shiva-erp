@@ -525,37 +525,43 @@ if "active_firm" not in st.session_state:
 if not st.session_state.user:
     st.markdown("""
         <style>
-        .stApp, [data-testid="stAppViewContainer"], .main {
-            background: linear-gradient(135deg, #d1fae5 0%, #fef3c7 100%) !important;
-        }
-        [data-testid="stForm"] {
-            width: 100% !important;
-            background-color: #ffffff !important;
-            border-radius: 18px !important;
-            padding: 20px 18px !important;
-            border: none !important;
-            box-shadow: 0 14px 35px rgba(0,0,0,0.18) !important;
-        }
-        [data-testid="stForm"] label, [data-testid="stForm"] p, [data-testid="stForm"] span {
-            color: #111827 !important;
-            font-weight: 600 !important;
-        }
-        [data-testid="stForm"] input, [data-testid="stForm"] div[data-baseweb="select"] > div {
-            background-color: #f3f4f6 !important;
-            color: #111827 !important;
-            border: 1px solid #d1d5db !important;
-            border-radius: 10px !important;
-        }
-        [data-testid="stExpander"] {
-            background-color: #ffffff !important;
-            border-radius: 14px !important;
-            border: none !important;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.12) !important;
-        }
-        [data-testid="stExpander"] summary, [data-testid="stExpander"] p, [data-testid="stExpander"] li {
-            color: #111827 !important;
-            font-weight: 500 !important;
-        }
+        /* 1. Bottom bar ke neeche ka scroll content (0, 0) hide karna */
+    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
+        bottom: 58px !important;
+        box-shadow: 0 62px 0 0 #ffffff, 0 -4px 14px rgba(0, 0, 0, 0.06) !important;
+    }
+
+    /* 2. Phone Dark Mode Override: Labels, Inputs & Firm Switcher ko crisp light banana */
+    .stApp label,
+    .stApp label p,
+    .stApp label span,
+    div[data-testid="stRadio"] label,
+    div[data-testid="stRadio"] label div,
+    div[data-testid="stRadio"] p {
+        color: #111827 !important;
+        font-weight: 700 !important;
+    }
+    div[data-testid="stTextInput"] input,
+    div[data-testid="stNumberInput"] input,
+    div[data-testid="stDateInput"] input,
+    div[data-testid="stTextArea"] textarea,
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] div {
+        background-color: #ffffff !important;
+        color: #111827 !important;
+        -webkit-text-fill-color: #111827 !important;
+    }
+    div[data-testid="stTextInput"] input:disabled {
+        background-color: #f3f4f6 !important;
+        color: #374151 !important;
+        -webkit-text-fill-color: #374151 !important;
+    }
+
+    /* 3. Floating AI button ko thoda upar rakhna */
+    div[data-testid="stPopover"] {
+        bottom: 132px !important;
+    }
         </style>
     """, unsafe_allow_html=True)
 
