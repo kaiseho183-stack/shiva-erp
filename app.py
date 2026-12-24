@@ -638,6 +638,10 @@ if not st.session_state.user:
         color: #111827 !important;
         -webkit-text-fill-color: #111827 !important;
     }
+[data-testid="stMainBlockContainer"], .block-container {
+        padding-top: 0.1rem !important;
+        margin-top: -12px !important;
+    }
         </style>
     """, unsafe_allow_html=True)
 
