@@ -1126,8 +1126,19 @@ def render_munim_portal(firm_name, fixed_mode=None):
         uploaded_slip = st.file_uploader("Upload parchi / builty", type=["jpg", "jpeg", "png"], key=f"lu_slip_{k_sfx}")
         if uploaded_slip is not None:
             safe_fname = f"{k_sfx}_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{re.sub(r'[^A-Za-z0-9._-]', '', uploaded_slip.name)}"
-            with open(os.path.join(SLIP_FOLDER, safe_fname), "wb") as f:
-                f.write(uploaded_slip.getvalue())
+            if uploaded_slip is not None:
+            safe_fname = f"{k_sfx}_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{re.sub(r'[^A-Za-z0-9._-]', '', uploaded_slip.name)}"
+            if st.session_state.get("last_uploaded_key") != safe_fname:
+                with st.spinner("Photo Google Drive par safe ho rahi hai..."):
+                    drive_url = upload_photo_to_drive(
+                        uploaded_slip.getvalue(),
+                        safe_fname,
+                        uploaded_slip.type or "image/jpeg"
+                    )
+                    if drive_url:
+                        st.session_state.lu_photo_name = drive_url
+                        st.session_state.last_uploaded_key = safe_fname
+                        st.success("☁️ Photo Google Drive par permanently save ho gayi!")
             st.session_state.lu_photo_name = safe_fname
 
             if st.button("🤖 AI Read Photo", type="primary", key=f"lu_scan_{k_sfx}"):
