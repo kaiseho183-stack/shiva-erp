@@ -2002,6 +2002,7 @@ elif "menu" in locals() and menu == "📄 Tally.ERP 9 Data & XML":
 # ================= SINGLE FIXED BOTTOM NAVIGATION BAR =================
 def _go_tab(tab_name):
     st.session_state.nav_tab = tab_name
+    st.query_params["page"] = tab_name
     if tab_name == "Work":
         st.session_state.active_work_menu = None
         st.session_state.active_srv_cat = None
