@@ -1807,18 +1807,16 @@ else:
                             with cols[j]:
                                 st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
                                 st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}", on_click=_set_cat, args=(c_key,))
-                else:
-                
-                    st.button(tr("back_srv"), key="back_to_cats_2", on_click=_set_cat, args=(None,))
-                    st.markdown(tr("cat_acc_h"))
-                    show_items = _acc_items
-                elif st.session_state.active_srv_cat == "Loading":
-                    st.markdown(tr("cat_lu_h"))
-                    show_items = _lu_items
-                else:
-                    st.markdown(tr("cat_oth_h"))
-                    show_items = _oth_items
-
+        else:
+            st.button(tr("back_srv"), key="back_to_cats_2", on_click=_set_cat, args=(None,))
+            st.markdown(tr("cat_acc_h"))
+            show_items = _acc_items
+        elif st.session_state.active_srv_cat == "Loading":
+            st.markdown(tr("cat_lu_h"))
+            show_items = _lu_items
+        else:
+            st.markdown(tr("cat_oth_h"))
+            show_items = _oth_items
                 for i in range(0, len(show_items), 2):
                     cols = st.columns(2)
                     for j in range(2):
