@@ -1920,7 +1920,7 @@ else:
 
                 for i in range(0, len(cats), 2):
                     cols = st.columns(2)
-                                    st.rerun()
+                    st.rerun()
             else:
                 # Level 2: Selected Category ke andar 2x2 Sub-Boxes
                 if st.button("⬅ Back to Services", key="back_to_cats"):
