@@ -1810,7 +1810,6 @@ else:
             else:
                 
                     st.button(tr("back_srv"), key="back_to_cats_2", on_click=_set_cat, args=(None,))
-```[cite: 21]
                     st.markdown(tr("cat_acc_h"))
                     show_items = _acc_items
                 elif st.session_state.active_srv_cat == "Loading":
