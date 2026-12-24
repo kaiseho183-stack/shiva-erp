@@ -1981,7 +1981,22 @@ else:
             new_bals.append(round(bal, 2))
         df.iloc[:, 5] = new_bals
     last_bal = float(df.iloc[-1, 5]) if not df.empty else 0.0
+        df = load_sheet("Day_Book")
+    if df.empty or len(df.columns) < 7:
+        df = pd.DataFrame(columns=HEADERS)
+    else:
+        bal = 0.0
+        new_bals = []
         for _, row in df.iterrows():
+            amt_val = float(pd.to_numeric(row.iloc[4], errors="coerce") or 0)
+            typ_val = str(row.iloc[2]).lower()
+            if "deposit" in typ_val or "जमा" in typ_val:
+                bal += amt_val
+            else:
+                bal -= amt_val
+            new_bals.append(round(bal, 2))
+        df.iloc[:, 5] = new_bals
+    last_bal = float(df.iloc[-1, 5]) if not df.empty else 0.0
             amt_val = float(pd.to_numeric(row.iloc[4], errors="coerce") or 0)
             typ_val = str(row.iloc[2]).lower()
             if "deposit" in typ_val or "जमा" in typ_val:
