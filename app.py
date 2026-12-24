@@ -1870,6 +1870,7 @@ else:
         else:
             if st.button(tr("back_srv"), key="back_to_services"):
                 st.session_state.active_work_menu = None
+                st.query_params.pop("work", None)
                 st.rerun()
             menu = st.session_state.active_work_menu
             if menu == "📋 I-Form / J-Form":
