@@ -398,6 +398,29 @@ st.markdown("""
         pointer-events: auto !important;
         touch-action: manipulation !important;
     }
+/* 1. Header ko upar kheenchne ke liye */
+    [data-testid="stAppViewContainer"] > .main,
+    [data-testid="stMainBlockContainer"],
+    .block-container {
+        padding-top: 0rem !important;
+        margin-top: -18px !important;
+    }
+
+    /* 2. Bottom Bar ke neeche 0 aur 0 chhupane ke liye (Solid White Patti) */
+    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 430px !important;
+        margin: 0 auto !important;
+        background: #ffffff !important;
+        padding: 10px 10px 68px 10px !important;
+        z-index: 9999999 !important;
+        border-radius: 16px 16px 0 0 !important;
+        box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08) !important;
+    }
     </style>
 """, unsafe_allow_html=True)
 
