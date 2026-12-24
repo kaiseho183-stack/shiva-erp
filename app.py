@@ -1916,7 +1916,7 @@ else:
                 cats = []
                 if _acc_items: cats.append(("Accounts", "💼\nAccounts"))
                 if _lu_items:
-                st.markdown("#### 🚛 Loading / Unloading")
+                    st.markdown("#### 🚛 Loading / Unloading")
                 ...
                             st.rerun()
 
