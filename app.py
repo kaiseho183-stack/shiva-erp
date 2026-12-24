@@ -1488,7 +1488,7 @@ def render_home_dashboard():
         rem_col = df_l["remarks"].astype(str).str.lower() if "remarks" in df_l.columns else pd.Series([""] * len(df_l))
         combined = item_col + " " + rem_col
 
-        is_rice = combined.str.contains("rice|chawal|चावल|sella|basmati|parmal|steam", na=False)
+        is_rice = combined.str.contains("rice|chawal|चावल|sella|basmati|parmal|steam|pds|cmr|frk", na=False)
         is_paddy = combined.str.contains("paddy|jeeri|जीरी|धान", na=False)
         is_unload = type_col.str.contains("unload|utrai|उतर|उत्त|in|आवक|received", na=False)
         is_load = type_col.str.contains("load|ladai|लदा|out|निकासी|dispatch", na=False) & (~is_unload)
