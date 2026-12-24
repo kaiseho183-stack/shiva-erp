@@ -1319,21 +1319,7 @@ def render_munim_portal(firm_name, fixed_mode=None):
         st.session_state.lu_ai_data = {}
     k_sfx = "ld" if fixed_mode == "Loading (लदाई)" else ("ul" if fixed_mode == "Unloading (उतराई)" else "all")
 
-    # Quick Smart Text Parser (no API cost)
-    with st.expander("⚡ Quick Entry Note (e.g. 'Satish dalal 332 katte rice utrai')", expanded=False):
-        q_note = st.text_input("Paste/Type short note", key=f"qnote_{k_sfx}")
-        if st.button("Auto-Fill from Note", key=f"qbtn_{k_sfx}") and q_note.strip():
-            parsed = parse_lu_note(q_note)
-            st.session_state.lu_ai_data = {
-                "date": str(date.today()),
-                "type": parsed["type"] or fixed_mode or "",
-                "party_name": parsed["party"],
-                "item": parsed["item"] or "Rice",
-                "bags": parsed["bags"],
-                "weight": 0.0,
-                "remarks": q_note.strip()
-            }
-            st.success("✅ Auto-filled! Please confirm Purchase / Sale below.")
+    
 
     with st.expander("📸 AI Photo Read (Auto-Fill)", expanded=False):
         uploaded_slip = st.file_uploader("Upload parchi / builty", type=["jpg", "jpeg", "png"], key=f"lu_slip_{k_sfx}")
