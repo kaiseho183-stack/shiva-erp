@@ -1807,7 +1807,7 @@ else:
                             with cols[j]:
                                 st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
                                 st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}", on_click=_set_cat, args=(c_key,))
-            else:
+                else:
                 
                     st.button(tr("back_srv"), key="back_to_cats_2", on_click=_set_cat, args=(None,))
                     st.markdown(tr("cat_acc_h"))
