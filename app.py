@@ -1363,9 +1363,10 @@ def render_letterhead_ai(firm_name):
                     prompt = (
                         f"Write a clean, formal official business letter body ONLY (no top letterhead address, no extra commentary) "
                         f"for {lh_title} ({lh_addr}) in {letter_lang}. "
+                        "Do NOT include Ref No or Date at the top of the letter body. Start directly with 'To,'. "
+                        f"Write a clean, formal official business letter body ONLY (no top letterhead address, no extra commentary) "
                         f"Ref No: {ref_no or 'N/A'}, Date: {letter_date.strftime('%d/%m/%Y')}. "
                         f"Use the following instructions/points: {typed_msg}"
-                        Do NOT include Ref No or Date at the top of the letter body. Start directly with 'To,'.
                     )
                     contents.append(prompt)
                     if audio_val is not None:
