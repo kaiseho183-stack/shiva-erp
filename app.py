@@ -1923,7 +1923,7 @@ for i in range(0, len(cats), 2):
                                 if st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}"):
                                     st.session_state.active_srv_cat = c_key
                                     st.rerun()
-                else:
+            else:
                 # Level 2: Selected Category ke andar 2x2 Sub-Boxes
                 if st.button("⬅ Back to Services", key="back_to_cats"):
                     st.session_state.active_srv_cat = None
@@ -1934,6 +1934,10 @@ for i in range(0, len(cats), 2):
                     show_items = _acc_items
                 elif st.session_state.active_srv_cat == "Loading":
                     st.markdown("#### 🚛 Loading / Unloading")
+                    show_items = _lu_items
+                else:
+                    st.markdown("#### 👷 Staff & Other")
+                    show_items = _oth_items
                     show_items = _lu_items
                 else:
                     st.markdown("#### 👷 Staff & Other")
