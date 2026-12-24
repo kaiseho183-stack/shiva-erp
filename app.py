@@ -1429,7 +1429,7 @@ def render_letterhead_ai(firm_name):
         # Sirf Date — black line ke neeche right side mein clean gap ke saath
         c.setFillColorRGB(0.05, 0.05, 0.05)
         c.setFont("Helvetica-Bold", 10)
-        y_date = h - 220 if use_tpl else h - 136
+        y_date = h - 242 if use_tpl else h - 136
         c.drawRightString(w - 45, y_date, f"Date: {letter_date.strftime('%d/%m/%Y')}")
         y = y_date - 20
         for para in edited.split("\n"):
