@@ -1385,7 +1385,7 @@ def render_munim_portal(firm_name, fixed_mode=None):
                     "photo": ""
                 }
                 if st.form_submit_button("💾 Save Entry", type="primary", use_container_width=True):
-            if m_party and m_bags > 0:
+                if m_party and m_bags > 0:
                 st.session_state["pending_loading_entry"] = {
                     "firm": firm_name,
                     "entry_date": str(m_date),
