@@ -1922,7 +1922,7 @@ else:
                             c_key, c_lbl = cats[i + j]
                             with cols[j]:
                                 st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
-                                if st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}"):
+                            if st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}"):
                                     st.session_state.active_srv_cat = c_key
                                     st.rerun()
             else:
