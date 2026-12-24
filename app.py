@@ -212,6 +212,66 @@ st.markdown("""
         font-weight: 700 !important;
     }
 
+/* --- 1. 2x2 Square Cards on Mobile (ONLY inside Services Grid) --- */
+    @media (max-width: 640px) {
+        div[data-testid="stHorizontalBlock"]:has(#srv-grid-anchor) {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 10px !important;
+        }
+        div[data-testid="stHorizontalBlock"]:has(#srv-grid-anchor) > div[data-testid="stColumn"] {
+            flex: 1 1 50% !important;
+            width: 50% !important;
+            min-width: 0 !important;
+        }
+    }
+    div[data-testid="stHorizontalBlock"]:has(#srv-grid-anchor) button {
+        height: 105px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        white-space: normal !important;
+        line-height: 1.25 !important;
+        font-size: 13px !important;
+        border-radius: 16px !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
+    }
+
+    /* --- 2. Bottom Bar Safe Padding (Avoid Pink Crown Overlap on Right) --- */
+    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
+        padding-right: 54px !important;
+        padding-left: 8px !important;
+        background: #ffffff !important;
+        border-top: 1px solid #e5e7eb !important;
+        box-shadow: 0 -4px 12px rgba(0,0,0,0.05) !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) button {
+        font-size: 12px !important;
+        height: 44px !important;
+        border-radius: 12px !important;
+    }
+
+    /* --- 3. Left ☰ Sidebar Button Force Visible --- */
+    header[data-testid="stHeader"] {
+        background: transparent !important;
+        z-index: 999998 !important;
+    }
+    header[data-testid="stHeader"] button,
+    [data-testid="stSidebarCollapsedControl"] button {
+        visibility: visible !important;
+        opacity: 1 !important;
+        background: #007958 !important;
+        color: #ffffff !important;
+        border-radius: 8px !important;
+        margin: 6px !important;
+    }
+    header[data-testid="stHeader"] svg,
+    [data-testid="stSidebarCollapsedControl"] svg {
+        fill: #ffffff !important;
+        stroke: #ffffff !important;
+    }
     /* Fixed Bottom Navigation Bar — Clean & Centered (430px) */
     div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
         position: fixed !important;
