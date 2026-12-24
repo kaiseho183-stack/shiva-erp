@@ -683,6 +683,20 @@ if not st.session_state.user:
         padding-top: 0.1rem !important;
         margin-top: -12px !important;
     }
+div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) > div[data-testid="stColumn"] {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) [data-testid="stElementContainer"]:has(#bottom-nav-anchor),
+    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) [data-testid="stElementContainer"]:has(.nav-eq-spacer) {
+        height: 0 !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+    }
         </style>
     """, unsafe_allow_html=True)
 
@@ -1850,18 +1864,20 @@ else:
 # ================= SINGLE FIXED BOTTOM NAVIGATION BAR =================
 nav_c1, nav_c2, nav_c3 = st.columns(3)
 with nav_c1:
-    st.markdown('<span id="bottom-nav-anchor"></span>', unsafe_allow_html=True)
     if st.button(tr("nav_home"), use_container_width=True, type="primary" if st.session_state.nav_tab == "Home" else "secondary", key="nav_home"):
         st.session_state.nav_tab = "Home"
         st.rerun()
+    st.markdown('<span id="bottom-nav-anchor"></span>', unsafe_allow_html=True)
 with nav_c2:
     if st.button(tr("nav_srv"), use_container_width=True, type="primary" if st.session_state.nav_tab == "Work" else "secondary", key="nav_work"):
         st.session_state.nav_tab = "Work"
         st.session_state.active_work_menu = None
         st.session_state.active_srv_cat = None
         st.rerun()
+    st.markdown('<span class="nav-eq-spacer"></span>', unsafe_allow_html=True)
 with nav_c3:
     if st.button(tr("nav_set"), use_container_width=True, type="primary" if st.session_state.nav_tab == "Settings" else "secondary", key="nav_settings"):
         st.session_state.nav_tab = "Settings"
         st.rerun()
+    st.markdown('<span class="nav-eq-spacer"></span>', unsafe_allow_html=True)
         
