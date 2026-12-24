@@ -1965,13 +1965,13 @@ else:
                             st.success(f"Saved! Balance: ₹{nb:,.2f}")
                             st.rerun()
         if not df.empty:
-            if "firm_name" in df.columns:
-                view_df = df[df["firm_name"].astype(str).str.strip().str.upper() == str(active_firm).strip().upper()]
-            else:
-                view_df = df
-            st.dataframe(view_df, use_container_width=True)
-    elif menu == "📄 Tally.ERP 9 Data & XML":
-        st.subheader(f"Tally.ERP 9 – {active_firm}")
+        if "firm_name" in df.columns:
+            view_df = df[df["firm_name"].astype(str).str.strip().str.upper() == str(active_firm).strip().upper()]
+        else:
+            view_df = df
+        st.dataframe(view_df, use_container_width=True)
+elif menu == "📄 Tally.ERP 9 Data & XML":
+    st.subheader(f"Tally.ERP 9 – {active_firm}")
         bills_df = load_sheet(bills_tab)
         if not bills_df.empty:
             xml = "<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>"
