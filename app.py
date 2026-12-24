@@ -1964,22 +1964,22 @@ else:
                             append_sheet("Day_Book", [str(ed), pn.strip(), et, pm, float(amt), round(nb, 2), rm.strip(), active_firm])
                             st.success(f"Saved! Balance: ₹{nb:,.2f}")
                             st.rerun()
-            if not df.empty:
-                if "firm_name" in df.columns:
-                    view_df = df[df["firm_name"].astype(str).str.strip().str.upper() == str(active_firm).strip().upper()]
-                else:
-                    view_df = df
-                st.dataframe(view_df, use_container_width=True)
-        elif menu == "📄 Tally.ERP 9 Data & XML":
-                st.subheader(f"Tally.ERP 9 – {active_firm}")
-            bills_df = load_sheet(bills_tab)
-            if not bills_df.empty:
-                xml = "<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>"
-                for _, r in bills_df.iterrows():
-                    dt = str(r['inv_date']).replace("-", "")
-                    xml += f"<TALLYMESSAGE><VOUCHER VCHTYPE='Sales' ACTION='Create'><DATE>{dt}</DATE><VOUCHERNUMBER>{r['inv_no']}</VOUCHERNUMBER>"
-                xml += "</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>"
-                st.download_button(f"📥 Download {f_code} Tally XML", data=xml.encode('utf-8'), file_name=f"{f_code}_Tally_ERP9.xml")
+if not df.empty:
+        if "firm_name" in df.columns:
+            view_df = df[df["firm_name"].astype(str).str.strip().str.upper() == str(active_firm).strip().upper()]
+        else:
+            view_df = df
+        st.dataframe(view_df, use_container_width=True)
+elif menu == "📄 Tally.ERP 9 Data & XML":
+    st.subheader(f"Tally.ERP 9 – {active_firm}")
+    bills_df = load_sheet(bills_tab)
+    if not bills_df.empty:
+        xml = "<ENVELOPE>..."
+        for _, r in bills_df.iterrows():
+            dt = str(r['inv_date']).replace("-", "")
+            xml += f"..."
+        xml += "</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>"
+        st.download_button(...)
 # ================= SINGLE FIXED BOTTOM NAVIGATION BAR =================
 def _go_tab(tab_name):
     st.session_state.nav_tab = tab_name
