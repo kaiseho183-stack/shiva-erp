@@ -241,17 +241,12 @@ st.markdown("""
 
     /* --- 2. Bottom Bar Safe Padding (Avoid Pink Crown Overlap on Right) --- */
     div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
-        padding-right: 115px !important;
-        padding-left: 6px !important;
-        background: #ffffff !important;
-        border-top: 1px solid #e5e7eb !important;
-        box-shadow: 0 -4px 12px rgba(0,0,0,0.05) !important;
+        pointer-events: auto !important;
+        z-index: 9999999 !important;
     }
     div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) button {
-        font-size: 11px !important;
-        padding: 0 2px !important;
-        height: 42px !important;
-        border-radius: 12px !important;
+        pointer-events: auto !important;
+        touch-action: manipulation !important;
     }
 
     /* --- 3. Left ☰ Sidebar Button Force Visible --- */
