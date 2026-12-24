@@ -434,6 +434,39 @@ st.markdown("""
         margin: 0 !important;
         padding: 0 !important;
     }
+/* --- 1. ALL FORM LABELS & RADIO TEXT: Crisp Dark Black on Light Mode --- */
+    div[data-testid="stWidgetLabel"] label,
+    div[data-testid="stWidgetLabel"] p,
+    div[data-testid="stRadio"] label,
+    div[data-testid="stRadio"] label p,
+    div[data-testid="stRadio"] div[role="radiogroup"] p,
+    div[data-testid="stRadio"] div[role="radiogroup"] span {
+        color: #111827 !important;
+        -webkit-text-fill-color: #111827 !important;
+        opacity: 1 !important;
+        font-weight: 600 !important;
+    }
+
+    /* --- 2. ALL INPUT BOXES (Text, Number, Date, TextArea): White Background + Black Text --- */
+    div[data-testid="stTextInput"] input,
+    div[data-testid="stNumberInput"] input,
+    div[data-testid="stDateInput"] input,
+    div[data-testid="stTextArea"] textarea,
+    div[data-testid="stTextInput"] > div > div,
+    div[data-testid="stNumberInput"] > div > div,
+    div[data-testid="stDateInput"] > div > div {
+        background-color: #ffffff !important;
+        color: #111827 !important;
+        -webkit-text-fill-color: #111827 !important;
+        border-color: #d1d5db !important;
+    }
+
+    /* --- 3. DATAFRAME / TABLE TOOLBAR (Eye, Download, Search, Fullscreen) HIDE --- */
+    div[data-testid="stElementToolbar"],
+    [data-testid="stDataFrame"] [data-testid="stElementToolbar"] {
+        display: none !important;
+        visibility: hidden !important;
+    }
     </style>
 """, unsafe_allow_html=True)
 
