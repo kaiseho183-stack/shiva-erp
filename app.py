@@ -257,7 +257,18 @@ st.markdown("""
     /* --- 3. Left ☰ Sidebar Button Force Visible --- */
     header[data-testid="stHeader"] {
         background: transparent !important;
+        display: block !important;
+        visibility: visible !important;
         z-index: 999998 !important;
+    }
+    [data-testid="stSidebarCollapsedControl"] {
+        position: fixed !important;
+        top: 16px !important;
+        left: 10px !important;
+        z-index: 9999999 !important;
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
     }
     header[data-testid="stHeader"] button,
     [data-testid="stSidebarCollapsedControl"] button {
