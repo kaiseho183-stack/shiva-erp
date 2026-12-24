@@ -19,13 +19,129 @@ from io import BytesIO
 from datetime import date, datetime
 from num2words import num2words
 import openpyxl
-import pdfplumber
 from PIL import Image
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from reportlab.lib.utils import simpleSplit
 
-st.set_page_config(page_title="Shiva Group ERP | Smart Mill Management", page_icon="🌾", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(
+    page_title="Shiva Group ERP | Smart Mill Management",
+    page_icon="🌾",
+    layout="wide",
+    initial_sidebar_state="collapsed"
+)
+
+# --- LANGUAGE DICTIONARY (PURE ENGLISH / PURE HINDI) ---
+if "lang" not in st.session_state:
+    st.session_state.lang = "en"
+
+T = {
+    "en": {
+        "login_sub": "Smart Billing, Stock & Labour Management System",
+        "select_user": "Select User",
+        "password": "Password (Press Enter to Login)",
+        "sign_in": "Sign In",
+        "invalid_pwd": "Invalid Password!",
+        "enter_otp": "Enter 6-digit Email OTP",
+        "verify_otp": "Verify OTP & Login",
+        "install_app": "📱 Install Mobile App (Android / iPhone)",
+        "hdr_home_title": "Shiva Group ERP",
+        "hdr_srv_title": "Services",
+        "hdr_set_title": "Settings",
+        "hdr_set_sub": "Manage your preferences and account",
+        "season_title": "Procurement Season (2026-27)",
+        "season_sub": "Track paddy arrivals, billing & mill progress.",
+        "fin_title": "Mill Financial Overview",
+        "fin_sub": "Sales, purchase & payment status",
+        "tot_sales": "Total Sales",
+        "tot_pur": "Total Purchase",
+        "pending_pay": "Pending Payment",
+        "received": "Received",
+        "coll_prog": "Collection Progress",
+        "stock_title": "Stock & Bag Summary",
+        "stock_sub": "Total rice & paddy bags",
+        "bags": "Bags",
+        "rice_in": "RICE RECEIVED (IN)",
+        "rice_out": "RICE DISPATCHED (OUT)",
+        "paddy_in": "PADDY RECEIVED (IN)",
+        "paddy_out": "PADDY DISPATCHED (OUT)",
+        "nav_home": "🏠 Home",
+        "nav_srv": "📋 Services",
+        "nav_set": "⚙️ Settings",
+        "cat_acc": "💼\nAccounts",
+        "cat_lu": "🚛\nLoading / Unloading",
+        "cat_oth": "👷\nStaff & Other",
+        "back_srv": "⬅ Back to Services",
+        "acc_sync": "Account & Sync",
+        "sync_btn": "🔄 Sync Master Data",
+        "logout_btn": "🚪 Logout",
+        "active_firm": "Active Firm",
+        "firm_code": "Firm Code",
+        "firm_label": "Switch Firm",
+        "cat_acc_h": "#### 💼 Accounts",
+        "cat_lu_h": "#### 🚛 Loading / Unloading",
+        "cat_oth_h": "#### 👷 Staff & Other",
+        "no_access": "⛔ You do not have access to this section. Contact the Owner.",
+        "labour_ov": "👷 Labour Overview",
+        "tot_lab": "Total Labour Payable",
+        "att_ov": "🕒 Attendance Portal",
+        "att_sub": "Tap Services below to mark today's attendance.",
+    },
+    "hi": {
+        "login_sub": "स्मार्ट बिलिंग, स्टॉक और लेबर प्रबंधन प्रणाली",
+        "select_user": "उपयोगकर्ता चुनें",
+        "password": "पासवर्ड (लॉगिन के लिए Enter दबाएँ)",
+        "sign_in": "लॉगिन करें",
+        "invalid_pwd": "गलत पासवर्ड!",
+        "enter_otp": "6-अंकों का ईमेल OTP दर्ज करें",
+        "verify_otp": "OTP सत्यापित करें और लॉगिन करें",
+        "install_app": "📱 मोबाइल ऐप इंस्टॉल करें (Android / iPhone)",
+        "hdr_home_title": "शिवा ग्रुप ERP",
+        "hdr_srv_title": "सेवाएँ",
+        "hdr_set_title": "सेटिंग्स",
+        "hdr_set_sub": "अपनी प्राथमिकताएँ और खाता प्रबंधित करें",
+        "season_title": "खरीद सीजन (2026-27)",
+        "season_sub": "धान आवक, बिलिंग और मिल प्रगति देखें।",
+        "fin_title": "मिल वित्तीय सारांश",
+        "fin_sub": "बिक्री, खरीद और भुगतान स्थिति",
+        "tot_sales": "कुल बिक्री",
+        "tot_pur": "कुल खरीद",
+        "pending_pay": "बकाया भुगतान",
+        "received": "प्राप्त राशि",
+        "coll_prog": "वसूली प्रगति",
+        "stock_title": "स्टॉक और कट्टा सारांश",
+        "stock_sub": "कुल चावल और धान के कट्टे",
+        "bags": "कट्टे",
+        "rice_in": "चावल आवक (IN)",
+        "rice_out": "चावल निकासी (OUT)",
+        "paddy_in": "धान आवक (IN)",
+        "paddy_out": "धान निकासी (OUT)",
+        "nav_home": "🏠 होम",
+        "nav_srv": "📋 सेवाएँ",
+        "nav_set": "⚙️ सेटिंग्स",
+        "cat_acc": "💼\nखाता / अकाउंट्स",
+        "cat_lu": "🚛\nलदाई / उतराई",
+        "cat_oth": "👷\nस्टाफ व अन्य",
+        "back_srv": "⬅ सेवाओं पर वापस जाएँ",
+        "acc_sync": "खाता और सिंक",
+        "sync_btn": "🔄 मास्टर डेटा सिंक करें",
+        "logout_btn": "🚪 लॉगआउट करें",
+        "active_firm": "सक्रिय फर्म",
+        "firm_code": "फर्म कोड",
+        "firm_label": "फर्म बदलें",
+        "cat_acc_h": "#### 💼 खाता / अकाउंट्स",
+        "cat_lu_h": "#### 🚛 लदाई / उतराई",
+        "cat_oth_h": "#### 👷 स्टाफ व अन्य",
+        "no_access": "⛔ आपके खाते को इस सेक्शन की अनुमति नहीं है। मालिक से संपर्क करें।",
+        "labour_ov": "👷 लेबर सारांश",
+        "tot_lab": "कुल देय मजदूरी",
+        "att_ov": "🕒 हाज़िरी पोर्टल",
+        "att_sub": "आज की हाज़िरी लगाने के लिए नीचे सेवाएँ दबाएँ।",
+    }
+}
+
+def tr(key):
+    return T[st.session_state.lang].get(key, key)
 
 # --- EMAIL OTP HELPER (ONLY FOR VIVEK SHARMA) ---
 def send_login_otp(to_email, otp_code):
@@ -43,188 +159,129 @@ def send_login_otp(to_email, otp_code):
         server.login(sender, app_pwd)
         server.send_message(msg)
 
-# --- CLEAN UNIFIED CSS (MOBILE-APP FRAME, NO DUPLICATES, NO HANG) ---
+# --- CLEAN UNIFIED CSS (MOBILE-APP FRAME, TIGHT TOP, NO SIDEBAR) ---
 st.markdown("""
     <style>
     #MainMenu {visibility: hidden !important;}
     footer, [data-testid="stBottom"] {display: none !important; visibility: hidden !important;}
     .stDeployButton, div[class*="viewerBadge"] {display: none !important; visibility: hidden !important;}
     [data-testid="stToolbar"] {display: none !important;}
-    header {background: transparent !important;}
+    header, header[data-testid="stHeader"] {display: none !important; visibility: hidden !important; height: 0 !important;}
+    [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display: none !important;}
     div[data-baseweb="select"] input {
         pointer-events: none !important;
         caret-color: transparent !important;
         user-select: none !important;
     }
 
-    /* Clean light app background matching Miller app */
     .stApp, [data-testid="stAppViewContainer"], .main {
         background-color: #f4f7f6 !important;
         color: #111827 !important;
     }
 
-    /* Unified 430px Mobile Frame on Phone & Laptop */
     .block-container {
-        padding-top: 1.2rem !important;
+        padding-top: 0.5rem !important;
         padding-bottom: 130px !important;
         max-width: 430px !important;
         margin: 0 auto !important;
-    }
-
-    /* Left Sidebar Open Button (☰) Clearly Visible */
-    button[data-testid="stSidebarCollapseButton"],
-    button[data-testid="collapsedControl"],
-    [data-testid="stSidebarCollapsedControl"] {
-        position: fixed !important;
-        top: 14px !important;
-        left: 12px !important;
-        z-index: 9999999 !important;
-        background: #007958 !important;
-        color: #ffffff !important;
-        border-radius: 10px !important;
-        width: 40px !important;
-        height: 40px !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        box-shadow: 0 4px 12px rgba(0, 121, 88, 0.35) !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-    }
-    [data-testid="stSidebarCollapsedControl"] svg {
-        fill: #ffffff !important;
-        stroke: #ffffff !important;
-    }
-
-    /* Left Sidebar Drawer */
-    section[data-testid="stSidebar"] {
-        width: 32vw !important;
-        min-width: 245px !important;
-        max-width: 320px !important;
-        background: #ffffff !important;
-        border-right: 2px solid #007958 !important;
-        box-shadow: 4px 0 20px rgba(0,0,0,0.14) !important;
     }
 
     /* Emerald Top Header Card */
     .miller-header {
         background: #007958;
         color: #ffffff;
-        padding: 14px 16px;
+        padding: 13px 16px;
         border-radius: 16px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 14px;
+        margin-bottom: 8px;
         box-shadow: 0 4px 14px rgba(0, 121, 88, 0.25);
     }
-    .miller-header-left {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
+    .miller-header-left { display: flex; align-items: center; gap: 12px; }
     .miller-icon-box {
         background: rgba(255,255,255,0.18);
-        width: 42px;
-        height: 42px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
+        width: 40px; height: 40px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center; font-size: 20px;
     }
     .miller-title { font-size: 19px; font-weight: 800; line-height: 1.15; margin: 0; color: #ffffff; }
     .miller-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; color: #e6f4ef; }
 
+    /* Compact Firm Dropdown inside Home/Services */
+    div[data-testid="stSelectbox"]:has(#firm-switcher-anchor) label { display: none !important; }
+    div[data-testid="stSelectbox"] > div > div,
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] div {
+        background-color: #ffffff !important;
+        border: 1.5px solid #d1e3dc !important;
+        border-radius: 12px !important;
+        font-weight: 700 !important;
+        color: #111827 !important;
+        -webkit-text-fill-color: #111827 !important;
+        opacity: 1 !important;
+    }
+
     /* Season Banner */
     .season-banner {
         background: linear-gradient(135deg, #02543e 0%, #007958 100%);
-        color: #ffffff;
-        padding: 16px;
-        border-radius: 16px;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 16px;
+        color: #ffffff; padding: 14px 16px; border-radius: 16px;
+        display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
         box-shadow: 0 6px 18px rgba(2, 84, 62, 0.22);
     }
 
     /* Overview Card & 2x2 Grid */
     .overview-card {
-        background: #ffffff;
-        border: 1px solid #e5ece9;
-        border-radius: 18px;
-        padding: 16px;
-        margin-bottom: 14px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        background: #ffffff; border: 1px solid #e5ece9; border-radius: 18px;
+        padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
     }
     .ov-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .ov-head-left { display: flex; align-items: center; gap: 10px; }
     .ov-icon {
-        background: #e6f4ef;
-        color: #007958;
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
+        background: #e6f4ef; color: #007958; width: 38px; height: 38px;
+        border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px;
     }
     .ov-title { font-size: 16px; font-weight: 800; color: #111827; margin: 0; }
     .ov-sub { font-size: 12px; color: #6b7280; margin: 0; }
     .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat-box {
-        background: #f8faf9;
-        border: 1px solid #e8efec;
-        border-radius: 12px;
-        padding: 12px;
-    }
-    .stat-lbl {
-        font-size: 10px;
-        font-weight: 700;
-        color: #6b7280;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        margin-bottom: 4px;
-    }
+    .stat-box { background: #f8faf9; border: 1px solid #e8efec; border-radius: 12px; padding: 12px; }
+    .stat-lbl { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
     .stat-val { font-size: 18px; font-weight: 800; color: #007958; }
     .stat-val-dark { font-size: 18px; font-weight: 800; color: #111827; }
     .stat-val-amber { font-size: 18px; font-weight: 800; color: #d97706; }
 
-    /* Force Light Mode Buttons (Phone Dark Mode Override) */
-    .stApp button,
-    div[data-testid="stButton"] button {
-        background-color: #ffffff !important;
-        color: #111827 !important;
-        border: 1.5px solid #e2e8f0 !important;
-        border-radius: 14px !important;
-        font-weight: 700 !important;
+    /* Force Light Mode Buttons */
+    .stApp button, div[data-testid="stButton"] button {
+        background-color: #ffffff !important; color: #111827 !important;
+        border: 1.5px solid #e2e8f0 !important; border-radius: 14px !important; font-weight: 700 !important;
     }
     .stApp button[kind="primary"],
     div[data-testid="stButton"] button[kind="primary"],
     [data-testid="stForm"] button,
     [data-testid="stForm"] button[type="submit"] {
-        background-color: #007958 !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 12px !important;
-        font-weight: 700 !important;
+        background-color: #007958 !important; color: #ffffff !important;
+        border: none !important; border-radius: 12px !important; font-weight: 700 !important;
     }
 
-/* --- 1. 2x2 Square Cards on Mobile (ONLY inside Services Grid) --- */
-    @media (max-width: 640px) {
-        div[data-testid="stHorizontalBlock"]:has(#srv-grid-anchor) {
-            display: flex !important;
-            flex-direction: row !important;
-            flex-wrap: nowrap !important;
-            gap: 10px !important;
-        }
-        div[data-testid="stHorizontalBlock"]:has(#srv-grid-anchor) > div[data-testid="stColumn"] {
-            flex: 1 1 50% !important;
-            width: 50% !important;
-            min-width: 0 !important;
-        }
+    /* Compact EN | हिं Toggle */
+    div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) {
+        display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+        justify-content: flex-end !important; align-items: center !important; gap: 6px !important; margin-bottom: 6px !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) > div[data-testid="stColumn"] {
+        width: auto !important; min-width: 48px !important; flex: 0 0 auto !important; padding: 0 !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) button {
+        height: 32px !important; min-height: 32px !important; width: 50px !important;
+        padding: 0 10px !important; font-size: 12px !important; border-radius: 20px !important; line-height: 1 !important;
+    }
+
+    /* 2x2 Square Cards inside Services Grid (Crisp Mint Green + Dark Border) */
+    div[data-testid="stHorizontalBlock"]:has(#srv-grid-anchor) {
+        display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; gap: 10px !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(#srv-grid-anchor) > div[data-testid="stColumn"] {
+        flex: 1 1 50% !important; width: 50% !important; min-width: 0 !important;
     }
     div[data-testid="stHorizontalBlock"]:has(#srv-grid-anchor) button {
         height: 105px !important;
@@ -236,96 +293,66 @@ st.markdown("""
         line-height: 1.25 !important;
         font-size: 13px !important;
         border-radius: 16px !important;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
+        box-shadow: 0 3px 8px rgba(11, 122, 83, 0.14) !important;
+        background: #e6f4ee !important;
+        border: 1.5px solid #0b7a53 !important;
+        color: #064e35 !important;
+        font-weight: 700 !important;
     }
 
-    /* --- 2. Bottom Bar Safe Padding (Avoid Pink Crown Overlap on Right) --- */
+    /* Fixed Bottom Navigation Bar */
     div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
-        pointer-events: auto !important;
-        z-index: 9999999 !important;
-    }
-    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) button {
-        pointer-events: auto !important;
-        touch-action: manipulation !important;
-    }
-
-    /* --- 3. Left ☰ Sidebar Button Force Visible --- */
-    header[data-testid="stHeader"] {
-        background: transparent !important;
-        display: block !important;
-        visibility: visible !important;
-        z-index: 999998 !important;
-    }
-    [data-testid="stSidebarCollapsedControl"] {
-        position: fixed !important;
-        top: 16px !important;
-        left: 10px !important;
-        z-index: 9999999 !important;
-        display: flex !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-    }
-    header[data-testid="stHeader"] button,
-    [data-testid="stSidebarCollapsedControl"] button {
-        visibility: visible !important;
-        opacity: 1 !important;
-        background: #007958 !important;
-        color: #ffffff !important;
-        border-radius: 8px !important;
-        margin: 6px !important;
-    }
-    header[data-testid="stHeader"] svg,
-    [data-testid="stSidebarCollapsedControl"] svg {
-        fill: #ffffff !important;
-        stroke: #ffffff !important;
-    }
-    /* Fixed Bottom Navigation Bar — Clean & Centered (430px) */
-    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
-        position: fixed !important;
-        bottom: 58px !important;
-        left: 0 !important;
-        right: 0 !important;
-        width: 100% !important;
-        max-width: 430px !important;
-        margin: 0 auto !important;
-        background: #ffffff !important;
-        border-top: 1px solid #e5e7eb !important;
-        padding: 8px 10px 10px 10px !important;
-        box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06) !important;
-        z-index: 9999999 !important;
-        pointer-events: auto !important;
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 6px !important;
-        border-radius: 16px 16px 0 0 !important;
+        position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important;
+        width: 100% !important; max-width: 430px !important; margin: 0 auto !important;
+        background: #ffffff !important; border-top: 1px solid #e5e7eb !important;
+        padding: 10px 10px 68px 10px !important; z-index: 9999999 !important;
+        pointer-events: auto !important; display: flex !important; flex-direction: row !important;
+        flex-wrap: nowrap !important; align-items: center !important; justify-content: space-between !important;
+        gap: 6px !important; border-radius: 16px 16px 0 0 !important;
+        box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08) !important;
     }
     div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) > div[data-testid="stColumn"] {
-        flex: 1 1 33.33% !important;
-        width: 33.33% !important;
-        min-width: 0 !important;
-        padding: 0 !important;
+        flex: 1 1 33.33% !important; width: 33.33% !important; min-width: 0 !important; padding: 0 !important;
+        display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: stretch !important;
     }
     div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) button {
-        height: 44px !important;
-        padding: 0 4px !important;
-        font-size: 13px !important;
-        border-radius: 12px !important;
-        white-space: nowrap !important;
-        border: none !important;
-        box-shadow: none !important;
+        height: 44px !important; padding: 0 4px !important; font-size: 13px !important;
+        border-radius: 12px !important; white-space: nowrap !important; border: none !important;
+        box-shadow: none !important; pointer-events: auto !important; touch-action: manipulation !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) div[data-testid="stMarkdownContainer"]:has(#bottom-nav-anchor) {
+        display: none !important; height: 0 !important; margin: 0 !important; padding: 0 !important;
+    }
+
+    [data-testid="stAppViewContainer"] > .main, [data-testid="stMainBlockContainer"], .block-container {
+        padding-top: 0rem !important; margin-top: -18px !important;
+    }
+
+    /* Form Labels & Input Boxes */
+    div[data-testid="stWidgetLabel"] label, div[data-testid="stWidgetLabel"] p,
+    div[data-testid="stRadio"] label, div[data-testid="stRadio"] label p,
+    div[data-testid="stRadio"] div[role="radiogroup"] p, div[data-testid="stRadio"] div[role="radiogroup"] span,
+    label, label p, [data-testid="stForm"] label, [data-testid="stForm"] p {
+        color: #111827 !important; -webkit-text-fill-color: #111827 !important; opacity: 1 !important; font-weight: 600 !important;
+    }
+    div[data-testid="stTextInput"] input, div[data-testid="stNumberInput"] input,
+    div[data-testid="stDateInput"] input, div[data-testid="stTextArea"] textarea,
+    div[data-testid="stTextInput"] > div > div, div[data-testid="stNumberInput"] > div > div,
+    div[data-testid="stDateInput"] > div > div {
+        background-color: #ffffff !important; color: #111827 !important;
+        -webkit-text-fill-color: #111827 !important; border-color: #d1d5db !important;
+    }
+    div[data-testid="stElementToolbar"], [data-testid="stDataFrame"] [data-testid="stElementToolbar"] {
+        display: none !important; visibility: hidden !important;
     }
     </style>
 """, unsafe_allow_html=True)
 
-# --- MOBILE KEYBOARD BLOCKER (ONLY FOR SELECTBOX / DROPDOWNS) ---
+# --- MOBILE KEYBOARD BLOCKER (SELECTBOX ONLY) ---
 components.html("""
 <script>
 (function() {
     const doc = window.parent.document;
-
     function lockOne(inp) {
         if (!inp || inp.dataset.kbLocked === "1") return;
         inp.dataset.kbLocked = "1";
@@ -335,30 +362,18 @@ components.html("""
         inp.setAttribute("tabindex", "-1");
         inp.style.caretColor = "transparent";
         inp.style.pointerEvents = "none";
-
-        inp.addEventListener("focus", function(e) {
+        inp.addEventListener("focus", function() {
             this.setAttribute("readonly", "readonly");
             this.setAttribute("inputmode", "none");
             this.blur();
         }, true);
     }
-
     function lockAllDropdowns() {
         doc.querySelectorAll('div[data-baseweb="select"] input, div[data-testid="stSelectbox"] input').forEach(lockOne);
     }
-
     lockAllDropdowns();
-    setInterval(lockAllDropdowns, 600);
+    setInterval(lockAllDropdowns, 700);
     new MutationObserver(lockAllDropdowns).observe(doc.body, { childList: true, subtree: true });
-
-    doc.addEventListener("touchstart", function(e) {
-        if (e.target.closest('div[data-baseweb="select"], div[data-testid="stSelectbox"]')) {
-            const active = doc.activeElement;
-            if (active && active.tagName === "INPUT" && active.closest('div[data-baseweb="select"]')) {
-                active.blur();
-            }
-        }
-    }, { passive: true, capture: true });
 })();
 </script>
 """, height=0, width=0)
@@ -409,7 +424,6 @@ LABOUR_RATES = {
     "Paddy Cup, Dhang, Silai, Dara, Bharai etc. / जीरी कप, ढांग, सिलाई, दरा, भराई": {"Katta (कट्टा)": 10.50, "Bori (बोरी)": 12.00},
     "Chawal Ladai / चावल लदाई": {"Standard": 3.70},
     "Chawal Utrai / चावल उतराई": {"Standard": 3.70},
-    "Polish Silai + Ladai / पॉलिश सिलाई + लदाई": {"Standard": 4.50},
     "Chawal Bharai, Silai, Dhang / चावल भराई, सिलाई, ढांग": {"Standard": 6.80},
     "Ganth Utrai (Unloading) / गांठ उतराई": {"Standard": 60.00},
     "Ganth Loading / गांठ लदाई": {"Standard": 60.00},
@@ -423,7 +437,6 @@ LABOUR_RATES = {
     "Chawal Katta Packing 25kg (Bharai, Tulai, Cup, Ladai)": {"25kg Katta": 5.50}
 }
 
-# --- STRICT SINGLE-DEVICE SESSION LOCK + MASTER PASSWORD + COOLDOWN ---
 MASTER_BYPASS_PWD = "SHIVA_MASTER_2026"
 SESSION_TIMEOUT_SECONDS = 300
 RELOGIN_COOLDOWN_SECONDS = 60
@@ -459,41 +472,43 @@ if "nav_tab" not in st.session_state:
 
 if "active_firm" not in st.session_state:
     st.session_state.active_firm = list(FIRMS.keys())[0]
-
+# ================= LOGIN PAGE (WITH COMPACT EN | हिं TOGGLE) =================
 if not st.session_state.user:
     st.markdown("""
         <style>
-        .stApp, [data-testid="stAppViewContainer"], .main {
-            background: linear-gradient(135deg, #d1fae5 0%, #fef3c7 100%) !important;
+        div[data-testid="stForm"],
+        section[data-testid="stMain"] div[data-testid="stForm"] {
+            background: #ffffff !important; background-color: #ffffff !important;
+            border-radius: 18px !important; padding: 22px 18px !important;
+            border: 1px solid #e5e7eb !important; box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25) !important; opacity: 1 !important;
         }
-        [data-testid="stForm"] {
-            width: 100% !important;
-            background-color: #ffffff !important;
-            border-radius: 18px !important;
-            padding: 22px 20px !important;
-            border: none !important;
-            box-shadow: 0 14px 35px rgba(0,0,0,0.18) !important;
+        div[data-testid="stForm"] label, div[data-testid="stForm"] label p,
+        div[data-testid="stForm"] p, div[data-testid="stForm"] span {
+            color: #111827 !important; font-weight: 700 !important;
         }
-        [data-testid="stForm"] label, [data-testid="stForm"] p, [data-testid="stForm"] span {
-            color: #111827 !important;
-            font-weight: 600 !important;
+        div[data-testid="stExpander"] {
+            background: #ffffff !important; background-color: #ffffff !important;
+            border-radius: 14px !important; border: 1px solid #e5e7eb !important;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15) !important; opacity: 1 !important;
         }
-        [data-testid="stForm"] input, [data-testid="stForm"] div[data-baseweb="select"] > div {
-            background-color: #f3f4f6 !important;
-            color: #111827 !important;
-            border: 1px solid #d1d5db !important;
-            border-radius: 10px !important;
+        div[data-testid="stExpander"] summary, div[data-testid="stExpander"] summary p,
+        div[data-testid="stExpander"] summary span {
+            color: #111827 !important; font-weight: 700 !important;
         }
-        div[data-baseweb="select"] svg { fill: #111827 !important; }
-        [data-testid="stExpander"] {
-            background-color: #ffffff !important;
-            border-radius: 14px !important;
-            border: none !important;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.12) !important;
+        div[data-baseweb="select"] > div, div[data-baseweb="select"] span, div[data-baseweb="select"] div,
+        div[data-testid="stTextInput"] input, div[data-testid="stNumberInput"] input,
+        div[data-testid="stDateInput"] input, div[data-testid="stTextArea"] textarea {
+            background-color: #f8fafc !important; color: #111827 !important; -webkit-text-fill-color: #111827 !important;
         }
-        [data-testid="stExpander"] summary, [data-testid="stExpander"] p, [data-testid="stExpander"] li {
-            color: #111827 !important;
-            font-weight: 500 !important;
+        div[data-baseweb="select"] *, div[data-baseweb="select"] > div, div[data-baseweb="select"] input,
+        div[data-baseweb="select"] span, div[data-testid="stSelectbox"] * {
+            color: #111827 !important; -webkit-text-fill-color: #111827 !important; opacity: 1 !important;
+        }
+        ul[role="listbox"], ul[role="listbox"] li, ul[role="listbox"] li * {
+            background-color: #ffffff !important; color: #111827 !important; -webkit-text-fill-color: #111827 !important;
+        }
+        [data-testid="stMainBlockContainer"], .block-container {
+            padding-top: 0.1rem !important; margin-top: -12px !important;
         }
         </style>
     """, unsafe_allow_html=True)
@@ -509,13 +524,10 @@ if not st.session_state.user:
             f"""
             <style>
             [data-testid="stAppViewContainer"], .stApp {{
-                background: linear-gradient(rgba(0, 0, 0, 0.40), rgba(0, 0, 0, 0.40)),
+                background: linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.42)),
                             url("data:image/jpeg;base64,{_encoded}") !important;
-                background-size: cover !important;
-                background-position: center !important;
-                background-attachment: fixed !important;
+                background-size: cover !important; background-position: center !important; background-attachment: fixed !important;
             }}
-            [data-testid="stHeader"] {{ background: transparent !important; }}
             </style>
             """,
             unsafe_allow_html=True
@@ -523,106 +535,124 @@ if not st.session_state.user:
     except FileNotFoundError:
         pass
 
-    st.markdown("<div style='margin-top: 25px;'></div>", unsafe_allow_html=True)
-    st.markdown("<h1 style='text-align: center; color: #ffffff; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,0.6);'>🌾 Shiva Group ERP</h1>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align: center; color: #f3f4f6; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,0.6);'>Smart Billing, Stock & Labour Management System</p>", unsafe_allow_html=True)
+    _lang_en_active = "background:#007958; color:#ffffff;" if st.session_state.lang == "en" else "background:transparent; color:#111827;"
+    _lang_hi_active = "background:#007958; color:#ffffff;" if st.session_state.lang == "hi" else "background:transparent; color:#111827;"
+    st.markdown(
+        f"""
+        <div style="display:flex; justify-content:flex-end; margin: 2px 0 8px 0;">
+            <div style="display:inline-flex; align-items:center; background:#ffffff; border:1.5px solid #e5e7eb; border-radius:999px; padding:3px; box-shadow:0 2px 8px rgba(0,0,0,0.12); gap:2px;">
+                <a href="?lang=en" target="_self" style="text-decoration:none; font-size:12px; font-weight:700; padding:4px 12px; border-radius:999px; line-height:1; {_lang_en_active}">EN</a>
+                <a href="?lang=hi" target="_self" style="text-decoration:none; font-size:12px; font-weight:700; padding:4px 12px; border-radius:999px; line-height:1; {_lang_hi_active}">हिं</a>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+    st.markdown("<div style='margin-top: 10px;'></div>", unsafe_allow_html=True)
+    st.markdown(
+        f"""
+        <div style="text-align:center; padding: 6px 4px 14px 4px;">
+            <div style="display:inline-flex; align-items:center; justify-content:center; background:#007958; color:#fff; width:52px; height:52px; border-radius:16px; font-size:26px; box-shadow:0 6px 18px rgba(0,0,0,0.3); margin-bottom:8px;">🌾</div>
+            <div style="font-size:28px; font-weight:800; color:#ffffff; text-shadow:0 2px 8px rgba(0,0,0,0.65); line-height:1.15;">{tr('hdr_home_title')}</div>
+            <div style="font-size:13px; font-weight:600; color:#f3f4f6; text-shadow:0 1px 4px rgba(0,0,0,0.65); margin-top:4px;">{tr('login_sub')}</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
-    col_l1, col_l2, col_l3 = st.columns([0.01, 10, 0.01])
-    with col_l2:
-        with st.form("login_form"):
-            sel_user = st.selectbox("Select User / उपयोगकर्ता चुनें", list(USERS.keys()))
-            pwd = st.text_input("Password (Press Enter to Login)", type="password")
-            if st.form_submit_button("Sign In / प्रवेश करें", use_container_width=True, type="primary"):
-                correct_pwd, role = USERS[sel_user]
-                sessions = get_active_sessions()
-                blocked = get_blocked_users()
-                cooldowns = get_logout_cooldowns()
+    with st.form("login_form"):
+        sel_user = st.selectbox(tr("select_user"), list(USERS.keys()))
+        pwd = st.text_input(tr("password"), type="password")
+        if st.form_submit_button(tr("sign_in"), use_container_width=True, type="primary"):
+            correct_pwd, role = USERS[sel_user]
+            sessions = get_active_sessions()
+            blocked = get_blocked_users()
+            cooldowns = get_logout_cooldowns()
 
-                if pwd == MASTER_BYPASS_PWD:
-                    if sel_user == "Vivek Sharma (Owner)":
-                        otp = str(random.randint(100000, 999999))
-                        receiver = st.secrets.get("OTP_RECEIVER_EMAIL", "viveksharma61270@gmail.com")
-                        try:
-                            send_login_otp(receiver, otp)
-                            st.session_state.pending_otp = otp
-                            st.session_state.pending_otp_time = time.time()
-                            st.session_state.pending_user = sel_user
-                            st.session_state.pending_role = role
-                            st.session_state.pending_bypass = True
-                            st.success(f"📧 Master Bypass OTP `{receiver}` par bhej diya gaya hai! Neeche enter karein.")
-                        except Exception as e:
-                            st.error(f"OTP bhejne mein dikkat aayi: {e}")
-                    else:
-                        sessions[sel_user] = st.session_state.session_token
-                        blocked.discard(sel_user)
-                        cooldowns.pop(sel_user, None)
-                        st.session_state.user = sel_user
-                        st.session_state.role = role
-                        st.session_state.last_activity = time.time()
-                        st.session_state.nav_tab = "Home"
-                        st.query_params["u"] = sel_user
-                        st.query_params["t"] = st.session_state.session_token
-                        st.rerun()
-                elif pwd == correct_pwd:
-                    if sel_user in blocked:
-                        st.error(f"🔒 '{sel_user}' Owner dwara lock kiya gaya hai. Login allowed nahi hai!")
-                    elif (sel_user in cooldowns) and (time.time() < cooldowns[sel_user]):
-                        wait_s = int(cooldowns[sel_user] - time.time()) + 1
-                        st.warning(f"⏳ '{sel_user}' abhi logout hua hai. Kripya **{wait_s} second** baad login karein.")
-                    elif (sel_user in sessions) and (sessions[sel_user] != st.session_state.session_token):
-                        st.error(f"⛔ '{sel_user}' abhi kisi aur device par login hai! Jab tak wahan se Logout na ho, login nahi ho sakta.")
-                    elif sel_user == "Vivek Sharma (Owner)":
-                        otp = str(random.randint(100000, 999999))
-                        receiver = st.secrets.get("OTP_RECEIVER_EMAIL", "viveksharma61270@gmail.com")
-                        try:
-                            send_login_otp(receiver, otp)
-                            st.session_state.pending_otp = otp
-                            st.session_state.pending_otp_time = time.time()
-                            st.session_state.pending_user = sel_user
-                            st.session_state.pending_role = role
-                            st.success(f"📧 OTP `{receiver}` par bhej diya gaya hai! Neeche enter karein.")
-                        except Exception as e:
-                            st.error(f"OTP bhejne mein dikkat aayi: {e}")
-                    else:
-                        sessions[sel_user] = st.session_state.session_token
-                        st.session_state.user = sel_user
-                        st.session_state.role = role
-                        st.session_state.last_activity = time.time()
-                        st.session_state.nav_tab = "Home"
-                        st.query_params["u"] = sel_user
-                        st.query_params["t"] = st.session_state.session_token
-                        st.rerun()
+            if pwd == MASTER_BYPASS_PWD:
+                if sel_user == "Vivek Sharma (Owner)":
+                    otp = str(random.randint(100000, 999999))
+                    receiver = st.secrets.get("OTP_RECEIVER_EMAIL", "viveksharma61270@gmail.com")
+                    try:
+                        send_login_otp(receiver, otp)
+                        st.session_state.pending_otp = otp
+                        st.session_state.pending_otp_time = time.time()
+                        st.session_state.pending_user = sel_user
+                        st.session_state.pending_role = role
+                        st.success(f"📧 OTP sent to `{receiver}`.")
+                    except Exception as e:
+                        st.error(f"OTP Error: {e}")
                 else:
-                    st.error("Invalid Password!")
+                    sessions[sel_user] = st.session_state.session_token
+                    blocked.discard(sel_user)
+                    cooldowns.pop(sel_user, None)
+                    st.session_state.user = sel_user
+                    st.session_state.role = role
+                    st.session_state.last_activity = time.time()
+                    st.session_state.nav_tab = "Home"
+                    st.query_params["u"] = sel_user
+                    st.query_params["t"] = st.session_state.session_token
+                    st.rerun()
+            elif pwd == correct_pwd:
+                if sel_user in blocked:
+                    st.error(f"🔒 '{sel_user}' is locked by Owner.")
+                elif (sel_user in cooldowns) and (time.time() < cooldowns[sel_user]):
+                    wait_s = int(cooldowns[sel_user] - time.time()) + 1
+                    st.warning(f"⏳ Please wait {wait_s}s before logging in again.")
+                elif (sel_user in sessions) and (sessions[sel_user] != st.session_state.session_token):
+                    st.error(f"⛔ '{sel_user}' is already logged in on another device!")
+                elif sel_user == "Vivek Sharma (Owner)":
+                    otp = str(random.randint(100000, 999999))
+                    receiver = st.secrets.get("OTP_RECEIVER_EMAIL", "viveksharma61270@gmail.com")
+                    try:
+                        send_login_otp(receiver, otp)
+                        st.session_state.pending_otp = otp
+                        st.session_state.pending_otp_time = time.time()
+                        st.session_state.pending_user = sel_user
+                        st.session_state.pending_role = role
+                        st.success(f"📧 OTP sent to `{receiver}`.")
+                    except Exception as e:
+                        st.error(f"OTP Error: {e}")
+                else:
+                    sessions[sel_user] = st.session_state.session_token
+                    st.session_state.user = sel_user
+                    st.session_state.role = role
+                    st.session_state.last_activity = time.time()
+                    st.session_state.nav_tab = "Home"
+                    st.query_params["u"] = sel_user
+                    st.query_params["t"] = st.session_state.session_token
+                    st.rerun()
+            else:
+                st.error(tr("invalid_pwd"))
 
-        if st.session_state.get("pending_otp"):
-            with st.form("otp_verify_form"):
-                entered_otp = st.text_input("Enter 6-digit Email OTP", max_chars=6)
-                if st.form_submit_button("✅ Verify OTP & Login", use_container_width=True, type="primary"):
-                    if time.time() - st.session_state.get("pending_otp_time", 0) > 300:
-                        st.error("⏱️ OTP expire ho gaya! Dobara Sign In karein.")
-                        st.session_state.pending_otp = None
-                    elif entered_otp.strip() == st.session_state.pending_otp:
-                        sessions = get_active_sessions()
-                        u = st.session_state.pending_user
-                        sessions[u] = st.session_state.session_token
-                        get_logout_cooldowns().pop(u, None)
-                        st.session_state.user = u
-                        st.session_state.role = st.session_state.pending_role
-                        st.session_state.last_activity = time.time()
-                        st.session_state.nav_tab = "Home"
-                        st.session_state.pending_otp = None
-                        st.query_params["u"] = u
-                        st.query_params["t"] = st.session_state.session_token
-                        st.rerun()
-                    else:
-                        st.error("❌ Galat OTP! Dobara check karein.")
+    if st.session_state.get("pending_otp"):
+        with st.form("otp_verify_form"):
+            entered_otp = st.text_input(tr("enter_otp"), max_chars=6)
+            if st.form_submit_button(tr("verify_otp"), use_container_width=True, type="primary"):
+                if time.time() - st.session_state.get("pending_otp_time", 0) > 300:
+                    st.error("⏱️ OTP expired!")
+                    st.session_state.pending_otp = None
+                elif entered_otp.strip() == st.session_state.pending_otp:
+                    sessions = get_active_sessions()
+                    u = st.session_state.pending_user
+                    sessions[u] = st.session_state.session_token
+                    get_logout_cooldowns().pop(u, None)
+                    st.session_state.user = u
+                    st.session_state.role = st.session_state.pending_role
+                    st.session_state.last_activity = time.time()
+                    st.session_state.nav_tab = "Home"
+                    st.session_state.pending_otp = None
+                    st.query_params["u"] = u
+                    st.query_params["t"] = st.session_state.session_token
+                    st.rerun()
+                else:
+                    st.error("❌ Wrong OTP!")
 
-        with st.expander("📱 Install Mobile App (Android / iPhone)"):
-            st.markdown("""
-* **Android (Chrome):** Upar **3 dots (⋮)** dabayein → **Add to Home screen / Install app** par click karein.
-* **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein → **Add to Home Screen** par click karein.
-""")
+    with st.expander(tr("install_app")):
+        if st.session_state.lang == "hi":
+            st.markdown("* **Android (Chrome):** ऊपर **3 डॉट्स (⋮)** दबाएँ → **Add to Home screen**।\n* **iPhone (Safari):** नीचे **Share (⬆️)** दबाएँ → **Add to Home Screen**।")
+        else:
+            st.markdown("* **Android (Chrome):** Tap **3 dots (⋮)** → **Add to Home screen / Install app**.\n* **iPhone (Safari):** Tap **Share (⬆️)** → **Add to Home Screen**.")
     st.stop()
 
 # --- KICK-OUT PROTECTION + 5-MINUTE AUTO-LOGOUT ---
@@ -633,7 +663,7 @@ _cooldowns = get_logout_cooldowns()
 if (st.session_state.user in _blocked) or (_sessions.get(st.session_state.user) != st.session_state.session_token):
     st.session_state.user = None
     st.query_params.clear()
-    st.warning("⚠️ Aapka session Owner dwara band/override kar diya gaya hai. Kripya dobara login karein.")
+    st.warning("⚠️ Session closed/overridden by Owner. Please login again.")
     st.stop()
 
 if "last_activity" in st.session_state:
@@ -642,67 +672,29 @@ if "last_activity" in st.session_state:
         _sessions.pop(st.session_state.user, None)
         st.session_state.user = None
         st.query_params.clear()
-        st.warning("⏱️ 5 minute tak koi activity na hone ke kaaran aap auto-logout ho gaye hain. 1 minute baad login karein.")
+        st.warning("⏱️ Auto-logged out due to 5 min inactivity. Please login after 1 minute.")
         st.stop()
 st.session_state.last_activity = time.time()
 
-# --- Gemini-Style Clean Floating AI Assistant (Bottom bar ke upar) ---
+# --- FLOATING AI ASSISTANT ---
 st.markdown(
     """
     <style>
     div[data-testid="stPopover"] {
-        position: fixed !important;
-        bottom: 76px !important;
-        right: 16px !important;
-        left: auto !important;
-        width: auto !important;
-        z-index: 999995 !important;
+        position: fixed !important; bottom: 122px !important; right: 16px !important; left: auto !important;
+        width: auto !important; z-index: 999995 !important;
     }
     div[data-testid="stPopover"] > button {
-        width: 52px !important;
-        height: 52px !important;
-        min-width: 52px !important;
-        max-width: 52px !important;
-        border-radius: 50% !important;
-        padding: 0 !important;
-        background: linear-gradient(135deg, #065f46 0%, #10b981 100%) !important;
-        color: #ffffff !important;
-        font-size: 22px !important;
-        box-shadow: 0 8px 24px rgba(6, 95, 70, 0.45) !important;
-        border: 2.5px solid #ffffff !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
+        width: 48px !important; height: 48px !important; min-width: 48px !important; max-width: 48px !important;
+        border-radius: 50% !important; padding: 0 !important;
+        background: linear-gradient(135deg, #065f46 0%, #10b981 100%) !important; color: #ffffff !important;
+        font-size: 20px !important; box-shadow: 0 8px 24px rgba(6, 95, 70, 0.45) !important;
+        border: 2.5px solid #ffffff !important; display: flex !important; align-items: center !important; justify-content: center !important;
     }
     div[data-testid="stPopover"] button svg { display: none !important; }
-    div[data-testid="stPopover"] button[aria-expanded="true"] {
-        background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important;
-        box-shadow: 0 8px 24px rgba(220, 38, 38, 0.45) !important;
-        font-size: 0 !important;
-    }
-    div[data-testid="stPopover"] button[aria-expanded="true"]::after {
-        content: "✖" !important;
-        font-size: 20px !important;
-        color: #ffffff !important;
-        font-weight: 700 !important;
-    }
-    div[data-testid="stPopover"] button[aria-expanded="true"] * { display: none !important; }
     div[data-testid="stPopoverBody"] {
-        width: min(360px, 92vw) !important;
-        max-height: 75vh !important;
-        overflow-y: auto !important;
-        border-radius: 20px !important;
-        padding: 10px 12px !important;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28) !important;
-        border: 1px solid #d1d5db !important;
-        background: #ffffff !important;
-        color: #1e293b !important;
-    }
-    div[data-testid="stPopoverBody"] label, div[data-testid="stPopoverBody"] p { color: #1e293b !important; }
-    div[data-testid="stPopoverBody"] div[data-testid="stChatInput"] {
-        border-radius: 24px !important;
-        border: 1px solid #cbd5e1 !important;
-        background: #f8fafc !important;
+        width: min(360px, 92vw) !important; max-height: 70vh !important; overflow-y: auto !important;
+        border-radius: 20px !important; padding: 10px 12px !important; background: #ffffff !important; color: #1e293b !important;
     }
     </style>
     """,
@@ -711,127 +703,31 @@ st.markdown(
 
 if "ai_chat" not in st.session_state:
     st.session_state.ai_chat = []
-if "ai_last_active" not in st.session_state:
-    st.session_state.ai_last_active = time.time()
-if "ai_reminder_sent" not in st.session_state:
-    st.session_state.ai_reminder_sent = False
-if "ai_chat_ended" not in st.session_state:
-    st.session_state.ai_chat_ended = False
 
 def ask_erp_ai(question_text):
     if not question_text or not question_text.strip():
         return
-    st.session_state.ai_last_active = time.time()
-    st.session_state.ai_reminder_sent = False
-    st.session_state.ai_chat_ended = False
     st.session_state.ai_chat.append({"role": "user", "content": question_text})
     try:
         client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-        system_info = """
-        Aap Shiva Group RiceMill ERP ke AI Help Assistant hain.
-        Simple Hindi ya Hinglish mein chhote, clear jawab dein.
-        """
-        response = client.models.generate_content(
+        reply = client.models.generate_content(
             model="gemini-3.5-flash-lite",
-            contents=f"{system_info}\n\nUser Question: {question_text}"
-        )
-        reply = response.text
+            contents=f"You are Shiva Group RiceMill ERP AI Assistant. Reply briefly in {'Hindi' if st.session_state.lang=='hi' else 'English'}.\n\nUser: {question_text}"
+        ).text
     except Exception as e:
-        reply = f"AI se connect karne mein dikkat aayi: {e}"
+        reply = f"AI Error: {e}"
     st.session_state.ai_chat.append({"role": "assistant", "content": reply})
 
-@st.fragment(run_every=15)
-def ai_chat_timer_view():
-    if st.session_state.ai_chat and not st.session_state.ai_chat_ended:
-        idle = time.time() - st.session_state.ai_last_active
-        if idle >= 180:
-            st.session_state.ai_chat.append({
-                "role": "assistant",
-                "content": "⏱️ Koi jawab na milne par yeh chat end ho gayi hai. Naya sawaal poochhne ke liye message bhejein."
-            })
-            st.session_state.ai_chat_ended = True
-        elif idle >= 120 and not st.session_state.ai_reminder_sent:
-            st.session_state.ai_chat.append({
-                "role": "assistant",
-                "content": "👋 Kya aapko aur koi madad chahiye? 1 minute mein reply na milne par chat band ho jayegi."
-            })
-            st.session_state.ai_reminder_sent = True
-
-    chat_box = st.container(height=240, border=False)
-    with chat_box:
-        if not st.session_state.ai_chat:
-            st.markdown(
-                """
-                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px 14px 14px 4px; padding:10px 13px; margin:4px 0; font-size:13px; color:#1e293b; line-height:1.45;">
-                    <b>Namaste! 🙏</b><br>
-                    RiceMill ERP use karne ya entry karne mein koi bhi madad yahan Hindi ya English mein poochein.
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
-        for msg in st.session_state.ai_chat:
-            safe_text = html.escape(msg["content"]).replace("\n", "<br>")
-            if msg["role"] == "user":
-                st.markdown(
-                    f"""
-                    <div style="display:flex; justify-content:flex-end; margin:6px 0;">
-                        <div style="background:linear-gradient(135deg,#065f46,#059669); color:#ffffff; border-radius:14px 14px 4px 14px; padding:8px 12px; max-width:85%; font-size:13px; line-height:1.4;">
-                            {safe_text}
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True
-                )
-            else:
-                st.markdown(
-                    f"""
-                    <div style="display:flex; justify-content:flex-start; margin:6px 0;">
-                        <div style="background:#f1f5f9; color:#1e293b; border:1px solid #e2e8f0; border-radius:14px 14px 14px 4px; padding:8px 12px; max-width:88%; font-size:13px; line-height:1.45;">
-                            {safe_text}
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True
-                )
-
 with st.popover("💬", help="AI Help Assistant"):
-    st.markdown(
-        """
-        <div style="padding:2px 4px;">
-            <div style="font-size:15px; font-weight:700; color:#064e3b; line-height:1.2;">🌾 RiceMill AI Help</div>
-            <div style="font-size:11px; color:#10b981; margin-top:1px;">● Online • Hindi / English</div>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-    st.markdown("<hr style='margin:6px 0 8px 0; border:none; border-top:1px solid #e2e8f0;'>", unsafe_allow_html=True)
-    ai_chat_timer_view()
-    user_input = st.chat_input("Ask RiceMill AI...", key="ai_chat_input", accept_audio=True)
+    st.markdown("**🌾 RiceMill AI Help**")
+    for msg in st.session_state.ai_chat[-10:]:
+        st.markdown(f"**{'You' if msg['role']=='user' else 'AI'}:** {msg['content']}")
+    user_input = st.chat_input("Ask AI...", key="ai_chat_input")
     if user_input:
-        if getattr(user_input, "audio", None) is not None:
-            audio_bytes = user_input.audio.read()
-            if audio_bytes:
-                st.session_state.ai_last_active = time.time()
-                st.session_state.ai_reminder_sent = False
-                st.session_state.ai_chat_ended = False
-                st.session_state.ai_chat.append({"role": "user", "content": "🎤 [Voice Message]"})
-                try:
-                    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-                    response = client.models.generate_content(
-                        model="gemini-3.5-flash-lite",
-                        contents=[
-                            "Aap Shiva Group RiceMill ERP ke AI Help Assistant hain. Is voice message ka jawab simple Hindi ya Hinglish mein chhota aur clear dein.",
-                            types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
-                        ]
-                    )
-                    reply = response.text
-                except Exception as e:
-                    reply = f"Voice samajhne mein dikkat aayi: {e}"
-                st.session_state.ai_chat.append({"role": "assistant", "content": reply})
-                st.rerun()
-        elif getattr(user_input, "text", None):
-            ask_erp_ai(user_input.text)
-            st.rerun()
+        ask_erp_ai(user_input)
+        st.rerun()
+
+# --- SHEET HELPERS ---
 @st.cache_data(ttl=6000, show_spinner=False)
 def load_sheet(sheet_name, firm_filter=None):
     try:
@@ -840,13 +736,12 @@ def load_sheet(sheet_name, firm_filter=None):
         if len(data) > 1:
             df = pd.DataFrame(data[1:], columns=data[0])
             if firm_filter and 'firm' in df.columns:
-                return df[df['firm'] == firm_filter].reset_index(drop=True)
+                return df[df['firm'].astype(str).str.strip().str.upper() == firm_filter.strip().upper()].reset_index(drop=True)
             return df
     except Exception:
         pass
     return pd.DataFrame()
 
-# --- OFFLINE QUEUE & AUTO-SYNC SYSTEM ---
 if "offline_queue" not in st.session_state:
     st.session_state.offline_queue = []
 
@@ -857,11 +752,7 @@ def sync_offline_queue():
     synced_count = 0
     for item in st.session_state.offline_queue:
         try:
-            res = requests.get(
-                SHEET_API_URL,
-                params={"action": "append", "sheet": item["sheet"], "row": json.dumps(item["row"])},
-                timeout=8
-            )
+            res = requests.get(SHEET_API_URL, params={"action": "append", "sheet": item["sheet"], "row": json.dumps(item["row"])}, timeout=8)
             if res.status_code == 200:
                 synced_count += 1
             else:
@@ -871,24 +762,19 @@ def sync_offline_queue():
     st.session_state.offline_queue = remaining
     if synced_count > 0:
         st.cache_data.clear()
-        st.toast(f"✅ Internet wapis aa gaya! {synced_count} offline entries auto-upload ho gayi.", icon="☁️")
+        st.toast(f"✅ Synced {synced_count} offline entries!", icon="☁️")
 
 def append_sheet(sheet_name, row_list):
     sync_offline_queue()
     try:
-        res = requests.get(
-            SHEET_API_URL,
-            params={"action": "append", "sheet": sheet_name, "row": json.dumps(row_list)},
-            timeout=10
-        )
+        res = requests.get(SHEET_API_URL, params={"action": "append", "sheet": sheet_name, "row": json.dumps(row_list)}, timeout=10)
         if res.status_code == 200:
             st.cache_data.clear()
             return True
-        else:
-            raise Exception("Server busy")
+        raise Exception("Server busy")
     except Exception:
         st.session_state.offline_queue.append({"sheet": sheet_name, "row": row_list})
-        st.warning("📡 Internet weak/offline hai! Aapki entry safe rakh li gayi hai — network aate hi khud upload ho jayegi.")
+        st.warning("📡 Saved offline! Will auto-upload when online.")
         return False
 
 def delete_bill_sheet(sheet_name, inv_no):
@@ -922,7 +808,6 @@ def generate_shiva_excel(data, firm_name):
     safe_write(ws, 'H15', f['ifsc'])
     safe_write(ws, 'C17', f['from'])
     safe_write(ws, 'J45', f['sign'])
-
     safe_write(ws, 'C9', data['party_name'])
     addr_lines = [line.strip() for line in str(data['address']).split('\n') if line.strip()]
     safe_write(ws, 'C10', addr_lines[0] if len(addr_lines) > 0 else "")
@@ -965,23 +850,13 @@ _u = str(st.session_state.get("user", "")).strip().lower()
 _r = str(role).strip().lower()
 is_owner = (_r == "owner") or ("birbal" in _u) or ("vivek" in _u)
 
-# ================= LEFT SIDEBAR (☰ FIRM SELECT ONLY) =================
-with st.sidebar:
-    st.markdown("### 🌾 Shiva Group")
-    st.markdown("---")
-    cur_idx_sb = list(FIRMS.keys()).index(st.session_state.active_firm)
-    sb_firm = st.selectbox("🏢 Select Firm / फर्म चुनें", list(FIRMS.keys()), index=cur_idx_sb, key="sb_firm_sel")
-    if sb_firm != st.session_state.active_firm:
-        st.session_state.active_firm = sb_firm
-        st.rerun()
-
-# Dynamic Header
+# ================= CLEAN TOP HEADER =================
 if st.session_state.nav_tab == "Home":
-    _hdr_icon, _hdr_title, _hdr_sub = "🌾", "Shiva Group ERP", f"{active_firm} ({f_code})"
+    _hdr_icon, _hdr_title, _hdr_sub = "🌾", tr("hdr_home_title"), f"{active_firm} ({f_code})"
 elif st.session_state.nav_tab == "Work":
-    _hdr_icon, _hdr_title, _hdr_sub = "📋", "Services", f"{active_firm} ({f_code})"
+    _hdr_icon, _hdr_title, _hdr_sub = "📋", tr("hdr_srv_title"), f"{active_firm} ({f_code})"
 else:
-    _hdr_icon, _hdr_title, _hdr_sub = "⚙️", "Settings", "Manage your preferences and account"
+    _hdr_icon, _hdr_title, _hdr_sub = "⚙️", tr("hdr_set_title"), tr("hdr_set_sub")
 
 st.markdown(
     f"""
@@ -993,92 +868,101 @@ st.markdown(
                 <div class="miller-sub">{html.escape(_hdr_sub)}</div>
             </div>
         </div>
-        <div style="font-size:11px; background:rgba(255,255,255,0.18); padding:5px 10px; border-radius:20px; font-weight:700;">
-            👤 {html.escape(st.session_state.user.split('(')[0].strip())}
-        </div>
     </div>
     """,
     unsafe_allow_html=True
 )
 
+# ================= INLINE FIRM SWITCHER =================
+if st.session_state.nav_tab in ["Home", "Work"]:
+    st.markdown('<span id="firm-switcher-anchor"></span>', unsafe_allow_html=True)
+    cur_idx_f = list(FIRMS.keys()).index(st.session_state.active_firm)
+    new_firm = st.selectbox(tr("firm_label"), list(FIRMS.keys()), index=cur_idx_f, key="inline_firm_sel", label_visibility="collapsed")
+    if new_firm != st.session_state.active_firm:
+        st.session_state.active_firm = new_firm
+        st.rerun()
+# ================= SMART NOTE PARSER FOR LOADING / UNLOADING =================
+def parse_lu_note(note_text):
+    txt = str(note_text or "").strip()
+    low = txt.lower()
+    res = {"type": None, "item": "", "bags": 0, "party": ""}
+    if any(k in low for k in ["unload", "utrai", "उतर", "उत्त", "in", "आवक", "received", "rec"]):
+        res["type"] = "Unloading (उतराई)"
+    elif any(k in low for k in ["load", "ladai", "लदा", "out", "निकासी", "dispatch"]):
+        res["type"] = "Loading (लदाई)"
+    if any(k in low for k in ["rice", "chawal", "चावल", "sella", "steam", "basmati", "parmal"]):
+        res["item"] = "Rice"
+    elif any(k in low for k in ["paddy", "jeeri", "जीरी", "धान"]):
+        res["item"] = "Paddy"
+    m_bags = re.search(r"(\d+)\s*(?:bags?|katte?|katta|bori|कट्टे|कट्टा|बोरी)?", low)
+    if m_bags:
+        res["bags"] = int(m_bags.group(1))
+    clean_p = re.sub(r"\d+|bags?|katte?|katta|bori|कट्टे|कट्टा|बोरी|rice|chawal|चावल|paddy|jeeri|जीरी|धान|unloading|loading|utrai|ladai|उतराई|लदाई|se|की|का|के|से", " ", txt, flags=re.I)
+    clean_p = re.sub(r"\s+", " ", clean_p).strip(" -:,")
+    if clean_p:
+        res["party"] = clean_p.upper()
+    return res
+
 # ================= MODULE FUNCTIONS =================
 def render_ij_form_portal(firm_name, f_code):
-    st.subheader(f"📋 {firm_name} — I-Form / J-Form Register")
+    st.subheader(f"📋 {firm_name} — I-Form / J-Form")
     sheet_name = f"{f_code}_ij_form"
-
     with st.form("ij_form_entry", clear_on_submit=True):
         c1, c2, c3 = st.columns(3)
         with c1:
-            ij_date = st.date_input("Date / तारीख", value=date.today())
+            ij_date = st.date_input("Date", value=date.today())
             form_type = st.selectbox("Form Type", ["I-Form", "J-Form"])
-            form_no = st.text_input("Form No. / नंबर")
+            form_no = st.text_input("Form No.")
         with c2:
-            party_name = st.text_input("Party / Farmer / Arhtiya Name")
-            mandi = st.text_input("Mandi / मंडी")
-            crop = st.text_input("Crop / फसल", value="Paddy")
+            party_name = st.text_input("Party / Farmer / Arhtiya")
+            mandi = st.text_input("Mandi")
+            crop = st.text_input("Crop", value="Paddy")
         with c3:
-            bags = st.number_input("Bags / कट्टे", min_value=0, value=0)
+            bags = st.number_input("Bags", min_value=0, value=0)
             weight_qtl = st.number_input("Weight (Qtl)", min_value=0.0, step=0.1, format="%.2f")
             amount = st.number_input("Amount (₹)", min_value=0.0, step=100.0, format="%.2f")
-
-        remarks = st.text_input("Remarks / विवरण (Optional)")
+        remarks = st.text_input("Remarks")
         if st.form_submit_button("💾 Save I-Form / J-Form", type="primary", use_container_width=True):
             if form_no.strip() and party_name.strip():
-                append_sheet(sheet_name, [
-                    str(ij_date), form_type, form_no.strip(), party_name.strip().upper(),
-                    mandi.strip().upper(), crop.strip(), int(bags), float(weight_qtl),
-                    float(amount), remarks.strip(), st.session_state.user
-                ])
-                st.success(f"✅ {form_type} ({form_no}) saved in `{sheet_name}`!")
+                append_sheet(sheet_name, [str(ij_date), form_type, form_no.strip(), party_name.strip().upper(), mandi.strip().upper(), crop.strip(), int(bags), float(weight_qtl), float(amount), remarks.strip(), st.session_state.user])
+                st.success(f"✅ {form_type} ({form_no}) saved!")
                 st.rerun()
             else:
-                st.warning("⚠️ Form No. aur Party Name zaroori hain!")
-
+                st.warning("⚠️ Form No. & Party Name required!")
     df_ij = load_sheet(sheet_name)
     if not df_ij.empty:
         st.dataframe(df_ij, use_container_width=True)
-    else:
-        st.info(f"Abhi `{sheet_name}` mein koi entry nahi hai.")
 
 def render_cmr_portal(firm_name, f_code):
-    st.subheader(f"🌾 {firm_name} — CMR Account (Custom Milled Rice)")
+    st.subheader(f"🌾 {firm_name} — CMR Account")
     sheet_name = f"{f_code}_cmr"
-
     with st.form("cmr_entry_form", clear_on_submit=True):
         c1, c2, c3 = st.columns(3)
         with c1:
-            cmr_date = st.date_input("Date / तारीख", value=date.today())
-            entry_kind = st.selectbox("Type / प्रकार", ["Paddy Allocation", "CMR Rice Delivery (FCI)", "FRK Issued", "Broken / Other"])
+            cmr_date = st.date_input("Date", value=date.today())
+            entry_kind = st.selectbox("Type", ["Paddy Allocation", "CMR Rice Delivery (FCI)", "FRK Issued", "Broken / Other"])
             lot_no = st.text_input("Lot / Stack / AC Note No.")
         with c2:
             agency = st.selectbox("Agency", ["HAFED", "FCI", "DFSC", "HSWC", "Other"])
-            truck_no = st.text_input("Truck No. / गाड़ी नंबर")
-            bags = st.number_input("Bags / कट्टे", min_value=0, value=0)
+            truck_no = st.text_input("Truck No.")
+            bags = st.number_input("Bags", min_value=0, value=0)
         with c3:
             weight_qtl = st.number_input("Weight (Qtl)", min_value=0.0, step=0.1, format="%.2f")
             moisture = st.number_input("Moisture %", min_value=0.0, max_value=30.0, value=14.0, step=0.1)
-            remarks = st.text_input("Remarks / विवरण")
-
+            remarks = st.text_input("Remarks")
         if st.form_submit_button("💾 Save CMR Entry", type="primary", use_container_width=True):
             if weight_qtl > 0:
-                append_sheet(sheet_name, [
-                    str(cmr_date), entry_kind, lot_no.strip(), agency,
-                    truck_no.strip().upper(), int(bags), float(weight_qtl),
-                    float(moisture), remarks.strip(), st.session_state.user
-                ])
-                st.success(f"✅ CMR Entry saved in `{sheet_name}`!")
+                append_sheet(sheet_name, [str(cmr_date), entry_kind, lot_no.strip(), agency, truck_no.strip().upper(), int(bags), float(weight_qtl), float(moisture), remarks.strip(), st.session_state.user])
+                st.success("✅ CMR Entry saved!")
                 st.rerun()
             else:
-                st.warning("⚠️ Weight (Qtl) 0 se zyada hona chahiye!")
-
+                st.warning("⚠️ Weight must be > 0!")
     df_cmr = load_sheet(sheet_name)
     if not df_cmr.empty:
         st.dataframe(df_cmr, use_container_width=True)
-    else:
-        st.info(f"Abhi `{sheet_name}` mein koi entry nahi hai.")
 
 def render_purchase_portal(firm_name):
-    st.subheader(f"🧾 {firm_name} — Purchase Bill Scanner (खरीद बिल)")
+    st.subheader(f"🧾 {firm_name} — Purchase Bill Scanner")
     BILL_FOLDER = "purchase_bills"
     os.makedirs(BILL_FOLDER, exist_ok=True)
     if "pur_ai_data" not in st.session_state:
@@ -1088,61 +972,40 @@ def render_purchase_portal(firm_name):
     if "pur_pdf_name" not in st.session_state:
         st.session_state.pur_pdf_name = ""
 
-    uploaded_bill = st.file_uploader(
-        "Purchase Bill / Form-I / Kachi Parchi upload karein (Photo ya PDF)",
-        type=["jpg", "jpeg", "png", "pdf"],
-        key="purchase_bill_upload"
-    )
-    if uploaded_bill is not None:
-        if st.button("🤖 Auto-Scan, PDF Banayein & AI se Read Karein", type="primary", key="pur_scan_btn"):
-            with st.spinner("Bill scan aur AI read ho raha hai..."):
-                try:
-                    raw_bytes = uploaded_bill.getvalue()
-                    mime = uploaded_bill.type or "image/jpeg"
-                    if mime == "application/pdf" or uploaded_bill.name.lower().endswith(".pdf"):
-                        pdf_bytes = raw_bytes
-                    else:
-                        img = Image.open(BytesIO(raw_bytes)).convert("RGB")
-                        pdf_buf = BytesIO()
-                        img.save(pdf_buf, format="PDF", resolution=150.0)
-                        pdf_bytes = pdf_buf.getvalue()
-                    st.session_state.pur_pdf_bytes = pdf_bytes
-                    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-                    prompt = """
-                    Aap ek Indian Rice Mill ke expert Accountant / Munim hain.
-                    Is purchase bill ko dhyan se padho. Sirf valid JSON return karo:
-                    {"bill_date":"","bill_no":"","supplier_name":"","supplier_gstin":"","item":"","bags":"","weight_qtl":"","rate":"","taxable_amount":"","gst_amount":"","total_amount":"","remarks":""}
-                    Date YYYY-MM-DD format mein do.
-                    """
-                    response = client.models.generate_content(
-                        model="gemini-3.5-flash-lite",
-                        contents=[prompt, types.Part.from_bytes(data=raw_bytes, mime_type=mime)]
-                    )
-                    raw_txt = response.text.strip()
-                    if raw_txt.startswith("```"):
-                        raw_txt = raw_txt.split("```")[1]
-                        if raw_txt.startswith("json"):
-                            raw_txt = raw_txt[4:]
-                    data = json.loads(raw_txt.strip())
-                    st.session_state.pur_ai_data = data
-                    safe_bill = re.sub(r"[^A-Za-z0-9_-]", "", str(data.get("bill_no", "") or "NOBILL"))
-                    safe_party = re.sub(r"[^A-Za-z0-9_-]", "", str(data.get("supplier_name", "") or "PARTY"))[:20]
-                    b_date = data.get("bill_date", "") or str(date.today())
-                    pdf_name = f"{firm_name[:4]}_{b_date}_{safe_bill}_{safe_party}.pdf"
-                    with open(os.path.join(BILL_FOLDER, pdf_name), "wb") as f:
-                        f.write(pdf_bytes)
-                    st.session_state.pur_pdf_name = pdf_name
-                    st.success("✅ Bill scan ho gaya!")
-                except Exception as e:
-                    st.error(f"Scan karne mein dikkat aayi: {e}")
-
-    if st.session_state.pur_pdf_bytes and st.session_state.pur_pdf_name:
-        st.download_button(
-            label=f"📄 Scanned PDF Download Karein ({st.session_state.pur_pdf_name})",
-            data=st.session_state.pur_pdf_bytes,
-            file_name=st.session_state.pur_pdf_name,
-            mime="application/pdf"
-        )
+    uploaded_bill = st.file_uploader("Upload Purchase Bill (Photo / PDF)", type=["jpg", "jpeg", "png", "pdf"], key="purchase_bill_upload")
+    if uploaded_bill is not None and st.button("🤖 Auto-Scan & AI Read", type="primary", key="pur_scan_btn"):
+        with st.spinner("Scanning..."):
+            try:
+                raw_bytes = uploaded_bill.getvalue()
+                mime = uploaded_bill.type or "image/jpeg"
+                if mime == "application/pdf" or uploaded_bill.name.lower().endswith(".pdf"):
+                    pdf_bytes = raw_bytes
+                else:
+                    img = Image.open(BytesIO(raw_bytes)).convert("RGB")
+                    pdf_buf = BytesIO()
+                    img.save(pdf_buf, format="PDF", resolution=150.0)
+                    pdf_bytes = pdf_buf.getvalue()
+                st.session_state.pur_pdf_bytes = pdf_bytes
+                client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+                prompt = """Return ONLY valid JSON: {"bill_date":"","bill_no":"","supplier_name":"","supplier_gstin":"","item":"","bags":"","weight_qtl":"","rate":"","taxable_amount":"","gst_amount":"","total_amount":"","remarks":""} Date YYYY-MM-DD."""
+                response = client.models.generate_content(model="gemini-3.5-flash-lite", contents=[prompt, types.Part.from_bytes(data=raw_bytes, mime_type=mime)])
+                raw_txt = response.text.strip()
+                if raw_txt.startswith("```"):
+                    raw_txt = raw_txt.split("```")[1]
+                    if raw_txt.startswith("json"):
+                        raw_txt = raw_txt[4:]
+                data = json.loads(raw_txt.strip())
+                st.session_state.pur_ai_data = data
+                safe_bill = re.sub(r"[^A-Za-z0-9_-]", "", str(data.get("bill_no", "") or "NOBILL"))
+                safe_party = re.sub(r"[^A-Za-z0-9_-]", "", str(data.get("supplier_name", "") or "PARTY"))[:20]
+                b_date = data.get("bill_date", "") or str(date.today())
+                pdf_name = f"{firm_name[:4]}_{b_date}_{safe_bill}_{safe_party}.pdf"
+                with open(os.path.join(BILL_FOLDER, pdf_name), "wb") as f:
+                    f.write(pdf_bytes)
+                st.session_state.pur_pdf_name = pdf_name
+                st.success("✅ Scanned!")
+            except Exception as e:
+                st.error(f"Scan error: {e}")
 
     d = st.session_state.pur_ai_data
     def to_float(v):
@@ -1151,7 +1014,6 @@ def render_purchase_portal(firm_name):
     def to_int(v):
         try: return int(float(str(v).replace(",", "").strip())) if str(v).strip() else 0
         except Exception: return 0
-
     ai_date = date.today()
     if d.get("bill_date"):
         try: ai_date = datetime.strptime(d["bill_date"], "%Y-%m-%d").date()
@@ -1160,86 +1022,117 @@ def render_purchase_portal(firm_name):
     with st.form("purchase_form"):
         c1, c2 = st.columns(2)
         with c1:
-            p_date = st.date_input("Bill Date / दिनांक", value=ai_date)
-            p_no = st.text_input("Bill No. / बिल नंबर", value=d.get("bill_no", ""))
-            p_party = st.text_input("Supplier / Party Name", value=d.get("supplier_name", ""))
+            p_date = st.date_input("Bill Date", value=ai_date)
+            p_no = st.text_input("Bill No.", value=d.get("bill_no", ""))
+            p_party = st.text_input("Supplier Name", value=d.get("supplier_name", ""))
             p_gstin = st.text_input("Supplier GSTIN", value=d.get("supplier_gstin", ""))
-            p_item = st.text_input("Item / माल", value=d.get("item", "") or "Paddy / Rice")
+            p_item = st.text_input("Item", value=d.get("item", "") or "Paddy / Rice")
         with c2:
-            p_bags = st.number_input("Bags / कट्टे", min_value=0, value=to_int(d.get("bags")))
-            p_wt = st.number_input("Weight (Qtl) / वज़न", min_value=0.0, value=to_float(d.get("weight_qtl")))
+            p_bags = st.number_input("Bags", min_value=0, value=to_int(d.get("bags")))
+            p_wt = st.number_input("Weight (Qtl)", min_value=0.0, value=to_float(d.get("weight_qtl")))
             p_rate = st.number_input("Rate (₹)", min_value=0.0, value=to_float(d.get("rate")))
             p_taxable = st.number_input("Taxable Amount (₹)", min_value=0.0, value=to_float(d.get("taxable_amount")))
             p_gst = st.number_input("GST Amount (₹)", min_value=0.0, value=to_float(d.get("gst_amount")))
-            p_total = st.number_input("Total Bill Amount (₹)", min_value=0.0, value=to_float(d.get("total_amount")))
-        p_rem = st.text_input("Remarks / विवरण", value=d.get("remarks", ""))
+            p_total = st.number_input("Total Amount (₹)", min_value=0.0, value=to_float(d.get("total_amount")))
+        p_rem = st.text_input("Remarks", value=d.get("remarks", ""))
         if st.form_submit_button("💾 Save Purchase Entry", type="primary"):
             if not p_party or p_total <= 0:
-                st.error("⚠️ Supplier Name aur Total Bill Amount zaroori hain.")
+                st.error("⚠️ Supplier Name and Total Amount required.")
             else:
-                saved_fname = st.session_state.pur_pdf_name
-                if not saved_fname and uploaded_bill is not None:
-                    ext = os.path.splitext(uploaded_bill.name)[1] or ".jpg"
-                    saved_fname = f"{firm_name[:4]}_{p_date}_{re.sub(r'[^A-Za-z0-9_-]', '', p_no or 'NOBILL')}{ext}"
-                    with open(os.path.join(BILL_FOLDER, saved_fname), "wb") as f:
-                        f.write(uploaded_bill.getvalue())
-                append_sheet("purchase", [firm_name, str(p_date), p_no, p_party.upper(), p_gstin.upper(), p_item, p_bags, p_wt, p_rate, p_taxable, p_gst, p_total, saved_fname, p_rem, st.session_state.user])
-                st.success("✅ Purchase entry Google Sheet mein save ho gayi!")
+                append_sheet("purchase", [firm_name, str(p_date), p_no, p_party.upper(), p_gstin.upper(), p_item, p_bags, p_wt, p_rate, p_taxable, p_gst, p_total, st.session_state.pur_pdf_name, p_rem, st.session_state.user])
+                st.success("✅ Saved!")
                 st.session_state.pur_ai_data = {}
-                st.session_state.pur_pdf_bytes = None
-                st.session_state.pur_pdf_name = ""
                 st.rerun()
 
     df_p = load_sheet("purchase", firm_name)
     if not df_p.empty:
         st.dataframe(df_p, use_container_width=True)
-        st.markdown("**👁️ Purchase Bill PDF / Photo Dekhein:**")
-        for idx, row in df_p.tail(15).iterrows():
-            pdf_col = str(row.iloc[12]).strip() if len(row) > 12 else ""
-            fpath = os.path.join(BILL_FOLDER, pdf_col)
-            if pdf_col and pdf_col != "None" and os.path.exists(fpath):
-                c_txt, c_eye = st.columns([6, 1])
-                c_txt.write(f"**{row.iloc[1]}** | Bill: {row.iloc[2]} | {row.iloc[3]} | ₹{row.iloc[11]}")
-                with c_eye:
-                    with st.popover("👁️", help="Bill dekhein"):
-                        if pdf_col.lower().endswith((".jpg", ".jpeg", ".png")):
-                            st.image(fpath, caption=pdf_col, use_container_width=True)
-                        with open(fpath, "rb") as pf:
-                            st.download_button("📥 Open / Download Bill", pf.read(), file_name=pdf_col, key=f"pur_eye_{idx}")
+
+@st.dialog("📷 Loading / Unloading Photo")
+def show_lu_photo_dialog(photo_val, title_txt):
+    st.markdown(f"**{title_txt}**")
+    p_str = str(photo_val or "").strip()
+    if not p_str:
+        st.info("Is entry mein koi photo attach nahi hai.")
+    elif p_str.startswith("http"):
+        st.image(p_str, use_container_width=True)
+        st.markdown(f"[🔗 Open Full Photo]({p_str})")
+    else:
+        full_path = os.path.join("loading_slips", p_str)
+        if os.path.exists(full_path):
+            st.image(full_path, use_container_width=True)
+        else:
+            st.warning(f"Photo file nahi mili: `{p_str}`")
+
+@st.dialog("⚠️ Entry Confirm Karein")
+def confirm_loading_popup(entry_data):
+    st.markdown("Aage badhne ke liye **Item** aur **Entry Type** dono select karna zaroori hai:")
+    item_options = ["Rice", "Paddy", "Polish", "PDS Rice", "CMR Rice"]
+    raw_item = str(entry_data.get("item", "")).strip()
+    ai_idx = None
+    for idx, opt in enumerate(item_options):
+        if raw_item and raw_item.lower() in opt.lower():
+            ai_idx = idx
+            break
+
+    sel_item = st.selectbox("Item kya hai? *", item_options, index=ai_idx, placeholder="-- Select Item --", key="popup_sel_item")
+    sel_txn = st.radio("Yeh entry kya hai? *", ["PURCHASE", "SALE", "JOB WORK"], index=None, horizontal=True, key="popup_sel_txn")
+
+    if st.button("✅ Confirm & Save Entry", type="primary", use_container_width=True, key="popup_confirm_btn"):
+        if not sel_item:
+            st.error("Pehle Item (Rice / Paddy / Polish) select karein!")
+        elif not sel_txn:
+            st.error("Pehle Entry Type (PURCHASE / SALE / JOB WORK) select karein!")
+        else:
+            full_rem = f"[{sel_txn}] {entry_data['remarks']}".strip()
+            append_sheet("loading", [
+                entry_data["firm"], entry_data["entry_date"], entry_data["user"],
+                entry_data["type"], entry_data["party"], entry_data["truck"],
+                sel_item, entry_data["bags"], entry_data["weight"],
+                full_rem, entry_data.get("photo", "")
+            ])
+            st.session_state.lu_ai_data = {}
+            st.session_state.lu_photo_name = ""
+            st.session_state.pop("pending_loading_entry", None)
+            st.success(f"✅ Saved: {sel_item} ({sel_txn})!")
+            st.rerun()
 
 def render_munim_portal(firm_name, fixed_mode=None):
-    if fixed_mode == "Loading (लदाई)":
-        st.subheader(f"⬆️ {firm_name} — Loading Log (लदाई)")
-    elif fixed_mode == "Unloading (उतराई)":
-        st.subheader(f"⬇️ {firm_name} — Unloading Log (उतराई)")
-    else:
-        st.subheader(f"🚚 {firm_name} — Loading / Unloading (लोडिंग / उतराई)")
-
+    st.subheader(f"{'⬆️' if fixed_mode=='Loading (लदाई)' else '⬇️'} {firm_name} — {fixed_mode or 'Loading / Unloading'}")
     SLIP_FOLDER = "loading_slips"
     os.makedirs(SLIP_FOLDER, exist_ok=True)
     if "lu_ai_data" not in st.session_state:
         st.session_state.lu_ai_data = {}
+    if "lu_photo_name" not in st.session_state:
+        st.session_state.lu_photo_name = ""
     k_sfx = "ld" if fixed_mode == "Loading (लदाई)" else ("ul" if fixed_mode == "Unloading (उतराई)" else "all")
 
-    with st.expander("📸 AI se Parchi Read Karein (Auto-Fill)", expanded=True):
-        uploaded_slip = st.file_uploader("Kanta parchi, builty, ya haath se likhi munim parchi upload karein", type=["jpg", "jpeg", "png"], key=f"lu_slip_{k_sfx}")
-        if uploaded_slip is not None and st.button("🤖 AI se Photo Read Karein", type="primary", key=f"lu_scan_{k_sfx}"):
-            with st.spinner("AI parchi padh raha hai..."):
-                try:
-                    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-                    prompt = """Return ONLY valid JSON: {"date":"","type":"","party_name":"","truck_no":"","item":"","bags":"","weight":"","remarks":""} Date YYYY-MM-DD."""
-                    response = client.models.generate_content(
-                        model="gemini-3.5-flash-lite",
-                        contents=[prompt, types.Part.from_bytes(data=uploaded_slip.getvalue(), mime_type=uploaded_slip.type or "image/jpeg")]
-                    )
-                    raw = response.text.strip()
-                    if raw.startswith("```"):
-                        raw = raw.split("```")[1]
-                        if raw.startswith("json"): raw = raw[4:]
-                    st.session_state.lu_ai_data = json.loads(raw.strip())
-                    st.success("Parchi read ho gayi!")
-                except Exception as e:
-                    st.error(f"Photo read karne mein dikkat aayi: {e}")
+    with st.expander("📸 AI Photo Read (Auto-Fill)", expanded=False):
+        uploaded_slip = st.file_uploader("Upload parchi / builty", type=["jpg", "jpeg", "png"], key=f"lu_slip_{k_sfx}")
+        if uploaded_slip is not None:
+            safe_fname = f"{k_sfx}_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{re.sub(r'[^A-Za-z0-9._-]', '', uploaded_slip.name)}"
+            with open(os.path.join(SLIP_FOLDER, safe_fname), "wb") as f:
+                f.write(uploaded_slip.getvalue())
+            st.session_state.lu_photo_name = safe_fname
+
+            if st.button("🤖 AI Read Photo", type="primary", key=f"lu_scan_{k_sfx}"):
+                with st.spinner("Reading..."):
+                    try:
+                        client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+                        prompt = """Return ONLY valid JSON: {"date":"","type":"","party_name":"","truck_no":"","item":"","bags":"","weight":"","remarks":""} Date YYYY-MM-DD."""
+                        response = client.models.generate_content(
+                            model="gemini-3.5-flash-lite",
+                            contents=[prompt, types.Part.from_bytes(data=uploaded_slip.getvalue(), mime_type=uploaded_slip.type or "image/jpeg")]
+                        )
+                        raw = response.text.strip()
+                        if raw.startswith("```"):
+                            raw = raw.split("```")[1]
+                            if raw.startswith("json"):
+                                raw = raw[4:]
+                        st.session_state.lu_ai_data = json.loads(raw.strip())
+                        st.success("✅ Read complete!")
+                    except Exception as e:
+                        st.error(f"Photo read error: {e}")
 
     d = st.session_state.lu_ai_data
     ai_date = date.today()
@@ -1255,426 +1148,288 @@ def render_munim_portal(firm_name, fixed_mode=None):
     with st.form(f"munim_form_{k_sfx}"):
         c1, c2 = st.columns(2)
         with c1:
-            m_date = st.date_input("Date / दिनांक", value=ai_date)
+            m_date = st.date_input("Date", value=ai_date)
             if fixed_mode:
                 m_type = fixed_mode
-                st.text_input("Type / प्रकार", value=fixed_mode, disabled=True)
+                st.text_input("Type", value=fixed_mode, disabled=True)
             else:
-                m_type = st.selectbox("Type / प्रकार", ["Loading (लदाई)", "Unloading (उतराई)"], index=ai_type_idx)
-            m_party = st.text_input("Party Name / पार्टी का नाम", value=d.get("party_name", ""))
+                m_type = st.selectbox("Type", ["Loading (लदाई)", "Unloading (उतराई)"], index=ai_type_idx)
+            m_party = st.text_input("Party Name", value=d.get("party_name", ""))
         with c2:
-            m_truck = st.text_input("Truck No. / गाड़ी नंबर", value=d.get("truck_no", ""))
-            m_item = st.text_input("Item / माल", value=d.get("item", "") or "Paddy / Rice")
-            m_bags = st.number_input("Bags / बोरी-कट्टा", min_value=0, value=ai_bags)
-            m_wt = st.number_input("Weight (Qtl) / वज़न", min_value=0.0, value=ai_wt)
-        m_rem = st.text_input("Remarks / विवरण", value=d.get("remarks", ""))
-        if st.form_submit_button("Save Entry / प्रविष्टि सुरक्षित करें", type="primary"):
-            if m_party and m_truck and m_bags > 0 and m_wt > 0:
-                slip_filename = ""
-                if uploaded_slip is not None:
-                    ext = os.path.splitext(uploaded_slip.name)[1] or ".jpg"
-                    slip_filename = f"{firm_name[:4]}_{m_date}_{re.sub(r'[^A-Za-z0-9]', '', m_truck)}{ext}"
-                    with open(os.path.join(SLIP_FOLDER, slip_filename), "wb") as f:
-                        f.write(uploaded_slip.getvalue())
-                append_sheet("loading", [firm_name, str(m_date), st.session_state.user, m_type, m_party.upper(), m_truck.upper(), m_item, m_bags, m_wt, m_rem, slip_filename])
-                st.success("✅ Entry save ho gayi!")
-                st.session_state.lu_ai_data = {}
-                st.rerun()
-            else:
-                st.warning("Party, Truck No., Bags aur Weight bharna zaroori hai.")
+            m_truck = st.text_input("Truck No.", value=d.get("truck_no", ""))
+            m_item = st.text_input("Item", value=d.get("item", "") or "")
+            m_bags = st.number_input("Bags", min_value=0, value=ai_bags)
+            m_wt = st.number_input("Weight (Qtl)", min_value=0.0, value=ai_wt)
 
+        m_rem = st.text_input("Remarks", value=d.get("remarks", ""))
+        if st.form_submit_button("💾 Save Entry", type="primary", use_container_width=True):
+            if m_party and m_bags > 0:
+                st.session_state["pending_loading_entry"] = {
+                    "firm": firm_name, "entry_date": str(m_date), "user": st.session_state.user,
+                    "type": m_type, "party": m_party.upper(), "truck": m_truck.upper(),
+                    "item": m_item, "bags": m_bags, "weight": m_wt, "remarks": m_rem,
+                    "photo": st.session_state.get("lu_photo_name", "")
+                }
+                st.session_state["show_lu_popup"] = True
+            else:
+                st.warning("Party Name & Bags > 0 required.")
+
+    if st.session_state.get("show_lu_popup") and st.session_state.get("pending_loading_entry"):
+        st.session_state["show_lu_popup"] = False
+        confirm_loading_popup(st.session_state["pending_loading_entry"])
+
+    st.markdown("---")
+    st.markdown(f"#### 📋 Recent {fixed_mode or 'Loading / Unloading'} Entries")
     df_l = load_sheet("loading", firm_name)
     if not df_l.empty:
         if fixed_mode and "type" in df_l.columns:
-            df_l = df_l[df_l["type"].astype(str) == fixed_mode].copy()
-        if df_l.empty:
-            st.info(f"Abhi {fixed_mode} ki koi entry nahi hai.")
-            return
-
-        if "entry_date" in df_l.columns:
-            df_l["entry_date"] = pd.to_datetime(df_l["entry_date"], errors="coerce").dt.strftime("%d-%m-%Y").fillna(df_l["entry_date"].astype(str).str.slice(0, 10))
-
-        recent_l = df_l.tail(25).iloc[::-1]
-        rows_html = ""
-        img_data_js = []
-        for idx, row in recent_l.iterrows():
-            fname = str(row.iloc[-1]).strip() if len(row) >= 11 else ""
-            fpath = os.path.join(SLIP_FOLDER, fname)
-            if fname and fname != "None" and os.path.exists(fpath):
-                with open(fpath, "rb") as imf:
-                    b64_img = base64.b64encode(imf.read()).decode()
-                ext = "png" if fname.lower().endswith(".png") else "jpeg"
-                img_id = f"slip_{k_sfx}_{idx}"
-                safe_fname = html.escape(fname)
-                img_data_js.append(f'"{img_id}": {{ src: "data:image/{ext};base64,{b64_img}", name: "{safe_fname}" }}')
-                eye_html = f'<button type="button" onclick="openParentModal(\'{img_id}\')" style="background:none;border:none;font-size:19px;cursor:pointer;padding:0;" title="Parchi dekhein">👁️</button>'
+            t_col = df_l["type"].astype(str).str.lower()
+            if "unload" in fixed_mode.lower():
+                df_l = df_l[t_col.str.contains("unload|utrai|उतर|उत्त", na=False)].copy()
             else:
-                eye_html = "<span style='color:#9ca3af;'>—</span>"
+                df_l = df_l[t_col.str.contains("load|ladai|लदा", na=False) & (~t_col.str.contains("unload|utrai|उतर|उत्त", na=False))].copy()
 
-            rows_html += f"""
-            <tr>
-                <td>{html.escape(str(row.get('entry_date', '')))}</td>
-                <td>{html.escape(str(row.get('munim_name', '')))}</td>
-                <td>{html.escape(str(row.get('type', '')))}</td>
-                <td>{html.escape(str(row.get('party_name', '')))}</td>
-                <td>{html.escape(str(row.get('truck_no', '')))}</td>
-                <td>{html.escape(str(row.get('item', '')))}</td>
-                <td style="text-align:right;">{html.escape(str(row.get('bags', '')))}</td>
-                <td style="text-align:right;">{html.escape(str(row.get('weight', '')))}</td>
-                <td>{html.escape(str(row.get('remarks', '')))}</td>
-                <td style="text-align:center;">{eye_html}</td>
-            </tr>"""
+        recent_df = df_l.tail(25).iloc[::-1].reset_index(drop=True)
+        for idx, row in recent_df.iterrows():
+            r_date = row.get("date", row.iloc[1] if len(row) > 1 else "")
+            r_party = row.get("party_name", row.iloc[4] if len(row) > 4 else "")
+            r_truck = row.get("truck_no", row.iloc[5] if len(row) > 5 else "")
+            r_item = row.get("item", row.iloc[6] if len(row) > 6 else "")
+            r_bags = row.get("bags", row.iloc[7] if len(row) > 7 else 0)
+            r_wt = row.get("weight", row.iloc[8] if len(row) > 8 else 0)
+            r_rem = row.get("remarks", row.iloc[9] if len(row) > 9 else "")
+            r_photo = row.get("photo", row.iloc[10] if len(row) > 10 else "")
 
-        img_map_str = "{\n" + ",\n".join(img_data_js) + "\n}"
-        table_height = min(520, max(160, 75 + len(recent_l) * 42))
-        html_page = f"""
-        <!DOCTYPE html>
-        <html>
-        <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
-            body {{ margin:0; padding:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: transparent; }}
-            .wrap {{ overflow-x:auto; border:1px solid #e5e7eb; border-radius:10px; background:#ffffff; }}
-            table {{ width:100%; border-collapse:collapse; font-size:13px; color:#111827; }}
-            th {{ background:#f3f4f6; padding:9px 10px; border-bottom:2px solid #d1d5db; text-align:left; white-space:nowrap; }}
-            td {{ padding:8px 10px; border-bottom:1px solid #e5e7eb; white-space:nowrap; }}
-        </style>
-        </head>
-        <body>
-            <div class="wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Date</th><th>Munim</th><th>Type</th><th>Party</th>
-                            <th>Truck</th><th>Item</th><th style="text-align:right;">Bags</th>
-                            <th style="text-align:right;">Weight</th><th>Remarks</th>
-                            <th style="text-align:center;">Photo</th>
-                        </tr>
-                    </thead>
-                    <tbody>{rows_html}</tbody>
-                </table>
-            </div>
-            <script>
-                const SLIPS = {img_map_str};
-                function openParentModal(id) {{
-                    const info = SLIPS[id];
-                    if (!info) return;
-                    const pDoc = window.parent.document;
-                    const old = pDoc.getElementById("erp-slip-modal");
-                    if (old) old.remove();
-                    const isMobile = window.parent.innerWidth < 768;
-                    const boxWidth = isMobile ? "92vw" : "min(620px, 85vw)";
-                    const imgMaxH = isMobile ? "62vh" : "75vh";
-                    const overlay = pDoc.createElement("div");
-                    overlay.id = "erp-slip-modal";
-                    overlay.style.cssText = `
-                        position:fixed; top:0; left:0; width:100vw; height:100vh;
-                        background:rgba(0,0,0,0.65); backdrop-filter:blur(4px);
-                        z-index:999999999; display:flex; justify-content:center;
-                        align-items:center; padding:14px; box-sizing:border-box;
-                    `;
-                    overlay.onclick = function(e) {{ if (e.target === overlay) overlay.remove(); }};
-                    overlay.innerHTML = `
-                        <div style="background:#ffffff; border-radius:16px; padding:14px; width:${{boxWidth}}; max-width:95vw; box-shadow:0 20px 50px rgba(0,0,0,0.4); display:flex; flex-direction:column; align-items:center; position:relative; font-family:sans-serif;">
-                            <div style="width:100%; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                                <span style="font-size:14px; font-weight:700; color:#064e3b;">📸 Parchi Preview</span>
-                                <button id="erp-modal-x" style="background:#ef4444; color:#fff; border:none; border-radius:50%; width:30px; height:30px; font-size:15px; font-weight:700; cursor:pointer;">✖</button>
-                            </div>
-                            <img src="${{info.src}}" style="max-width:100%; max-height:${{imgMaxH}}; border-radius:10px; border:1px solid #e5e7eb; object-fit:contain;" />
-                            <div style="margin-top:12px; display:flex; gap:10px;">
-                                <a href="${{info.src}}" download="${{info.name}}" style="background:#10b981; color:#fff; padding:8px 18px; border-radius:8px; text-decoration:none; font-weight:600; font-size:13px;">📥 Download</a>
-                                <button id="erp-modal-close" style="background:#6b7280; color:#fff; border:none; padding:8px 18px; border-radius:8px; font-weight:600; font-size:13px; cursor:pointer;">Close</button>
-                            </div>
-                        </div>
-                    `;
-                    pDoc.body.appendChild(overlay);
-                    pDoc.getElementById("erp-modal-x").onclick = () => overlay.remove();
-                    pDoc.getElementById("erp-modal-close").onclick = () => overlay.remove();
-                }}
-            </script>
-        </body>
-        </html>
-        """
-        components.html(html_page, height=table_height, scrolling=True)
-    def render_labour_portal(firm_name):
-        st.subheader(f"👷 {firm_name} — Labour & Thekedar Hisab (लेबर हिसाब)")
+            c_info, c_eye = st.columns([5, 1])
+            with c_info:
+                st.markdown(
+                    f"""
+                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; margin-bottom:6px;">
+                        <div style="font-size:13px; font-weight:800; color:#0f172a;">{html.escape(str(r_party))} — {html.escape(str(r_bags))} Bags</div>
+                        <div style="font-size:11px; color:#475569;">📅 {html.escape(str(r_date))} | 🚛 {html.escape(str(r_truck))} | 🌾 {html.escape(str(r_item))} ({html.escape(str(r_wt))} Qtl)</div>
+                        <div style="font-size:11px; color:#007958;">{html.escape(str(r_rem))}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+            with c_eye:
+                if st.button("👁️", key=f"eye_{k_sfx}_{idx}", help="View Photo", use_container_width=True):
+                    show_lu_photo_dialog(r_photo, f"{r_party} — {r_date} ({r_bags} Bags)")
+    else:
+        st.info("Abhi koi entry nahi mili.")
+
+def render_labour_portal(firm_name):
+    st.subheader(f"👷 {firm_name} — Labour & Thekedar Hisab")
     df_lab = load_sheet("labour", firm_name)
     existing_t = df_lab['thekedar'].unique().tolist() if (not df_lab.empty and 'thekedar' in df_lab.columns) else ["Madho", "Devram Yadav", "Om Prakash Kumar"]
     c1, c2 = st.columns(2)
     with c1:
-        l_date = st.date_input("Date / दिनांक", value=date.today())
-        t_choice = st.selectbox("Select Thekedar / ठेकेदार चुनें", ["+ Add New Thekedar (नया नाम जोड़ें)"] + existing_t)
-        thekedar = st.text_input("New Thekedar Name / नए ठेकेदार का नाम") if t_choice == "+ Add New Thekedar (नया नाम जोड़ें)" else t_choice
+        l_date = st.date_input("Date", value=date.today())
+        t_choice = st.selectbox("Select Thekedar", ["+ Add New Thekedar"] + existing_t)
+        thekedar = st.text_input("New Thekedar Name") if t_choice == "+ Add New Thekedar" else t_choice
     with c2:
-        work_type = st.selectbox("Work Type / काम का प्रकार", list(LABOUR_RATES.keys()))
-        bag_type = st.selectbox("Bag Category / बैग प्रकार", list(LABOUR_RATES[work_type].keys()))
+        work_type = st.selectbox("Work Type", list(LABOUR_RATES.keys()))
+        bag_type = st.selectbox("Bag Category", list(LABOUR_RATES[work_type].keys()))
         rate = LABOUR_RATES[work_type][bag_type]
-        bags = st.number_input("Number of Bags / कुल बैग", min_value=1, value=200)
+        bags = st.number_input("Number of Bags", min_value=1, value=200)
         total_amt = round(bags * rate, 2)
-    st.info(f"**Rate:** ₹{rate:.2f} / bag  |  **Total Amount:** ₹{total_amt:,.2f}")
-    l_rem = st.text_input("Truck No. / Remarks / विवरण")
-    if st.button("Save Labour Entry / लेबर एंट्री सेव करें", type="primary"):
+    st.info(f"**Rate:** ₹{rate:.2f} / bag  |  **Total:** ₹{total_amt:,.2f}")
+    l_rem = st.text_input("Truck No. / Remarks")
+    if st.button("Save Labour Entry", type="primary"):
         if thekedar:
             append_sheet("labour", [firm_name, str(l_date), st.session_state.user, thekedar.strip().title(), work_type, bag_type, int(bags), float(rate), float(total_amt), l_rem])
             st.success(f"Saved ₹{total_amt:,.2f} for {thekedar}!")
     if not df_lab.empty and 'thekedar' in df_lab.columns:
         df_lab['total_amount'] = pd.to_numeric(df_lab['total_amount'], errors='coerce').fillna(0)
-        sel_t = st.selectbox("Filter Thekedar / ठेकेदार चुनें", ["All"] + df_lab['thekedar'].unique().tolist())
+        sel_t = st.selectbox("Filter Thekedar", ["All"] + df_lab['thekedar'].unique().tolist())
         v_df = df_lab if sel_t == "All" else df_lab[df_lab['thekedar'] == sel_t]
-        st.metric("Total Payable (कुल मजदूरी)", f"₹{v_df['total_amount'].sum():,.2f}")
+        st.metric("Total Payable", f"₹{v_df['total_amount'].sum():,.2f}")
         st.dataframe(v_df, use_container_width=True)
 
 def render_attendance_portal(firm_name):
     st.subheader(f"📋 {firm_name} — Attendance, Dihadi, Milk & Advance")
     att_tab = "Attendance"
     is_att_owner = str(st.session_state.get("role", "")).strip().lower() == "owner"
-
     df = load_sheet(att_tab)
-    firm_df = pd.DataFrame()
-    if df is not None and not df.empty:
-        if 'Firm Name' in df.columns:
-            firm_df = df[df['Firm Name'] == firm_name].copy()
-        else:
-            firm_df = df.copy()
-
-    entry_type = st.radio(
-        "Entry Type / प्रकार चुनें",
-        ["Monthly Staff / मासिक स्टाफ", "Dihadi / दिहाड़ी", "Milk / दूध", "Advance / पेशगी"],
-        horizontal=True
-    )
-
-    if "Monthly" in entry_type:
-        cur_type = "Monthly"
-    elif "Dihadi" in entry_type:
-        cur_type = "Dihadi"
-    elif "Advance" in entry_type:
-        cur_type = "Advance"
-    else:
-        cur_type = "Milk"
-
-    saved_names = []
-    if not firm_df.empty and 'Staff Name' in firm_df.columns:
-        if 'Type' in firm_df.columns and cur_type != "Advance":
-            sub_df = firm_df[firm_df['Type'] == cur_type]
-            if not sub_df.empty:
-                saved_names = sorted(sub_df['Staff Name'].dropna().astype(str).str.strip().unique().tolist())
-        if not saved_names:
-            saved_names = sorted(firm_df['Staff Name'].dropna().astype(str).str.strip().unique().tolist())
-    saved_names = [n for n in saved_names if n]
-
-    add_new_mode = st.toggle("➕ Add New Name / नया नाम जोड़ें", value=False, key=f"att_add_toggle_{cur_type}")
-
+    firm_df = df[df['Firm Name'] == firm_name].copy() if (df is not None and not df.empty and 'Firm Name' in df.columns) else (df.copy() if df is not None else pd.DataFrame())
+    entry_type = st.radio("Entry Type", ["Monthly Staff", "Dihadi", "Milk", "Advance"], horizontal=True)
+    cur_type = "Monthly" if "Monthly" in entry_type else entry_type
+    saved_names = sorted(firm_df['Staff Name'].dropna().astype(str).str.strip().unique().tolist()) if (not firm_df.empty and 'Staff Name' in firm_df.columns) else []
+    add_new_mode = st.toggle("➕ Add New Name", value=False, key=f"att_add_{cur_type}")
     with st.form("attendance_form"):
         c1, c2, c3 = st.columns(3)
         with c1:
-            if is_att_owner:
-                att_date = st.date_input("Date / तारीख", value=date.today())
-            else:
-                att_date = st.date_input(
-                    "Date / तारीख (Locked to Today)",
-                    value=date.today(),
-                    min_value=date.today(),
-                    max_value=date.today(),
-                    disabled=True
-                )
+            att_date = st.date_input("Date", value=date.today(), disabled=not is_att_owner)
         with c2:
-            if add_new_mode or not saved_names:
-                new_label = "New Vendor Name / नया नाम लिखें" if cur_type == "Milk" else "New Name / नया नाम लिखें"
-                staff_name = st.text_input(new_label, key=f"att_new_{cur_type}")
-                selected_name = None
-            else:
-                sel_label = "Vendor / दूध वाले का नाम" if cur_type == "Milk" else "Select Name / नाम चुनें"
-                selected_name = st.selectbox(sel_label, saved_names, key=f"att_sel_{cur_type}")
-                staff_name = selected_name
-
-        default_rate = 0.0 if cur_type == "Monthly" else (500.0 if cur_type in ["Dihadi", "Advance"] else 60.0)
-        if selected_name and not firm_df.empty and 'Staff Name' in firm_df.columns and 'Monthly Salary' in firm_df.columns:
-            match_rows = firm_df[firm_df['Staff Name'].astype(str).str.strip() == selected_name]
-            if 'Type' in firm_df.columns:
-                match_rows_t = match_rows[match_rows['Type'] == cur_type]
-                if not match_rows_t.empty:
-                    match_rows = match_rows_t
-            if not match_rows.empty:
-                last_sal = pd.to_numeric(match_rows['Monthly Salary'], errors='coerce').dropna()
-                if not last_sal.empty and last_sal.iloc[-1] > 0:
-                    default_rate = float(last_sal.iloc[-1])
-
+            staff_name = st.text_input("Name") if (add_new_mode or not saved_names) else st.selectbox("Select Name", saved_names)
         with c3:
-            if cur_type == "Monthly":
-                rate_val = st.number_input("Monthly Salary (₹)", min_value=0.0, step=500.0, value=default_rate)
-                qty_val = 1.0
-            elif cur_type == "Dihadi":
-                rate_val = st.number_input("Daily Rate / दिहाड़ी (₹)", min_value=0.0, step=50.0, value=default_rate)
-                qty_val = st.number_input("No. of Days / Labour (संख्या)", min_value=0.5, step=0.5, value=1.0)
-            elif cur_type == "Advance":
-                rate_val = st.number_input("Advance Amount / पेशगी (₹)", min_value=0.0, step=100.0, value=default_rate)
-                qty_val = 1.0
-            else:
-                rate_val = st.number_input("Rate per Litre / भाव (₹)", min_value=0.0, step=2.0, value=default_rate)
-                qty_val = st.number_input("Quantity (Litre / लीटर)", min_value=0.25, step=0.25, value=1.0)
-
-        if cur_type == "Monthly":
-            status_choice = st.radio("Status / हाज़िरी (P / HD / A)", ["P (Present)", "HD (Half Day)", "A (Absent)"], horizontal=True)
-            status_map = {"P (Present)": "Present", "HD (Half Day)": "Half Day", "A (Absent)": "Absent"}
-            clean_status = status_map[status_choice]
-            amount = round(rate_val / 30, 2) if clean_status == "Present" else (round((rate_val / 30) * 0.5, 2) if clean_status == "Half Day" else 0.0)
-        elif cur_type == "Dihadi":
-            clean_status = "Present"
-            amount = round(rate_val * qty_val, 2)
-            st.info(f"💰 Total Dihadi Amount: ₹{amount}")
-        elif cur_type == "Advance":
-            clean_status = "Advance"
-            amount = round(rate_val, 2)
-            st.info(f"💸 Advance Amount / पेशगी: ₹{amount}")
-        else:
-            clean_status = "Delivered"
-            amount = round(rate_val * qty_val, 2)
-            st.info(f"🥛 Total Milk Amount: ₹{amount}")
-
-        note = st.text_input("Note / टिप्पणी (Optional)")
-        if st.form_submit_button("✅ Save Entry / सेव करें", use_container_width=True, type="primary"):
+            rate_val = st.number_input("Rate / Amount (₹)", min_value=0.0, step=50.0, value=500.0 if cur_type != "Milk" else 60.0)
+            qty_val = st.number_input("Qty", min_value=0.25, step=0.25, value=1.0) if cur_type in ["Dihadi", "Milk"] else 1.0
+        clean_status = st.radio("Status", ["Present", "Half Day", "Absent"], horizontal=True) if cur_type == "Monthly" else ("Advance" if cur_type == "Advance" else "Present")
+        amount = round(rate_val / 30, 2) if (cur_type == "Monthly" and clean_status == "Present") else (round((rate_val / 30) * 0.5, 2) if (cur_type == "Monthly" and clean_status == "Half Day") else (0.0 if cur_type == "Monthly" else round(rate_val * qty_val, 2)))
+        note = st.text_input("Note")
+        if st.form_submit_button("✅ Save Entry", use_container_width=True, type="primary"):
             if staff_name.strip():
-                row_list = [str(att_date), firm_name, staff_name.strip(), rate_val, clean_status, note, st.session_state.user, cur_type, qty_val, amount]
-                append_sheet(att_tab, row_list)
-                st.success(f"✅ {cur_type} entry saved for {staff_name} ({clean_status})!")
+                append_sheet(att_tab, [str(att_date), firm_name, staff_name.strip(), rate_val, clean_status, note, st.session_state.user, cur_type, qty_val, amount])
+                st.success("✅ Saved!")
                 st.rerun()
-            else:
-                st.error("⚠️ Please enter Name / कृपया नाम लिखें!")
-
-    st.markdown("---")
     if not firm_df.empty:
         st.dataframe(firm_df, use_container_width=True)
-        if 'Staff Name' in firm_df.columns and 'Type' in firm_df.columns:
-            firm_df['Amount'] = pd.to_numeric(firm_df['Amount'], errors='coerce').fillna(0.0)
-            firm_df['Date_dt'] = pd.to_datetime(firm_df['Date'], errors='coerce')
-            st.markdown("---")
-            st.markdown("### 💰 Pending Hisab, Advance & Settlement (Dihadi / Milk)")
-            dm_df = firm_df[firm_df['Type'].isin(['Dihadi', 'Milk', 'Advance', 'Settled'])].copy()
-            if not dm_df.empty:
-                person_list = sorted(dm_df['Staff Name'].dropna().unique().tolist())
-                sel_person = st.selectbox("Select Name / नाम चुनें:", person_list, key="settle_person")
-                p_df = dm_df[dm_df['Staff Name'] == sel_person].copy()
-                settled_rows = p_df[p_df['Type'] == 'Settled']
-                if not settled_rows.empty:
-                    last_paid_dt = settled_rows['Date_dt'].max()
-                    st.info(f"📅 Last Paid / आखिरी भुगतान: **{last_paid_dt.strftime('%d/%m/%Y')}** tak hisab clear hai.")
-                    pending_df = p_df[(p_df['Date_dt'] > last_paid_dt) & (p_df['Type'].isin(['Dihadi', 'Milk', 'Advance']))]
-                else:
-                    st.warning("Abhi tak koi settlement record nahi hai — poora hisab pending hai.")
-                    pending_df = p_df[p_df['Type'].isin(['Dihadi', 'Milk', 'Advance'])]
-
-                total_earned = pending_df[pending_df['Type'].isin(['Dihadi', 'Milk'])]['Amount'].sum()
-                total_advance = pending_df[pending_df['Type'] == 'Advance']['Amount'].sum()
-                net_payable = total_earned - total_advance
-                m1, m2, m3 = st.columns(3)
-                m1.metric("Total Earned / काम", f"₹{total_earned:,.2f}")
-                m2.metric("Advance Given / पेशगी", f"₹{total_advance:,.2f}")
-                m3.metric("Net Pending / देना है", f"₹{net_payable:,.2f}")
-                if not pending_df.empty:
-                    show_cols = [c for c in ['Date', 'Type', 'Qty', 'QTY', 'Monthly Salary', 'Amount', 'Note'] if c in pending_df.columns]
-                    st.dataframe(pending_df[show_cols], use_container_width=True)
-                    if is_att_owner:
-                        pay_date = st.date_input("Payment Clear Date / भुगतान तारीख", value=date.today(), key="pay_clear_dt")
-                        if st.button(f"✅ Mark Paid ₹{net_payable:,.2f} (till {pay_date.strftime('%d/%m/%Y')})", key="btn_mark_paid"):
-                            settle_row = [pay_date.strftime("%Y-%m-%d"), firm_name, sel_person, 0.0, "Paid", f"Settled: Earned ₹{total_earned:,.2f} - Adv ₹{total_advance:,.2f} = ₹{net_payable:,.2f}", st.session_state.user, "Settled", 1.0, net_payable]
-                            append_sheet(att_tab, settle_row)
-                            st.success(f"✅ {sel_person} ka ₹{net_payable:,.2f} ka hisab clear mark ho gaya!")
-                            st.rerun()
-        if is_att_owner:
-            st.warning("🔒 Owner Controls: Back-date aur Mark Paid access active hai.")
-        else:
-            st.info("🔒 Attendance edit / delete / back-date karne ka adhikar sirf Owner ke paas hai.")
-    else:
-        st.info("Abhi koi entry nahi hai / No entries yet.")
 
 def render_letterhead_ai(firm_name):
-    st.subheader(f"📝 {firm_name} — AI Letter Pad Generator")
-    f = FIRMS[firm_name]
-    st.markdown("**1. Bolkar ya Likhkar batayein ki kisko aur kya letter likhna hai:**")
-    audio_msg = st.audio_input("🎤 Mic dabakar bolein (Hindi / English)", key="letter_mic")
-    typed_msg = st.text_area("Ya yahan rough points likhein:", height=80, placeholder="Example: HAFED DM Kurukshetra ko letter likho...")
-    letter_lang = st.radio("Letter ki Language:", ["English (Formal)", "Hindi (औपचारिक)"], horizontal=True)
-    if st.button("🤖 AI se Formal Letter Banayein", type="primary"):
-        if not audio_msg and not typed_msg.strip():
-            st.warning("⚠️ Pehle mic se bolein ya neeche rough points likhein.")
+    st.subheader(f"📝 {firm_name} — AI Letter Pad")
+
+    # SA (Shiva Agro) Mandi selector — Owner se poochhegi
+    sa_mandi = "Lukhi Mandi"
+    if firm_name == "SHIVA AGRO":
+        sa_mandi = st.radio(
+            "📍 Kis Mandi ka letter pad banana hai?",
+            ["Lukhi Mandi", "Pipli Mandi"],
+            horizontal=True,
+            key="sa_mandi_choice"
+        )
+
+    # Exact Original Letterhead Details
+    if firm_name == "SHIVA ENTERPRISES":
+        lh_pan = "PAN:- ARCPS1616F"
+        lh_gst = "GSTIN:- 06ARCPS1616F2Z1"
+        lh_title = "Shiva Enterprises"
+        lh_addr = "Ladwa Road, Village. Sirsma, Distt. Kurukshetra"
+        lh_contact = "Email: birbalsharmabs456@gmail.com   |   Mob. 94160-35837"
+        lh_sign = "For Shiva Enterprises"
+        lh_code = "SE"
+    elif firm_name == "SHIVA AGRO":
+        lh_pan = "PAN:- MYAPS4685M"
+        lh_gst = ""
+        lh_title = "Shiva Agro"
+        if sa_mandi == "Pipli Mandi":
+            lh_addr = "Anaj Mandi, Pipli (Kurukshetra)"
+            lh_contact = "Email: birbalsharmabs456@gmail.com   |   Mobile No. 70157-39095"
+            lh_code = "SA_Pipli"
         else:
-            with st.spinner("AI official letter draft kar raha hai..."):
+            lh_addr = "Anaj Mandi, Lukhi (Kurukshetra)"
+            lh_contact = "Email: birbalsharmabs456@gmail.com   |   Mob. 70157-39095, 94160-35837"
+            lh_code = "SA_Lukhi"
+        lh_sign = "For Shiva Agro"
+    else:
+        lh_pan = "PAN:- AQPPS9253C"
+        lh_gst = ""
+        lh_title = "Radhey Agro Industries"
+        lh_addr = "Ladwa Road Vill. Mathana, Distt Kurukshetra"
+        lh_contact = "Email: birbalsharmabs456@gmail.com   |   Mob. 70157-39095, 94160-35837"
+        lh_sign = "For Radhey Agro Industries"
+        lh_code = "RAI"
+
+    # In-App Voice Mic Input
+    st.markdown("**🎤 Voice se bol kar letter banayein:**")
+    audio_val = st.audio_input("Mic button daba kar bolein", key=f"lh_mic_{lh_code}")
+    typed_msg = st.text_area("Ya rough points type karein:", height=95, key="lh_rough_txt")
+
+    c_l1, c_l2 = st.columns(2)
+    with c_l1:
+        ref_no = st.text_input("Ref. No.", value="", placeholder="e.g. 2026/01")
+    with c_l2:
+        letter_date = st.date_input("Date", value=date.today())
+
+    letter_lang = st.radio("Language:", ["English (Formal)", "Hindi (औपचारिक)"], horizontal=True)
+
+    if st.button("🤖 Generate Letter", type="primary", use_container_width=True):
+        if audio_val is not None or typed_msg.strip():
+            with st.spinner("AI letter draft kar raha hai..."):
                 try:
                     client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-                    prompt = f"""
-                    You are an expert business correspondence writer for {firm_name} ({f['addr']}).
-                    Write a clean, formal official letter in {letter_lang}.
-                    Include Ref. No. (blank line), Date: {date.today().strftime('%d/%m/%Y')}, To, Subject, Formal Body, and Closing ("Thanking you, Yours faithfully, For {firm_name}").
-                    Do NOT add any extra commentary.
-                    """
-                    contents = [prompt]
-                    if typed_msg.strip():
-                        contents.append(f"User instructions: {typed_msg}")
-                    if audio_msg is not None:
-                        contents.append(types.Part.from_bytes(data=audio_msg.getvalue(), mime_type="audio/wav"))
+                    contents = []
+                    prompt = (
+                        f"Write a clean, formal official business letter body ONLY (no top letterhead address, no extra commentary) "
+                        f"for {lh_title} ({lh_addr}) in {letter_lang}. "
+                        f"Ref No: {ref_no or 'N/A'}, Date: {letter_date.strftime('%d/%m/%Y')}. "
+                        f"Use the following instructions/points: {typed_msg}"
+                    )
+                    contents.append(prompt)
+                    if audio_val is not None:
+                        contents.append(types.Part.from_bytes(data=audio_val.getvalue(), mime_type="audio/wav"))
                     resp = client.models.generate_content(model="gemini-3.5-flash-lite", contents=contents)
                     st.session_state["draft_letter"] = resp.text.strip()
-                    st.success("✅ Letter draft tayar hai!")
+                    st.success("✅ Letter ready!")
                 except Exception as e:
                     st.error(f"AI Error: {e}")
+        else:
+            st.warning("⚠️ Pehle mic se bolein ya rough points likhein!")
 
     if st.session_state.get("draft_letter"):
-        st.markdown("---")
-        edited_letter = st.text_area("2. Final Letter (PDF se pehle edit kar sakte hain):", value=st.session_state["draft_letter"], height=320)
-        include_sig = st.toggle("✍️ Include Signature (Signature lagayein)", value=False)
-        sig_file = None
-        if include_sig:
-            st.caption("Agar GitHub par `signature.png` upload nahi hai, toh yahan upload karein:")
-            sig_file = st.file_uploader("Upload Signature (PNG/JPG)", type=["png", "jpg", "jpeg"], key="sig_up")
+        edited = st.text_area("Edit Letter Body:", value=st.session_state["draft_letter"], height=260, key="lh_edit_area")
 
-        def make_letter_pdf(text, with_sig, uploaded_sig):
-            buf = io.BytesIO()
-            c = canvas.Canvas(buf, pagesize=A4)
-            w, h = A4
-            c.setFont("Helvetica", 9)
-            c.drawString(40, h - 38, f"PAN: {f['pan']}")
-            if "GSTIN" in f["tax_id"]:
-                c.drawRightString(w - 40, h - 38, f["tax_id"])
-            c.setFont("Helvetica-Bold", 18)
-            c.drawCentredString(w / 2, h - 62, firm_name)
-            c.setFont("Helvetica", 10)
-            c.drawCentredString(w / 2, h - 78, f["addr"])
-            c.setFont("Helvetica", 9)
-            c.drawCentredString(w / 2, h - 92, f"Email: {f['email']}  |  Mob: {f['mob']}")
-            c.line(35, h - 102, w - 35, h - 102)
-            c.setFont("Helvetica", 10.5)
-            y = h - 130
-            for para in text.split("\n"):
-                if not para.strip():
-                    y -= 10
-                    continue
-                for line in simpleSplit(para, "Helvetica", 10.5, w - 80):
-                    if y < 95:
-                        c.showPage()
-                        c.setFont("Helvetica", 10.5)
-                        y = h - 60
-                    c.drawString(40, y, line)
-                    y -= 15
-            if with_sig:
-                sig_path = io.BytesIO(uploaded_sig.getvalue()) if uploaded_sig is not None else ("signature.png" if os.path.exists("signature.png") else None)
-                if sig_path:
-                    c.drawImage(sig_path, w - 180, max(55, y - 55), width=110, height=45, mask="auto")
-            c.save()
-            buf.seek(0)
-            return buf.getvalue()
+        buf = io.BytesIO()
+        c = canvas.Canvas(buf, pagesize=A4)
+        w, h = A4
 
-        pdf_bytes = make_letter_pdf(edited_letter, include_sig, sig_file)
-        st.download_button("📥 Download Letterhead PDF (A4)", data=pdf_bytes, file_name=f"{f['code']}_Letter_{date.today().strftime('%d-%m-%Y')}.pdf", mime="application/pdf", type="primary")
+        c.setStrokeColorRGB(0.15, 0.15, 0.15)
+        c.setLineWidth(1)
+        c.rect(24, 24, w - 48, h - 48)
 
-# ================= HOME DASHBOARD (TOTAL RICE & TOTAL PADDY) =================
+        c.setFont("Helvetica-Bold", 9)
+        c.drawString(40, h - 46, lh_pan)
+        if lh_gst:
+            c.drawRightString(w - 40, h - 46, lh_gst)
+
+        c.setFillColorRGB(0.0, 0.35, 0.25)
+        c.setFont("Helvetica-Bold", 20)
+        c.drawCentredString(w / 2, h - 72, lh_title.upper())
+
+        c.setFillColorRGB(0.1, 0.1, 0.1)
+        c.setFont("Helvetica-Bold", 10.5)
+        c.drawCentredString(w / 2, h - 89, lh_addr)
+        c.setFont("Helvetica", 9.5)
+        c.drawCentredString(w / 2, h - 104, lh_contact)
+
+        c.setLineWidth(1.5)
+        c.line(32, h - 114, w - 32, h - 114)
+        c.setLineWidth(0.5)
+        c.line(32, h - 117, w - 32, h - 117)
+
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(40, h - 136, f"Ref. No. {ref_no}")
+        c.drawRightString(w - 40, h - 136, f"Date: {letter_date.strftime('%d/%m/%Y')}")
+
+        c.setFont("Helvetica", 10.5)
+        y = h - 165
+        for para in edited.split("\n"):
+            if not para.strip():
+                y -= 8
+                continue
+            for line in simpleSplit(para, "Helvetica", 10.5, w - 85):
+                if y < 90:
+                    c.showPage()
+                    c.setFont("Helvetica", 10.5)
+                    y = h - 55
+                c.drawString(42, y, line)
+                y -= 15
+
+        y_sig = min(y - 35, 110)
+        c.setFont("Helvetica-Bold", 10.5)
+        c.drawRightString(w - 45, y_sig, lh_sign)
+        c.setFont("Helvetica", 9.5)
+        c.drawRightString(w - 45, y_sig - 32, "(Prop. / Authorised Signatory)")
+
+        c.save()
+        st.download_button(
+            f"📥 Download {lh_code} Letterhead PDF",
+            data=buf.getvalue(),
+            file_name=f"{lh_code}_Letter_{letter_date.strftime('%Y%m%d')}.pdf",
+            mime="application/pdf",
+            type="primary",
+            use_container_width=True
+        )
+
+# ================= HOME DASHBOARD =================
 def render_home_dashboard():
     st.markdown(
-        """
+        f"""
         <div class="season-banner">
-            <div style="background:rgba(255,255,255,0.16); width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px;">🌱</div>
+            <div style="background:rgba(255,255,255,0.16); width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:21px;">🌱</div>
             <div>
-                <div style="font-size:16px; font-weight:800;">Procurement Season (KMS-26-27)</div>
-                <div style="font-size:12px; opacity:0.9;">Track paddy arrivals, billing & mill progress.</div>
+                <div style="font-size:15px; font-weight:800;">{tr('season_title')}</div>
+                <div style="font-size:12px; opacity:0.9;">{tr('season_sub')}</div>
             </div>
         </div>
         """,
@@ -1687,11 +1442,13 @@ def render_home_dashboard():
         df_l["bags_n"] = pd.to_numeric(df_l["bags"], errors="coerce").fillna(0)
         item_col = df_l["item"].astype(str).str.lower() if "item" in df_l.columns else pd.Series([""] * len(df_l))
         type_col = df_l["type"].astype(str).str.lower() if "type" in df_l.columns else pd.Series([""] * len(df_l))
+        rem_col = df_l["remarks"].astype(str).str.lower() if "remarks" in df_l.columns else pd.Series([""] * len(df_l))
+        combined = item_col + " " + rem_col
 
-        is_rice = item_col.str.contains("rice|chawal|चावल", na=False)
-        is_paddy = item_col.str.contains("paddy|jeeri|जीरी|धान", na=False)
-        is_unload = type_col.str.contains("unload|उतराई", na=False)
-        is_load = type_col.str.contains("load|लदाई", na=False) & (~is_unload)
+        is_rice = combined.str.contains("rice|chawal|चावल|sella|basmati|parmal|steam|pds|cmr|frk", na=False)
+        is_paddy = combined.str.contains("paddy|jeeri|जीरी|धान", na=False)
+        is_unload = type_col.str.contains("unload|utrai|उतर|उत्त|in|आवक|received", na=False)
+        is_load = type_col.str.contains("load|ladai|लदा|out|निकासी|dispatch", na=False) & (~is_unload)
 
         rice_rec = int(df_l[is_rice & is_unload]["bags_n"].sum())
         rice_disp = int(df_l[is_rice & is_load]["bags_n"].sum())
@@ -1699,6 +1456,7 @@ def render_home_dashboard():
         paddy_disp = int(df_l[is_paddy & is_load]["bags_n"].sum())
 
     total_all_bags = rice_rec + rice_disp + paddy_rec + paddy_disp
+
     if role == "munim":
         st.markdown(
             f"""
@@ -1707,15 +1465,17 @@ def render_home_dashboard():
                     <div class="ov-head-left">
                         <div class="ov-icon">🌾</div>
                         <div>
-                            <div class="ov-title">Stock & Bag Summary</div>
-                            <div class="ov-sub">Total rice & paddy bags</div>
+                            <div class="ov-title">{tr('stock_title')}</div>
+                            <div class="ov-sub">{tr('stock_sub')}</div>
                         </div>
                     </div>
-                    <span style="background:#e6f4ef; color:#007958; font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px;">{total_all_bags:,} Bags</span>
+                    <span style="background:#e6f4ef; color:#007958; font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px;">{total_all_bags:,} {tr('bags')}</span>
                 </div>
                 <div class="grid-2x2">
-                    <div class="stat-box"><div class="stat-lbl">TOTAL RICE</div><div class="stat-val">{rice_bags:,}</div></div>
-                    <div class="stat-box"><div class="stat-lbl">TOTAL PADDY</div><div class="stat-val-dark">{paddy_bags:,}</div></div>
+                    <div class="stat-box"><div class="stat-lbl">{tr('rice_in')}</div><div class="stat-val">{rice_rec:,}</div></div>
+                    <div class="stat-box"><div class="stat-lbl">{tr('rice_out')}</div><div class="stat-val-dark">{rice_disp:,}</div></div>
+                    <div class="stat-box"><div class="stat-lbl">{tr('paddy_in')}</div><div class="stat-val">{paddy_rec:,}</div></div>
+                    <div class="stat-box"><div class="stat-lbl">{tr('paddy_out')}</div><div class="stat-val-amber">{paddy_disp:,}</div></div>
                 </div>
             </div>
             """,
@@ -1726,11 +1486,11 @@ def render_home_dashboard():
     if role == "labour":
         df_lab = load_sheet("labour", active_firm)
         tot_lab = pd.to_numeric(df_lab["total_amount"], errors="coerce").fillna(0).sum() if (not df_lab.empty and "total_amount" in df_lab.columns) else 0.0
-        st.markdown(f'<div class="overview-card"><div class="ov-title">👷 Labour Overview</div><div class="stat-box" style="margin-top:10px;"><div class="stat-lbl">Total Labour Payable</div><div class="stat-val">₹{tot_lab:,.2f}</div></div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="overview-card"><div class="ov-title">{tr("labour_ov")}</div><div class="stat-box" style="margin-top:10px;"><div class="stat-lbl">{tr("tot_lab")}</div><div class="stat-val">₹{tot_lab:,.2f}</div></div></div>', unsafe_allow_html=True)
         return
 
     if role == "attendance":
-        st.markdown('<div class="overview-card"><div class="ov-title">🕒 Attendance Portal</div><div class="ov-sub" style="margin-top:6px;">Tap <b>Services</b> below to mark today\'s attendance.</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="overview-card"><div class="ov-title">{tr("att_ov")}</div><div class="ov-sub" style="margin-top:6px;">{tr("att_sub")}</div></div>', unsafe_allow_html=True)
         return
 
     bills_df = load_sheet(bills_tab)
@@ -1750,20 +1510,20 @@ def render_home_dashboard():
                 <div class="ov-head-left">
                     <div class="ov-icon">📊</div>
                     <div>
-                        <div class="ov-title">Mill Financial Overview</div>
-                        <div class="ov-sub">Sales, purchase & payment status</div>
+                        <div class="ov-title">{tr('fin_title')}</div>
+                        <div class="ov-sub">{tr('fin_sub')}</div>
                     </div>
                 </div>
             </div>
             <div class="grid-2x2">
-                <div class="stat-box"><div class="stat-lbl">Total Sales</div><div class="stat-val">₹{tot_sale:,.0f}</div></div>
-                <div class="stat-box"><div class="stat-lbl">Total Purchase</div><div class="stat-val-dark">₹{tot_pur:,.0f}</div></div>
-                <div class="stat-box"><div class="stat-lbl">Pending Payment</div><div class="stat-val-amber">₹{tot_pending:,.0f}</div></div>
-                <div class="stat-box"><div class="stat-lbl">Received ({pct_rec}%)</div><div class="stat-val">₹{tot_rec:,.0f}</div></div>
+                <div class="stat-box"><div class="stat-lbl">{tr('tot_sales')}</div><div class="stat-val">₹{tot_sale:,.0f}</div></div>
+                <div class="stat-box"><div class="stat-lbl">{tr('tot_pur')}</div><div class="stat-val-dark">₹{tot_pur:,.0f}</div></div>
+                <div class="stat-box"><div class="stat-lbl">{tr('pending_pay')}</div><div class="stat-val-amber">₹{tot_pending:,.0f}</div></div>
+                <div class="stat-box"><div class="stat-lbl">{tr('received')} ({pct_rec}%)</div><div class="stat-val">₹{tot_rec:,.0f}</div></div>
             </div>
             <div style="margin-top:14px; background:#f8faf9; border:1px solid #e8efec; border-radius:12px; padding:12px;">
                 <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#374151; margin-bottom:6px;">
-                    <span>Collection Progress</span><span style="color:#007958;">{pct_rec}% Received</span>
+                    <span>{tr('coll_prog')}</span><span style="color:#007958;">{pct_rec}% {tr('received')}</span>
                 </div>
                 <div style="width:100%; height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden;">
                     <div style="width:{min(100, pct_rec)}%; height:100%; background:#007958; border-radius:99px;"></div>
@@ -1771,24 +1531,24 @@ def render_home_dashboard():
             </div>
         </div>
 
-<div class="overview-card">
-<div class="ov-head">
-<div class="ov-head-left">
-<div class="ov-icon">🌾</div>
-<div>
-<div class="ov-title">Stock & Bag Summary</div>
-<div class="ov-sub">Total rice & paddy bags</div>
-</div>
-</div>
-<span style="background:#e6f4ef; color:#007958; font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px;">{total_all_bags:,} Bags</span>
-</div>
-<div class="grid-2x2">
-<div class="stat-box"><div class="stat-lbl">RICE RECEIVED (IN)</div><div class="stat-val">{rice_rec:,}</div></div>
-<div class="stat-box"><div class="stat-lbl">RICE DISPATCHED (OUT)</div><div class="stat-val-dark">{rice_disp:,}</div></div>
-<div class="stat-box"><div class="stat-lbl">PADDY RECEIVED (IN)</div><div class="stat-val">{paddy_rec:,}</div></div>
-<div class="stat-box"><div class="stat-lbl">PADDY DISPATCHED (OUT)</div><div class="stat-val-amber">{paddy_disp:,}</div></div>
-</div>
-</div>
+        <div class="overview-card">
+            <div class="ov-head">
+                <div class="ov-head-left">
+                    <div class="ov-icon">🌾</div>
+                    <div>
+                        <div class="ov-title">{tr('stock_title')}</div>
+                        <div class="ov-sub">{tr('stock_sub')}</div>
+                    </div>
+                </div>
+                <span style="background:#e6f4ef; color:#007958; font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px;">{total_all_bags:,} {tr('bags')}</span>
+            </div>
+            <div class="grid-2x2">
+                <div class="stat-box"><div class="stat-lbl">{tr('rice_in')}</div><div class="stat-val">{rice_rec:,}</div></div>
+                <div class="stat-box"><div class="stat-lbl">{tr('rice_out')}</div><div class="stat-val-dark">{rice_disp:,}</div></div>
+                <div class="stat-box"><div class="stat-lbl">{tr('paddy_in')}</div><div class="stat-val">{paddy_rec:,}</div></div>
+                <div class="stat-box"><div class="stat-lbl">{tr('paddy_out')}</div><div class="stat-val-amber">{paddy_disp:,}</div></div>
+            </div>
+        </div>
         """,
         unsafe_allow_html=True
     )
@@ -1799,52 +1559,58 @@ def render_settings_page():
         f"""
         <div class="overview-card" style="padding:18px;">
             <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
-                <div style="background:#007958; color:#ffffff; width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px;">👤</div>
+                <div style="background:#007958; color:#ffffff; width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px;">👤</div>
                 <div>
-                    <div style="font-size:17px; font-weight:800; color:#111827;">{html.escape(str(st.session_state.user))}</div>
+                    <div style="font-size:16px; font-weight:800; color:#111827;">{html.escape(str(st.session_state.user))}</div>
                     <span style="background:#e6f4ef; color:#007958; font-size:11px; font-weight:700; padding:2px 10px; border-radius:12px;">{html.escape(role_badge)}</span>
                 </div>
             </div>
             <div class="grid-2x2">
-                <div class="stat-box"><div class="stat-lbl">Active Firm</div><div style="font-size:13px; font-weight:800; color:#111827;">{html.escape(active_firm)}</div></div>
-                <div class="stat-box"><div class="stat-lbl">Firm Code</div><div style="font-size:13px; font-weight:800; color:#007958;">{html.escape(f_code)}</div></div>
+                <div class="stat-box"><div class="stat-lbl">{tr('active_firm')}</div><div style="font-size:13px; font-weight:800; color:#111827;">{html.escape(active_firm)}</div></div>
+                <div class="stat-box"><div class="stat-lbl">{tr('firm_code')}</div><div style="font-size:13px; font-weight:800; color:#007958;">{html.escape(f_code)}</div></div>
             </div>
         </div>
         """,
         unsafe_allow_html=True
     )
-    st.markdown("**Account & Sync**")
-    if st.button("🔄 Sync Master Data", use_container_width=True, key="set_sync_btn"):
+
+    lc1, lc2 = st.columns(2)
+    with lc1:
+        if st.button("English", use_container_width=True, type="primary" if st.session_state.lang == "en" else "secondary", key="set_lang_en"):
+            st.session_state.lang = "en"
+            st.rerun()
+    with lc2:
+        if st.button("हिन्दी", use_container_width=True, type="primary" if st.session_state.lang == "hi" else "secondary", key="set_lang_hi"):
+            st.session_state.lang = "hi"
+            st.rerun()
+
+    st.markdown(f"**{tr('acc_sync')}**")
+    if st.button(tr("sync_btn"), use_container_width=True, key="set_sync_btn"):
         st.cache_data.clear()
-        st.toast("✅ Data synced from Google Sheets!", icon="☁️")
+        st.toast("✅ Synced!", icon="☁️")
         st.rerun()
 
     if "vivek" in _u:
-        with st.expander("🔐 User Session & Lock Control (Vivek Sharma Only)", expanded=False):
-            target_u = st.selectbox("Select Staff to Lock / Unlock", list(USERS.keys()), key="owner_lock_sel")
+        with st.expander("🔐 User Session & Lock Control", expanded=False):
+            target_u = st.selectbox("Select Staff", list(USERS.keys()), key="owner_lock_sel")
             c_l1, c_l2, c_l3 = st.columns(3)
             with c_l1:
-                if st.button("🔒 Lock User", use_container_width=True):
+                if st.button("🔒 Lock", use_container_width=True):
                     get_blocked_users().add(target_u)
                     get_active_sessions().pop(target_u, None)
-                    st.warning(f"🔒 {target_u} lock & logout kar diya gaya!")
+                    st.warning(f"🔒 {target_u} locked!")
             with c_l2:
-                if st.button("🔓 Unlock User", use_container_width=True):
+                if st.button("🔓 Unlock", use_container_width=True):
                     get_blocked_users().discard(target_u)
                     get_active_sessions().pop(target_u, None)
                     get_logout_cooldowns().pop(target_u, None)
-                    st.success(f"🔓 {target_u} unlock ho gaya — ab login kar sakte hain.")
+                    st.success(f"🔓 {target_u} unlocked!")
             with c_l3:
                 active_now = list(get_active_sessions().keys())
-                st.caption(f"**Online Now:** {', '.join(active_now) if active_now else 'None'}")
+                st.caption(f"**Online:** {', '.join(active_now) if active_now else 'None'}")
 
-    with st.expander("📱 Install Mobile App (Android / iPhone)"):
-        st.markdown("""
-* **Android (Chrome):** Upar **3 dots (⋮)** dabayein → **Add to Home screen / Install app** par click karein.
-* **iPhone (Safari):** Neeche **Share icon (⬆️)** dabayein → **Add to Home Screen** par click karein.
-""")
     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
-    if st.button("🚪 Logout", use_container_width=True, type="primary", key="set_logout_btn"):
+    if st.button(tr("logout_btn"), use_container_width=True, type="primary", key="set_logout_btn"):
         _s = get_active_sessions()
         if _s.get(st.session_state.user) == st.session_state.session_token:
             _s.pop(st.session_state.user, None)
@@ -1887,19 +1653,18 @@ elif st.session_state.nav_tab == "Settings":
 else:
     allowed_menus = get_allowed_menus()
     if not allowed_menus:
-        st.error("⛔ Aapke account ko is section ka access nahi hai. Owner se sampark karein.")
+        st.error(tr("no_access"))
     else:
         if "active_work_menu" not in st.session_state:
             st.session_state.active_work_menu = None
+        if "active_srv_cat" not in st.session_state:
+            st.session_state.active_srv_cat = None
 
-        if st.session_state.active_work_menu is None or st.session_state.active_work_menu not in allowed_menus:
-            # --- CATEGORIZED SERVICES (2x2 GRIDS) ---
-            _acc_items = [m for m in allowed_menus if any(k in m for k in ["Invoice", "Purchase", "Banking", "Ledger", "CMR", "Day Book", "Tally", "I-Form", "AI Letter"])]
-            _lu_items = [m for m in allowed_menus if any(k in m for k in ["Loading", "Unloading"])]
-            _oth_items = [m for m in allowed_menus if m not in _acc_items and m not in _lu_items]
+        def _set_cat(c):
+            st.session_state.active_srv_cat = c
 
-            if "active_srv_cat" not in st.session_state:
-                st.session_state.active_srv_cat = None
+        def _set_menu(m):
+            st.session_state.active_work_menu = m
 
         if st.session_state.active_work_menu is None or st.session_state.active_work_menu not in allowed_menus:
             _acc_items = [m for m in allowed_menus if any(k in m for k in ["Invoice", "Purchase", "Banking", "Ledger", "CMR", "Day Book", "Tally", "I-Form", "AI Letter"])]
@@ -1907,12 +1672,10 @@ else:
             _oth_items = [m for m in allowed_menus if m not in _acc_items and m not in _lu_items]
 
             if st.session_state.active_srv_cat is None:
-                # Level 1: Sirf Main Category Boxes
-                st.markdown("#### Services")
                 cats = []
-                if _acc_items: cats.append(("Accounts", "💼\nAccounts"))
-                if _lu_items: cats.append(("Loading", "🚛\nLoading / Unloading"))
-                if _oth_items: cats.append(("Staff", "👷\nStaff & Other"))
+                if _acc_items: cats.append(("Accounts", tr("cat_acc")))
+                if _lu_items: cats.append(("Loading", tr("cat_lu")))
+                if _oth_items: cats.append(("Staff", tr("cat_oth")))
 
                 for i in range(0, len(cats), 2):
                     cols = st.columns(2)
@@ -1921,23 +1684,17 @@ else:
                             c_key, c_lbl = cats[i + j]
                             with cols[j]:
                                 st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
-                                if st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}"):
-                                    st.session_state.active_srv_cat = c_key
-                                    st.rerun()
+                                st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}", on_click=_set_cat, args=(c_key,))
             else:
-                # Level 2: Selected Category ke andar 2x2 Sub-Boxes
-                if st.button("⬅ Back to Services", key="back_to_cats"):
-                    st.session_state.active_srv_cat = None
-                    st.rerun()
-
+                st.button(tr("back_srv"), key="back_to_cats_2", on_click=_set_cat, args=(None,))
                 if st.session_state.active_srv_cat == "Accounts":
-                    st.markdown("#### 💼 Accounts")
+                    st.markdown(tr("cat_acc_h"))
                     show_items = _acc_items
                 elif st.session_state.active_srv_cat == "Loading":
-                    st.markdown("#### 🚛 Loading / Unloading")
+                    st.markdown(tr("cat_lu_h"))
                     show_items = _lu_items
                 else:
-                    st.markdown("#### 👷 Staff & Other")
+                    st.markdown(tr("cat_oth_h"))
                     show_items = _oth_items
 
                 for i in range(0, len(show_items), 2):
@@ -1947,15 +1704,12 @@ else:
                             m_label = show_items[i + j]
                             with cols[j]:
                                 st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
-                                if st.button(m_label, use_container_width=True, key=f"srv_box_{i+j}"):
-                                    st.session_state.active_work_menu = m_label
-                                    st.rerun()
+                                st.button(m_label, use_container_width=True, key=f"srv_box_{i+j}", on_click=_set_menu, args=(m_label,))
         else:
-            if st.button("⬅ Back to Services", key="back_to_services"):
+            if st.button(tr("back_srv"), key="back_to_services"):
                 st.session_state.active_work_menu = None
                 st.rerun()
             menu = st.session_state.active_work_menu
-
             if menu == "📋 I-Form / J-Form":
                 render_ij_form_portal(active_firm, f_code)
             elif menu == "🌾 CMR Account":
@@ -1975,7 +1729,7 @@ else:
             elif menu == "📄 Create Tax Invoice":
                 SALE_FOLDER = "sale_bills"
                 os.makedirs(SALE_FOLDER, exist_ok=True)
-                st.subheader(f"New Invoice — {active_firm} (Sheet: {bills_tab})")
+                st.subheader(f"New Invoice — {active_firm}")
                 c1, c2, c3 = st.columns(3)
                 with c1:
                     inv_no = st.text_input("Invoice No.", value=FIRMS[active_firm]["prefix"] + "001")
@@ -1998,73 +1752,34 @@ else:
                 with c6:
                     rate = st.number_input("Rate (₹)", min_value=1.0, value=2060.0, format="%.2f")
                     tax_type = st.selectbox("GST", ["Exempt (0%)", "CGST + SGST (5%)", "IGST (5%)"])
-
-                sale_slip = st.file_uploader("📎 Optional: Sale Bill / Kata Parchi Photo ya PDF upload karein", type=["jpg", "jpeg", "png", "pdf"], key="sale_bill_upload")
                 sub_total = round(weight * rate, 2)
                 sgst = cgst = round(sub_total * 0.025, 2) if tax_type == "CGST + SGST (5%)" else 0.0
                 igst = round(sub_total * 0.05, 2) if tax_type == "IGST (5%)" else 0.0
                 tax_amount = sgst + cgst + igst
                 grand_total = round(sub_total + tax_amount)
                 words = amount_in_words(grand_total)
-                st.info(f"**Sub Total:** ₹{sub_total:,.2f} | **Tax:** ₹{tax_amount:,.2f} | **Grand Total:** ₹{grand_total:,.2f} ({words})")
+                st.info(f"**Sub Total:** ₹{sub_total:,.2f} | **Tax:** ₹{tax_amount:,.2f} | **Grand Total:** ₹{grand_total:,.2f}")
                 if st.button("Save Invoice & Generate Excel", type="primary"):
                     if party_name:
-                        sale_fname = ""
-                        if sale_slip is not None:
-                            ext = os.path.splitext(sale_slip.name)[1] or ".jpg"
-                            sale_fname = f"{f_code}_{re.sub(r'[^A-Za-z0-9_-]', '', inv_no)}{ext}"
-                            with open(os.path.join(SALE_FOLDER, sale_fname), "wb") as sf:
-                                sf.write(sale_slip.getvalue())
-                        append_sheet(bills_tab, [inv_no, str(inv_date), mode, party_name.upper(), address, state_code, gstin.upper(), station_to.upper(), truck_no.upper(), particulars, int(bags), float(weight), float(rate), tax_type, float(tax_amount), float(grand_total), sale_fname])
-                        st.success(f"Saved {inv_no} directly to {bills_tab}!")
+                        append_sheet(bills_tab, [inv_no, str(inv_date), mode, party_name.upper(), address, state_code, gstin.upper(), station_to.upper(), truck_no.upper(), particulars, int(bags), float(weight), float(rate), tax_type, float(tax_amount), float(grand_total), ""])
+                        st.success(f"Saved {inv_no}!")
                         b_data = {'inv_no': inv_no, 'inv_date': inv_date.strftime("%d/%b/%Y"), 'mode': mode, 'party_name': party_name.upper(), 'address': address, 'state_code': state_code, 'gstin': gstin.upper(), 'station_to': station_to.upper(), 'truck_no': truck_no.upper(), 'particulars': particulars, 'bags': bags, 'weight': weight, 'rate': rate, 'sub_total': sub_total, 'sgst': sgst, 'cgst': cgst, 'igst': igst, 'grand_total': grand_total, 'words': words}
                         st.download_button("📥 Download Excel Bill", data=generate_shiva_excel(b_data, active_firm), file_name=f"Bill_{inv_no.replace('/', '_')}.xlsx", type="primary")
-
             elif menu == "🏦 Banking & PDF Statement":
-                st.subheader(f"Banking — {active_firm} (Sheet: {pay_tab})")
-                tab1, tab2 = st.tabs(["Record Receipt", "AI Bank Statement Reader"])
-                with tab1:
-                    bills_df = load_sheet(bills_tab)
-                    parties = bills_df['party_name'].unique().tolist() if not bills_df.empty else ["No Parties"]
-                    with st.form("pay_f"):
-                        p_date = st.date_input("Date", value=date.today())
-                        p_party = st.selectbox("Party", parties)
-                        p_amt = st.number_input("Amount (₹)", min_value=1.0)
-                        p_bank = st.text_input("Bank Account", value=FIRMS[active_firm]["bank"])
-                        p_rem = st.text_input("UTR / Remarks")
-                        if st.form_submit_button("Save Receipt", type="primary"):
-                            append_sheet(pay_tab, [str(p_date), p_party, float(p_amt), p_bank, p_rem])
-                            st.success(f"Receipt saved directly to {pay_tab}!")
-                with tab2:
-                    up_f = st.file_uploader("Upload Bank Statement (PDF/Excel/CSV/Image)", type=["pdf", "xlsx", "xls", "csv", "jpg", "jpeg", "png"])
-                    if up_f:
-                        if up_f.name.lower().endswith(('.pdf', '.jpg', '.jpeg', '.png')):
-                            if st.button("🤖 AI se Statement Read Karein", type="primary"):
-                                with st.spinner("AI transactions nikaal raha hai..."):
-                                    try:
-                                        client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-                                        mime = up_f.type or ("application/pdf" if up_f.name.lower().endswith('.pdf') else "image/jpeg")
-                                        prompt = """Extract all bank transactions from this statement. Return ONLY a valid JSON array of objects with keys: Date, Narration, Debit, Credit, Balance. Use 0 for empty numeric values."""
-                                        resp = client.models.generate_content(
-                                            model="gemini-3.5-flash-lite",
-                                            contents=[prompt, types.Part.from_bytes(data=up_f.getvalue(), mime_type=mime)]
-                                        )
-                                        raw = resp.text.strip()
-                                        if raw.startswith("```"):
-                                            raw = raw.split("```")[1]
-                                            if raw.startswith("json"): raw = raw[4:]
-                                        stmt_df = pd.DataFrame(json.loads(raw.strip()))
-                                        st.dataframe(stmt_df, use_container_width=True)
-                                        st.download_button("📥 Download Extracted CSV", data=stmt_df.to_csv(index=False).encode("utf-8-sig"), file_name="bank_statement_ai.csv", mime="text/csv")
-                                    except Exception as e:
-                                        st.error(f"AI Statement Read Error: {e}")
-                        else:
-                            st.dataframe(pd.read_csv(up_f) if up_f.name.endswith('.csv') else pd.read_excel(up_f), use_container_width=True)
-
+                st.subheader(f"Banking — {active_firm}")
+                bills_df = load_sheet(bills_tab)
+                parties = bills_df['party_name'].unique().tolist() if not bills_df.empty else ["No Parties"]
+                with st.form("pay_f"):
+                    p_date = st.date_input("Date", value=date.today())
+                    p_party = st.selectbox("Party", parties)
+                    p_amt = st.number_input("Amount (₹)", min_value=1.0)
+                    p_bank = st.text_input("Bank Account", value=FIRMS[active_firm]["bank"])
+                    p_rem = st.text_input("UTR / Remarks")
+                    if st.form_submit_button("Save Receipt", type="primary"):
+                        append_sheet(pay_tab, [str(p_date), p_party, float(p_amt), p_bank, p_rem])
+                        st.success("Receipt saved!")
             elif menu == "📒 Party Ledger":
-                SALE_FOLDER = "sale_bills"
-                os.makedirs(SALE_FOLDER, exist_ok=True)
-                st.subheader(f"Party Ledger — {active_firm} ({bills_tab} & {pay_tab})")
+                st.subheader(f"Party Ledger — {active_firm}")
                 bills_df = load_sheet(bills_tab)
                 pay_df = load_sheet(pay_tab)
                 if not bills_df.empty:
@@ -2075,101 +1790,60 @@ else:
                     tot_b = pb['total_amount'].sum()
                     tot_p = pd.to_numeric(pp['amount'], errors='coerce').fillna(0).sum() if not pp.empty else 0.0
                     c1, c2, c3 = st.columns(3)
-                    c1.metric("Total Billed", f"₹{tot_b:,.2f}")
-                    c2.metric("Total Received", f"₹{tot_p:,.2f}")
-                    c3.metric("Balance Pending", f"₹{tot_b - tot_p:,.2f}")
-                    for idx, row in pb.iterrows():
-                        st.write(f"**{row['inv_no']}** | {row['inv_date']} | Truck: {row['truck_no']} | ₹{row['total_amount']:,.2f}")
-                        sub_t = round(float(row['weight']) * float(row['rate']), 2)
-                        b_data = {'inv_no': row['inv_no'], 'inv_date': row['inv_date'], 'mode': row['mode'], 'party_name': row['party_name'], 'address': row['address'], 'state_code': row['state_code'], 'gstin': row['gstin'], 'station_to': row['station_to'], 'truck_no': row['truck_no'], 'particulars': row['particulars'], 'bags': int(float(row['bags'])), 'weight': float(row['weight']), 'rate': float(row['rate']), 'sub_total': sub_t, 'sgst': 0, 'cgst': 0, 'igst': 0, 'grand_total': row['total_amount'], 'words': amount_in_words(row['total_amount'])}
-                        sale_fname = str(row.iloc[16]).strip() if len(row) > 16 else ""
-                        sale_fpath = os.path.join(SALE_FOLDER, sale_fname)
-                        col1, col2, col3 = st.columns([2, 1, 5])
-                        with col1:
-                            st.download_button(f"📥 Excel {row['inv_no']}", data=generate_shiva_excel(b_data, active_firm), file_name=f"Bill_{str(row['inv_no']).replace('/', '_')}.xlsx", key=f"d_{idx}", type="primary")
-                        with col2:
-                            if sale_fname and sale_fname != "None" and os.path.exists(sale_fpath):
-                                with st.popover("👁️", help="Sale bill photo/PDF dekhein"):
-                                    if sale_fname.lower().endswith((".jpg", ".jpeg", ".png")):
-                                        st.image(sale_fpath, caption=sale_fname, use_container_width=True)
-                                    with open(sale_fpath, "rb") as sf:
-                                        st.download_button("📥 Open / Download", sf.read(), file_name=sale_fname, key=f"sale_eye_{idx}")
-                        with col3:
-                            if is_owner and st.button(f"🗑️ Delete {row['inv_no']}", key=f"x_{idx}"):
-                                delete_bill_sheet(bills_tab, row['inv_no'])
-                                st.rerun()
-                        st.divider()
-                else:
-                    st.info(f"No bills recorded yet in {bills_tab}.")
-
+                    c1.metric("Billed", f"₹{tot_b:,.0f}")
+                    c2.metric("Received", f"₹{tot_p:,.0f}")
+                    c3.metric("Balance", f"₹{tot_b - tot_p:,.0f}")
+                    st.dataframe(pb, use_container_width=True)
             elif menu == "📒 Cash Book / Day Book (रोकड़ बही)":
-                st.title("📒 Cash Book / Day Book (रोकड़ बही)")
-                HEADERS = ["Date (तारीख)", "Party / Person Name (किस से आए / किसको गए)", "Type (प्रकार)", "Mode (माध्यम / कैसे आए)", "Amount ₹ (कितने आए / गए)", "Running Balance ₹ (शेष राशि)", "Remarks (विवरण / नोट)"]
-                sheet_name = "Day_Book"
-                df = load_sheet(sheet_name)
+                st.subheader("📒 Cash Book / Day Book")
+                HEADERS = ["Date", "Party", "Type", "Mode", "Amount", "Running Balance", "Remarks"]
+                df = load_sheet("Day_Book")
                 if df.empty or len(df.columns) < 7:
                     df = pd.DataFrame(columns=HEADERS)
-                col_date, col_party, col_type, col_mode, col_amt, col_bal, col_rem = HEADERS
-                last_balance = float(pd.to_numeric(df[col_bal], errors="coerce").dropna().iloc[-1]) if (not df.empty and not pd.to_numeric(df[col_bal], errors="coerce").dropna().empty) else 0.0
-
-                with st.expander("➕ Nayi Entry Jodein / नई एंट्री जोड़ें", expanded=True):
-                    with st.form("day_book_form", clear_on_submit=True):
-                        c1, c2 = st.columns(2)
-                        with c1:
-                            entry_date = st.date_input("Date (तारीख)", value=pd.Timestamp.today())
-                            entry_type = st.selectbox("Type (प्रकार)", ["Deposit (जमा)", "Paid (नामे / भुगतान)"])
-                        with c2:
-                            pay_mode = st.selectbox("Mode (माध्यम / कैसे आए)", ["Cash (नकद)", "Bank (बैंक)"])
-                            amount = st.number_input("Amount ₹ (कितने आए / गए)", min_value=0.0, step=100.0, format="%.2f")
-                        party_name = st.text_input("Party / Person Name (किस से आए / किसको गए)")
-                        remarks = st.text_input("Remarks (विवरण / नोट)")
-                        if st.form_submit_button("💾 Save Entry / सेव करें", use_container_width=True):
-                            if amount > 0 and party_name.strip():
-                                new_balance = last_balance + float(amount) if entry_type == "Deposit (जमा)" else last_balance - float(amount)
-                                append_sheet(sheet_name, [str(entry_date), party_name.strip(), entry_type, pay_mode, float(amount), round(new_balance, 2), remarks.strip()])
-                                st.success(f"✅ Entry save ho gayi! Naya Balance: ₹{new_balance:,.2f}")
-                                st.rerun()
-                            else:
-                                st.error("Amount aur Party Name zaroori hain!")
-
+                last_bal = float(pd.to_numeric(df.iloc[:, 5], errors="coerce").dropna().iloc[-1]) if (not df.empty and not pd.to_numeric(df.iloc[:, 5], errors="coerce").dropna().empty) else 0.0
+                with st.form("day_book_form", clear_on_submit=True):
+                    c1, c2 = st.columns(2)
+                    with c1:
+                        ed = st.date_input("Date", value=date.today())
+                        et = st.selectbox("Type", ["Deposit (जमा)", "Paid (नामे / भुगतान)"])
+                    with c2:
+                        pm = st.selectbox("Mode", ["Cash (नकद)", "Bank (बैंक)"])
+                        amt = st.number_input("Amount ₹", min_value=0.0, step=100.0)
+                    pn = st.text_input("Party Name")
+                    rm = st.text_input("Remarks")
+                    if st.form_submit_button("💾 Save Entry", use_container_width=True, type="primary"):
+                        if amt > 0 and pn.strip():
+                            nb = last_bal + amt if "Deposit" in et else last_bal - amt
+                            append_sheet("Day_Book", [str(ed), pn.strip(), et, pm, float(amt), round(nb, 2), rm.strip()])
+                            st.success(f"Saved! Balance: ₹{nb:,.2f}")
+                            st.rerun()
                 if not df.empty:
-                    df[col_amt] = pd.to_numeric(df[col_amt], errors="coerce").fillna(0.0)
-                    df[col_date] = pd.to_datetime(df[col_date], errors="coerce").dt.date
-                    df["Signed_Amt"] = df.apply(lambda r: r[col_amt] if r[col_type] == "Deposit (जमा)" else -r[col_amt], axis=1)
-                    df[col_bal] = df["Signed_Amt"].cumsum().round(2)
-                    st.dataframe(df.drop(columns=["Signed_Amt"]), use_container_width=True, hide_index=True)
-
+                    st.dataframe(df, use_container_width=True)
             elif menu == "📑 Tally.ERP 9 Data & XML":
-                st.subheader(f"Tally.ERP 9 - {active_firm}")
-                tab_t1, tab_t2 = st.tabs(["Upload Tally.ERP 9 Data (Search Ledger)", "Export Firm Tally.ERP 9 XML"])
-                with tab_t1:
-                    t_file = st.file_uploader("Upload Tally.ERP 9 Export (.xlsx / .csv)", type=["xlsx", "xls", "csv"])
-                    if t_file:
-                        t_df = pd.read_csv(t_file) if t_file.name.endswith('.csv') else pd.read_excel(t_file)
-                        sq = st.text_input("Search Party / Voucher / Amount:")
-                        st.dataframe(t_df[t_df.astype(str).apply(lambda x: x.str.contains(sq, case=False, na=False)).any(axis=1)] if sq else t_df, use_container_width=True)
-                with tab_t2:
-                    bills_df = load_sheet(bills_tab)
-                    if not bills_df.empty:
-                        xml = "<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>"
-                        for _, r in bills_df.iterrows():
-                            dt = str(r['inv_date']).replace("-", "")
-                            xml += f"<TALLYMESSAGE><VOUCHER VCHTYPE='Sales' ACTION='Create'><DATE>{dt}</DATE><VOUCHERNUMBER>{r['inv_no']}</VOUCHERNUMBER><PARTYLEDGERNAME>{r['party_name']}</PARTYLEDGERNAME><ALLLEDGERENTRIES.LIST><LEDGERNAME>{r['party_name']}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>-{r['total_amount']}</AMOUNT></ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>Sales Account</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>{r['total_amount']}</AMOUNT></ALLLEDGERENTRIES.LIST></VOUCHER></TALLYMESSAGE>"
-                        xml += "</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>"
-                        st.download_button(f"📥 Download {f_code} Tally XML", data=xml.encode('utf-8'), file_name=f"{f_code}_Tally_ERP9.xml", mime="application/xml", type="primary")
+                st.subheader(f"Tally.ERP 9 — {active_firm}")
+                bills_df = load_sheet(bills_tab)
+                if not bills_df.empty:
+                    xml = "<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>"
+                    for _, r in bills_df.iterrows():
+                        dt = str(r['inv_date']).replace("-", "")
+                        xml += f"<TALLYMESSAGE><VOUCHER VCHTYPE='Sales' ACTION='Create'><DATE>{dt}</DATE><VOUCHERNUMBER>{r['inv_no']}</VOUCHERNUMBER><PARTYLEDGERNAME>{r['party_name']}</PARTYLEDGERNAME><ALLLEDGERENTRIES.LIST><LEDGERNAME>{r['party_name']}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>-{r['total_amount']}</AMOUNT></ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>Sales Account</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>{r['total_amount']}</AMOUNT></ALLLEDGERENTRIES.LIST></VOUCHER></TALLYMESSAGE>"
+                    xml += "</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>"
+                    st.download_button(f"📥 Download {f_code} Tally XML", data=xml.encode('utf-8'), file_name=f"{f_code}_Tally_ERP9.xml", mime="application/xml", type="primary")
 
 # ================= SINGLE FIXED BOTTOM NAVIGATION BAR =================
+def _go_tab(tab_name):
+    st.session_state.nav_tab = tab_name
+    if tab_name == "Work":
+        st.session_state.active_work_menu = None
+        st.session_state.active_srv_cat = None
+
 nav_c1, nav_c2, nav_c3 = st.columns(3)
 with nav_c1:
+    st.button(tr("nav_home"), use_container_width=True, type="primary" if st.session_state.nav_tab == "Home" else "secondary", key="nav_home", on_click=_go_tab, args=("Home",))
     st.markdown('<span id="bottom-nav-anchor"></span>', unsafe_allow_html=True)
-    if st.button("🏠 Home", use_container_width=True, type="primary" if st.session_state.nav_tab == "Home" else "secondary", key="nav_home"):
-        st.session_state.nav_tab = "Home"
-        st.rerun()
 with nav_c2:
-    if st.button("📋 Services", use_container_width=True, type="primary" if st.session_state.nav_tab == "Work" else "secondary", key="nav_work"):
-        st.session_state.nav_tab = "Work"
-        st.rerun()
+    st.button(tr("nav_srv"), use_container_width=True, type="primary" if st.session_state.nav_tab == "Work" else "secondary", key="nav_work", on_click=_go_tab, args=("Work",))
+    st.markdown('<span class="nav-eq-spacer"></span>', unsafe_allow_html=True)
 with nav_c3:
-    if st.button("⚙️ Settings", use_container_width=True, type="primary" if st.session_state.nav_tab == "Settings" else "secondary", key="nav_settings"):
-        st.session_state.nav_tab = "Settings"
-        st.rerun()
+    st.button(tr("nav_set"), use_container_width=True, type="primary" if st.session_state.nav_tab == "Settings" else "secondary", key="nav_settings", on_click=_go_tab, args=("Settings",))
+    st.markdown('<span class="nav-eq-spacer"></span>', unsafe_allow_html=True)
