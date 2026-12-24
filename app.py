@@ -2006,6 +2006,9 @@ else:
                 view_df = df[df["firm_name"].astype(str).str.strip().str.upper() == str(active_firm).strip().upper()]
             else:
                 view_df = df
+            view_df = view_df.copy()
+            view_df["_sort_dt"] = pd.to_datetime(view_df.iloc[:, 0], errors="coerce")
+            view_df = view_df.sort_values(by="_sort_dt", ascending=True).drop(columns=["_sort_dt"])
             st.dataframe(view_df, use_container_width=True)                        
     if "menu" in locals() and menu == "📄 Tally.ERP 9 Data & XML":
         st.subheader(f"Tally.ERP 9 – {active_firm}")
