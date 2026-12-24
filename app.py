@@ -647,18 +647,20 @@ if not st.session_state.user:
     except FileNotFoundError:
         pass
 
-    # Small clean EN | हिं pill toggle at top right
-    _sp, _lc1, _lc2 = st.columns([3.2, 0.9, 0.9])
-    with _lc1:
-        st.markdown('<span id="lang-pill-anchor"></span>', unsafe_allow_html=True)
-        if st.button("EN", use_container_width=True, key="lang_en_btn", type="primary" if st.session_state.lang == "en" else "secondary"):
-            st.session_state.lang = "en"
-            st.rerun()
-    with _lc2:
-        if st.button("हिं", use_container_width=True, key="lang_hi_btn", type="primary" if st.session_state.lang == "hi" else "secondary"):
-            st.session_state.lang = "hi"
-            st.rerun()
-
+    # Ultra-clean EN | हिं pill toggle (works identically on Phone & Laptop)
+    _lang_en_active = "background:#007958; color:#ffffff;" if st.session_state.lang == "en" else "background:transparent; color:#111827;"
+    _lang_hi_active = "background:#007958; color:#ffffff;" if st.session_state.lang == "hi" else "background:transparent; color:#111827;"
+    st.markdown(
+        f"""
+        <div style="display:flex; justify-content:flex-end; margin: 2px 0 8px 0;">
+            <div style="display:inline-flex; align-items:center; background:#ffffff; border:1.5px solid #e5e7eb; border-radius:999px; padding:3px; box-shadow:0 2px 8px rgba(0,0,0,0.12); gap:2px;">
+                <a href="?lang=en" target="_self" style="text-decoration:none; font-size:12px; font-weight:700; padding:4px 12px; border-radius:999px; line-height:1; {_lang_en_active}">EN</a>
+                <a href="?lang=hi" target="_self" style="text-decoration:none; font-size:12px; font-weight:700; padding:4px 12px; border-radius:999px; line-height:1; {_lang_hi_active}">हिं</a>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
     st.markdown("<div style='margin-top: 10px;'></div>", unsafe_allow_html=True)
     st.markdown(
         f"""
