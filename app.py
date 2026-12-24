@@ -1949,23 +1949,6 @@ else:
                                 if st.button(m_label, use_container_width=True, key=f"srv_box_{i+j}"):
                                     st.session_state.active_work_menu = m_label
                                     st.rerun()
-            if _lu_items:
-                st.markdown("#### 🚛 Loading / Unloading")
-                c_lu = st.columns(2)
-                for i, m_label in enumerate(_lu_items):
-                    with c_lu[i % 2]:
-                        if st.button(m_label, use_container_width=True, key=f"srv_lu_{i}"):
-                            st.session_state.active_work_menu = m_label
-                            st.rerun()
-
-            if _oth_items:
-                st.markdown("#### 👷 Staff & Other")
-                c_oth = st.columns(2)
-                for i, m_label in enumerate(_oth_items):
-                    with c_oth[i % 2]:
-                        if st.button(m_label, use_container_width=True, key=f"srv_oth_{i}"):
-                            st.session_state.active_work_menu = m_label
-                            st.rerun()
         else:
             if st.button("⬅ Back to Services", key="back_to_services"):
                 st.session_state.active_work_menu = None
