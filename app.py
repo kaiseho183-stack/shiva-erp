@@ -1793,20 +1793,20 @@ else:
             _lu_items = [m for m in allowed_menus if any(k in m for k in ["Loading", "Unloading"])]
             _oth_items = [m for m in allowed_menus if m not in _acc_items and m not in _lu_items]
 
-            if st.session_state.active_srv_cat is None:
-                cats = []
-                if _acc_items: cats.append(("Accounts", tr("cat_acc")))
-                if _lu_items: cats.append(("Loading", tr("cat_lu")))
-                if _oth_items: cats.append(("Staff", tr("cat_oth")))
+if st.session_state.active_srv_cat is None:
+            cats = []
+            if _acc_items: cats.append(("Accounts", tr("cat_acc")))
+            if _lu_items: cats.append(("Loading", tr("cat_lu")))
+            if _oth_items: cats.append(("Staff", tr("cat_oth")))
 
-                for i in range(0, len(cats), 2):
-                    cols = st.columns(2)
-                    for j in range(2):
-                        if i + j < len(cats):
-                            c_key, c_lbl = cats[i + j]
-                            with cols[j]:
-                                st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
-                                st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}", on_click=_set_cat, args=(c_key,))
+            for i in range(0, len(cats), 2):
+                cols = st.columns(2)
+                for j in range(2):
+                    if i + j < len(cats):
+                        c_key, c_lbl = cats[i + j]
+                        with cols[j]:
+                            st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
+                            st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}", on_click=_set_cat, args=(c_key,))
         else:
             st.button(tr("back_srv"), key="back_to_cats_2", on_click=_set_cat, args=(None,))
             if st.session_state.active_srv_cat == "Accounts":
@@ -1831,8 +1831,6 @@ else:
         if st.button(tr("back_srv"), key="back_to_services"):
             st.session_state.active_work_menu = None
             st.rerun()
-            menu = st.session_state.active_work_menu
-
             if menu == "📋 I-Form / J-Form":
                 render_ij_form_portal(active_firm, f_code)
             elif menu == "🌾 CMR Account":
