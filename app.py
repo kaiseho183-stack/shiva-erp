@@ -1380,62 +1380,96 @@ def render_letterhead_ai(firm_name):
     if st.session_state.get("draft_letter"):
         edited = st.text_area("Edit Letter Body:", value=st.session_state["draft_letter"], height=260, key="lh_edit_area")
 
+        # --- CLEAN MARKDOWN STARS (**...**) ---
+        from pypdf import PdfReader, PdfWriter
+        lh_files = {
+            "SE": "lh_se.pdf",
+            "SA_Lukhi": "lh_sa_lukhi.pdf",
+            "SA_Pipli": "lh_sa_pipli.pdf",
+            "RAI": "lh_rai.pdf"
+        }
+        tpl_path = lh_files.get(lh_code, "")
+        use_tpl = bool(tpl_path and os.path.exists(tpl_path))
+
         buf = io.BytesIO()
         c = canvas.Canvas(buf, pagesize=A4)
         w, h = A4
 
-        c.setStrokeColorRGB(0.15, 0.15, 0.15)
-        c.setLineWidth(1)
-        c.rect(24, 24, w - 48, h - 48)
+        if not use_tpl:
+            # Fallback if PDF template not uploaded yet
+            c.setStrokeColorRGB(0.15, 0.15, 0.15)
+            c.setLineWidth(1)
+            c.rect(24, 24, w - 48, h - 48)
+            c.setFont("Helvetica-Bold", 9)
+            c.drawString(40, h - 46, lh_pan)
+            if lh_gst:
+                c.drawRightString(w - 40, h - 46, lh_gst)
+            c.setFillColorRGB(0.0, 0.35, 0.25)
+            c.setFont("Helvetica-Bold", 20)
+            c.drawCentredString(w / 2, h - 72, lh_title.upper())
+            c.setFillColorRGB(0.1, 0.1, 0.1)
+            c.setFont("Helvetica-Bold", 10.5)
+            c.drawCentredString(w / 2, h - 89, lh_addr)
+            c.setFont("Helvetica", 9.5)
+            c.drawCentredString(w / 2, h - 104, lh_contact)
+            c.setLineWidth(1.5)
+            c.line(32, h - 114, w - 32, h - 114)
 
-        c.setFont("Helvetica-Bold", 9)
-        c.drawString(40, h - 46, lh_pan)
-        if lh_gst:
-            c.drawRightString(w - 40, h - 46, lh_gst)
-
-        c.setFillColorRGB(0.0, 0.35, 0.25)
-        c.setFont("Helvetica-Bold", 20)
-        c.drawCentredString(w / 2, h - 72, lh_title.upper())
-
-        c.setFillColorRGB(0.1, 0.1, 0.1)
-        c.setFont("Helvetica-Bold", 10.5)
-        c.drawCentredString(w / 2, h - 89, lh_addr)
-        c.setFont("Helvetica", 9.5)
-        c.drawCentredString(w / 2, h - 104, lh_contact)
-
-        c.setLineWidth(1.5)
-        c.line(32, h - 114, w - 32, h - 114)
-        c.setLineWidth(0.5)
-        c.line(32, h - 117, w - 32, h - 117)
-
+        # Ref No & Date row (aligned for original letterhead)
+        c.setFillColorRGB(0.05, 0.05, 0.05)
         c.setFont("Helvetica-Bold", 10)
-        c.drawString(40, h - 136, f"Ref. No. {ref_no}")
-        c.drawRightString(w - 40, h - 136, f"Date: {letter_date.strftime('%d/%m/%Y')}")
+        y_ref = h - 148 if use_tpl else h - 136
+        if ref_no:
+            c.drawString(62 if use_tpl else 40, y_ref, f"{ref_no}")
+        c.drawRightString(w - 45, y_ref, f"{letter_date.strftime('%d/%m/%Y')}")
 
-        c.setFont("Helvetica", 10.5)
-        y = h - 165
+        # Letter Body (Auto-bolds **Subject:...** without printing **)
+        y = y_ref - 32
         for para in edited.split("\n"):
-            if not para.strip():
+            p_txt = para.strip()
+            if not p_txt:
                 y -= 8
                 continue
-            for line in simpleSplit(para, "Helvetica", 10.5, w - 85):
-                if y < 90:
+            is_bold = p_txt.startswith("**") and p_txt.endswith("**") or p_txt.lower().startswith("subject:")
+            clean_p = p_txt.replace("**", "").strip()
+            f_name = "Helvetica-Bold" if is_bold else "Helvetica"
+            c.setFont(f_name, 10.5)
+            for line in simpleSplit(clean_p, f_name, 10.5, w - 90):
+                if y < 95:
                     c.showPage()
-                    c.setFont("Helvetica", 10.5)
-                    y = h - 55
-                c.drawString(42, y, line)
+                    c.setFont(f_name, 10.5)
+                    y = h - 60
+                c.drawString(45, y, line)
                 y -= 15
 
-        y_sig = min(y - 35, 110)
+        # Signature Block
+        y_sig = min(y - 32, 115)
         c.setFont("Helvetica-Bold", 10.5)
-        c.drawRightString(w - 45, y_sig, lh_sign)
+        c.drawRightString(w - 48, y_sig, lh_sign)
         c.setFont("Helvetica", 9.5)
-        c.drawRightString(w - 45, y_sig - 32, "(Prop. / Authorised Signatory)")
-
+        c.drawRightString(w - 48, y_sig - 30, "(Prop. / Authorised Signatory)")
         c.save()
+
+        # Merge text layer ON TOP of your exact original letterhead PDF
+        if use_tpl:
+            base_pdf = PdfReader(tpl_path)
+            overlay_pdf = PdfReader(io.BytesIO(buf.getvalue()))
+            writer = PdfWriter()
+            for i in range(len(overlay_pdf.pages)):
+                page = base_pdf.pages[0] if i == 0 else None
+                if page is not None:
+                    page.merge_page(overlay_pdf.pages[i])
+                    writer.add_page(page)
+                else:
+                    writer.add_page(overlay_pdf.pages[i])
+            final_buf = io.BytesIO()
+            writer.write(final_buf)
+            pdf_out = final_buf.getvalue()
+        else:
+            pdf_out = buf.getvalue()
         st.download_button(
             f"📥 Download {lh_code} Letterhead PDF",
-            data=buf.getvalue(),
+            data=pdf_out,
             file_name=f"{lh_code}_Letter_{letter_date.strftime('%Y%m%d')}.pdf",
             mime="application/pdf",
             type="primary",
