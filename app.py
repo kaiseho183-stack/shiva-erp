@@ -1365,6 +1365,7 @@ def render_letterhead_ai(firm_name):
                         f"for {lh_title} ({lh_addr}) in {letter_lang}. "
                         f"Ref No: {ref_no or 'N/A'}, Date: {letter_date.strftime('%d/%m/%Y')}. "
                         f"Use the following instructions/points: {typed_msg}"
+                        Do NOT include Ref No or Date at the top of the letter body. Start directly with 'To,'.
                     )
                     contents.append(prompt)
                     if audio_val is not None:
@@ -1418,13 +1419,18 @@ def render_letterhead_ai(firm_name):
         # Ref No & Date row (aligned for original letterhead)
         c.setFillColorRGB(0.05, 0.05, 0.05)
         c.setFont("Helvetica-Bold", 10)
-        y_ref = h - 148 if use_tpl else h - 136
-        if ref_no:
-            c.drawString(62 if use_tpl else 40, y_ref, f"{ref_no}")
-        c.drawRightString(w - 45, y_ref, f"{letter_date.strftime('%d/%m/%Y')}")
-
-        # Letter Body (Auto-bolds **Subject:...** without printing **)
-        y = y_ref - 32
+        y_ref = h - 195 if use_tpl else h - 136
+        if not use_tpl:
+            if ref_no:
+                c.drawString(40, y_ref, f"{ref_no}")
+            c.drawRightString(w - 45, y_ref, f"{letter_date.strftime('%d/%m/%Y')}")
+        y = y_ref - 8
+        # Sirf Date — black line ke neeche right side mein clean
+        c.setFillColorRGB(0.05, 0.05, 0.05)
+        c.setFont("Helvetica-Bold", 10)
+        y_date = h - 195 if use_tpl else h - 136
+        c.drawRightString(w - 45, y_date, f"Date: {letter_date.strftime('%d/%m/%Y')}")
+        y = y_date - 18
         for para in edited.split("\n"):
             p_txt = para.strip()
             if not p_txt:
