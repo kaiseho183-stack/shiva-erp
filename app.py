@@ -1126,7 +1126,7 @@ def render_munim_portal(firm_name, fixed_mode=None):
         uploaded_slip = st.file_uploader("Upload parchi / builty", type=["jpg", "jpeg", "png"], key=f"lu_slip_{k_sfx}")
         if uploaded_slip is not None:
             safe_fname = f"{k_sfx}_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{re.sub(r'[^A-Za-z0-9._-]', '', uploaded_slip.name)}"
-            if uploaded_slip is not None:
+        if uploaded_slip is not None:
             safe_fname = f"{k_sfx}_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{re.sub(r'[^A-Za-z0-9._-]', '', uploaded_slip.name)}"
             if st.session_state.get("last_uploaded_key") != safe_fname:
                 with st.spinner("Photo Google Drive par safe ho rahi hai..."):
