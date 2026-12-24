@@ -1996,10 +1996,11 @@ else:
                 amt = st.number_input("Amount ₹", min_value=0.0, step=100.0)
             pn = st.text_input("Party Name")
             rm = st.text_input("Remarks")
-                                        nb = last_bal + amt if "Deposit" in et else last_bal - amt
-                                        append_sheet("Day_Book", [str(ed), pn.strip(), et, pm, float(amt), round(nb, 2), rm.strip(), active_firm])
-                                        st.success(f"Saved! Balance: ₹{nb:,.2f}")
-                                        st.rerun()
+            if st.form_submit_button("💾 Save Entry"):
+                nb = last_bal + amt if "Deposit" in et else last_bal - amt
+                append_sheet("Day_Book", [str(ed), pn.strip(), et, pm, float(amt), round(nb, 2), rm.strip(), active_firm])
+                st.success(f"Saved! Balance: ₹{nb:,.2f}")
+                st.rerun()
         if "df" in locals() and not df.empty:
             if "firm_name" in df.columns:
                 view_df = df[df["firm_name"].astype(str).str.strip().str.upper() == str(active_firm).strip().upper()]
