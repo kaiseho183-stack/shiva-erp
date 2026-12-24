@@ -1378,28 +1378,12 @@ def render_munim_portal(firm_name, fixed_mode=None):
             m_party = st.text_input("Party Name", value=d.get("party_name", ""))
         with c2:
             m_truck = st.text_input("Truck No.", value=d.get("truck_no", ""))
-            m_item = st.text_input("Item", value=d.get("item", "") or "Rice")
+            m_item = st.text_input("Item", value=d.get("item", "") or "")
             m_bags = st.number_input("Bags", min_value=0, value=ai_bags)
             m_wt = st.number_input("Weight (Qtl)", min_value=0.0, value=ai_wt)
 
-        # Purchase / Sale tag prompt for dashboard clarity
-        default_tx_idx = 0 if ("unload" in str(m_type).lower() or "उतराई" in str(m_type)) else 1
-        tx_kind = st.radio(
-            "Yeh entry kya hai? (Sale / Purchase)",
-            ["PURCHASE", "SALE", "JOB WORK"],
-            index=default_tx_idx,
-            horizontal=True
-        )
         m_rem = st.text_input("Remarks", value=d.get("remarks", ""))
-        if st.form_submit_button("💾 Save Entry", type="primary", use_container_width=True):
-            if m_party and m_bags > 0:
-                full_rem = f"[{tx_kind}] {m_rem}".strip()
-                append_sheet("loading", [firm_name, str(m_date), st.session_state.user, m_type, m_party.upper(), m_truck.upper(), m_item, m_bags, m_wt, full_rem, ""])
-                st.success(f"✅ Saved as {tx_kind}!")
-                st.session_state.lu_ai_data = {}
-                st.rerun()
-            else:
-                st.warning("Party Name & Bags > 0 required.")
+                    if m_party and m_bags > 0:
 
     df_l = load_sheet("loading", firm_name)
     if not df_l.empty:
@@ -1410,7 +1394,58 @@ def render_munim_portal(firm_name, fixed_mode=None):
             else:
                 df_l = df_l[t_col.str.contains("load|ladai|लदा", na=False) & (~t_col.str.contains("unload|utrai|उतर|उत्त", na=False))].copy()
         st.dataframe(df_l.tail(25).iloc[::-1], use_container_width=True)
+@st.dialog("⚠️ Entry Confirm Karein")
+def confirm_loading_popup(entry_data):
+    st.markdown("Aage badhne ke liye **Item** aur **Entry Type** dono select karna zaroori hai:")
 
+    item_options = ["Rice", "Paddy", "Polish", "PDS Rice", "CMR Rice"]
+    raw_item = str(entry_data.get("item", "")).strip()
+    ai_idx = None
+    for idx, opt in enumerate(item_options):
+        if raw_item and raw_item.lower() in opt.lower():
+            ai_idx = idx
+            break
+
+    sel_item = st.selectbox(
+        "Item kya hai? *",
+        item_options,
+        index=ai_idx,
+        placeholder="-- Select Item --",
+        key="popup_sel_item"
+    )
+
+    sel_txn = st.radio(
+        "Yeh entry kya hai? *",
+        ["PURCHASE", "SALE", "JOB WORK"],
+        index=None,
+        horizontal=True,
+        key="popup_sel_txn"
+    )
+
+    if st.button("✅ Confirm & Save Entry", type="primary", use_container_width=True, key="popup_confirm_btn"):
+        if not sel_item:
+            st.error("Pehle Item (Rice / Paddy / Polish) select karein!")
+        elif not sel_txn:
+            st.error("Pehle Entry Type (PURCHASE / SALE / JOB WORK) select karein!")
+        else:
+            full_rem = f"[{sel_txn}] {entry_data['remarks']}".strip()
+            append_sheet("loading", [
+                entry_data["firm"],
+                entry_data["entry_date"],
+                entry_data["user"],
+                entry_data["type"],
+                entry_data["party"],
+                entry_data["truck"],
+                sel_item,
+                entry_data["bags"],
+                entry_data["weight"],
+                full_rem,
+                entry_data.get("photo", "")
+            ])
+            st.session_state.lu_ai_data = {}
+            st.session_state.pop("pending_loading_entry", None)
+            st.success(f"✅ Saved: {sel_item} ({sel_txn})!")
+            st.rerun()
 def render_labour_portal(firm_name):
     st.subheader(f"👷 {firm_name} — Labour & Thekedar Hisab")
     df_lab = load_sheet("labour", firm_name)
