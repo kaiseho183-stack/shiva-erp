@@ -1981,10 +1981,13 @@ else:
                 else:
                     bal -= amt_val
                 new_bals.append(round(bal, 2))
+            if len(new_bals) == len(df):
                 df["Running_Bal"] = new_bals
-                last_bal = float(df["Running_Bal"].iloc[-1]) if not df.empty else 0.0
-                with st.form("day_book_form", clear_on_submit=True):
-                                c1, c2 = st.columns(2)
+            else:
+                df["Running_Bal"] = 0.0
+            last_bal = float(df["Running_Bal"].iloc[-1]) if not df.empty else 0.0
+        with st.form("day_book_form", clear_on_submit=True):
+            c1, c2 = st.columns(2)
                                 with c1:
                                     ed = st.date_input("Date", value=date.today())
                                     et = st.selectbox("Type", ["Deposit (जमा)", "Paid (नामे / भुगतान)"])
