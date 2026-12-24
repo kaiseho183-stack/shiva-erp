@@ -1369,23 +1369,8 @@ def render_munim_portal(firm_name, fixed_mode=None):
             m_wt = st.number_input("Weight (Qtl)", min_value=0.0, value=ai_wt)
 
         m_rem = st.text_input("Remarks", value=d.get("remarks", ""))
-    if st.form_submit_button("💾 Save Entry", type="primary", use_container_width=True):
+        if st.form_submit_button("💾 Save Entry", type="primary", use_container_width=True):
             if m_party and m_bags > 0:
-                st.session_state["pending_loading_entry"] = {
-                    "firm": firm_name,
-                    "entry_date": str(m_date),
-                    "user": st.session_state.user,
-                    "type": m_type,
-                    "party": m_party.upper(),
-                    "truck": m_truck.upper(),
-                    "item": m_item,
-                    "bags": m_bags,
-                    "weight": m_wt,
-                    "remarks": m_rem,
-                    "photo": ""
-                }
-                if st.form_submit_button("💾 Save Entry", type="primary", use_container_width=True):
-                if m_party and m_bags > 0:
                 st.session_state["pending_loading_entry"] = {
                     "firm": firm_name,
                     "entry_date": str(m_date),
@@ -1402,7 +1387,6 @@ def render_munim_portal(firm_name, fixed_mode=None):
                 st.session_state["show_lu_popup"] = True
             else:
                 st.warning("Party Name & Bags > 0 required.")
-
     if st.session_state.get("show_lu_popup") and st.session_state.get("pending_loading_entry"):
         st.session_state["show_lu_popup"] = False
         confirm_loading_popup(st.session_state["pending_loading_entry"])
