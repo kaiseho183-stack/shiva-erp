@@ -467,6 +467,13 @@ st.markdown("""
         display: none !important;
         visibility: hidden !important;
     }
+/* Sabhi Form Labels ko Dark Black banana */
+    label, label p, [data-testid="stForm"] label, [data-testid="stForm"] p {
+        color: #111827 !important;
+        -webkit-text-fill-color: #111827 !important;
+        opacity: 1 !important;
+        font-weight: 600 !important;
+    }
     </style>
 """, unsafe_allow_html=True)
 
