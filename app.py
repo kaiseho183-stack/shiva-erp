@@ -525,42 +525,100 @@ if "active_firm" not in st.session_state:
 if not st.session_state.user:
     st.markdown("""
         <style>
-        /* 1. Bottom bar ke neeche ka scroll content (0, 0) hide karna */
-    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
-        bottom: 58px !important;
-        box-shadow: 0 62px 0 0 #ffffff, 0 -4px 14px rgba(0, 0, 0, 0.06) !important;
+        /* --- 1. LOGIN CARD: Solid White Box + Dark Text (No Transparent Bug) --- */
+    div[data-testid="stForm"],
+    section[data-testid="stMain"] div[data-testid="stForm"] {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        border-radius: 18px !important;
+        padding: 22px 18px !important;
+        border: 1px solid #e5e7eb !important;
+        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25) !important;
+        opacity: 1 !important;
     }
-
-    /* 2. Phone Dark Mode Override: Labels, Inputs & Firm Switcher ko crisp light banana */
-    .stApp label,
-    .stApp label p,
-    .stApp label span,
-    div[data-testid="stRadio"] label,
-    div[data-testid="stRadio"] label div,
-    div[data-testid="stRadio"] p {
+    div[data-testid="stForm"] label,
+    div[data-testid="stForm"] label p,
+    div[data-testid="stForm"] p,
+    div[data-testid="stForm"] span {
         color: #111827 !important;
         font-weight: 700 !important;
     }
+
+    /* Install Mobile App Expander: Solid White */
+    div[data-testid="stExpander"] {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        border-radius: 14px !important;
+        border: 1px solid #e5e7eb !important;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15) !important;
+        opacity: 1 !important;
+    }
+    div[data-testid="stExpander"] summary,
+    div[data-testid="stExpander"] summary p,
+    div[data-testid="stExpander"] summary span {
+        color: #111827 !important;
+        font-weight: 700 !important;
+    }
+
+    /* --- 2. ALL DROPDOWNS & INPUTS: Solid White + Dark Text --- */
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] div,
     div[data-testid="stTextInput"] input,
     div[data-testid="stNumberInput"] input,
     div[data-testid="stDateInput"] input,
-    div[data-testid="stTextArea"] textarea,
-    div[data-baseweb="select"] > div,
-    div[data-baseweb="select"] span,
-    div[data-baseweb="select"] div {
-        background-color: #ffffff !important;
+    div[data-testid="stTextArea"] textarea {
+        background-color: #f8fafc !important;
         color: #111827 !important;
         -webkit-text-fill-color: #111827 !important;
     }
-    div[data-testid="stTextInput"] input:disabled {
-        background-color: #f3f4f6 !important;
-        color: #374151 !important;
-        -webkit-text-fill-color: #374151 !important;
+
+    /* --- 3. EN | हिं Toggle: Exact Same Horizontal Line --- */
+    div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        gap: 6px !important;
+        margin: 0 0 8px 0 !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) > div[data-testid="stColumn"] {
+        width: auto !important;
+        flex: 0 0 auto !important;
+        display: flex !important;
+        align-items: center !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(#lang-pill-anchor) button {
+        height: 32px !important;
+        min-height: 32px !important;
+        width: 48px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 12px !important;
+        border-radius: 20px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
     }
 
-    /* 3. Floating AI button ko thoda upar rakhna */
-    div[data-testid="stPopover"] {
-        bottom: 132px !important;
+    /* --- 4. BOTTOM BAR: Solid White Background Down to Screen Edge (Hides 0, 0) --- */
+    div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 430px !important;
+        margin: 0 auto !important;
+        background: #ffffff !important;
+        border-top: 1px solid #e5e7eb !important;
+        padding: 10px 10px 66px 10px !important;
+        z-index: 9999999 !important;
+        border-radius: 16px 16px 0 0 !important;
+        box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08) !important;
     }
         </style>
     """, unsafe_allow_html=True)
