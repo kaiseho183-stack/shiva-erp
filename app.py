@@ -1208,7 +1208,7 @@ def render_munim_portal(firm_name, fixed_mode=None):
             else:
                 st.warning("Party Name & Bags > 0 required.")
 
-    if st.session_state.get("show_lu_popup") and st.session_state.get("pending_loading_entry"):
+if st.session_state.get("show_lu_popup") and st.session_state.get("pending_loading_entry"):
         st.session_state["show_lu_popup"] = False
         confirm_loading_popup(st.session_state["pending_loading_entry"])
 
