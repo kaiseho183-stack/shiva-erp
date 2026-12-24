@@ -1455,13 +1455,13 @@ def render_letterhead_ai(firm_name):
             base_pdf = PdfReader(tpl_path)
             overlay_pdf = PdfReader(io.BytesIO(buf.getvalue()))
             writer = PdfWriter()
-            for i in range(len(overlay_pdf.pages)):
-                page = base_pdf.pages[0] if i == 0 else None
-                if page is not None:
-                    page.merge_page(overlay_pdf.pages[i])
-                    writer.add_page(page)
-                else:
-                    writer.add_page(overlay_pdf.pages[i])
+            writer.add_page(base_pdf.pages[0])
+            writer.pages[0].merge_page(overlay_pdf.pages[0])
+            for i in range(1, len(overlay_pdf.pages)):
+                writer.add_page(overlay_pdf.pages[i])
+            final_buf = io.BytesIO()
+            writer.write(final_buf)
+            pdf_out = final_buf.getvalue()
             final_buf = io.BytesIO()
             writer.write(final_buf)
             pdf_out = final_buf.getvalue()
