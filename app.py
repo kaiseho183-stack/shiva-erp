@@ -706,17 +706,11 @@ div[data-testid="stHorizontalBlock"]:has(#bottom-nav-anchor) > div[data-testid="
 
     /* Page change par subtle smooth fade (no hard flash) */
     .block-container {
-        animation: fadeInSmooth 0.18s ease-out;
-    }
-    @keyframes fadeInSmooth {
-        from { opacity: 0.92; transform: translateY(2px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Button tap par iPhone jaisa crisp feedback */
-    button:active {
-        transform: scale(0.97) !important;
-        transition: transform 0.08s ease !important;
+   /* Smooth iPhone-like scrolling only (no jumpy animations) */
+    html, body, .stApp, [data-testid="stAppViewContainer"] {
+        scroll-behavior: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        overscroll-behavior-y: contain !important;
     }
         </style>
     """, unsafe_allow_html=True)
