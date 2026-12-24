@@ -1988,16 +1988,14 @@ else:
             last_bal = float(df["Running_Bal"].iloc[-1]) if not df.empty else 0.0
         with st.form("day_book_form", clear_on_submit=True):
             c1, c2 = st.columns(2)
-                                with c1:
-                                    ed = st.date_input("Date", value=date.today())
-                                    et = st.selectbox("Type", ["Deposit (जमा)", "Paid (नामे / भुगतान)"])
-                                with c2:
-                                    pm = st.selectbox("Mode", ["Cash (नकद)", "Bank (बैंक)"])
-                                    amt = st.number_input("Amount ₹", min_value=0.0, step=100.0)
-                                pn = st.text_input("Party Name")
-                                rm = st.text_input("Remarks")
-                                if st.form_submit_button("💾 Save Entry", use_container_width=True, type="primary"):
-                                    if amt > 0 and pn.strip():
+            with c1:
+                ed = st.date_input("Date", value=date.today())
+                et = st.selectbox("Type", ["Deposit (जमा)", "Paid (नामे / भुगतान)"])
+            with c2:
+                pm = st.selectbox("Mode", ["Cash (नकद)", "Bank (बैंक)"])
+                amt = st.number_input("Amount ₹", min_value=0.0, step=100.0)
+            pn = st.text_input("Party Name")
+            rm = st.text_input("Remarks")
                                         nb = last_bal + amt if "Deposit" in et else last_bal - amt
                                         append_sheet("Day_Book", [str(ed), pn.strip(), et, pm, float(amt), round(nb, 2), rm.strip(), active_firm])
                                         st.success(f"Saved! Balance: ₹{nb:,.2f}")
