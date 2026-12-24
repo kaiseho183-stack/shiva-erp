@@ -2004,15 +2004,15 @@ else:
                     view_df = df
                 st.dataframe(view_df, use_container_width=True)                        
     if "menu" in locals() and menu == "📄 Tally.ERP 9 Data & XML":
-    st.subheader(f"Tally.ERP 9 – {active_firm}")
-    bills_df = load_sheet(bills_tab)
-    if not bills_df.empty:
-        xml = "<ENVELOPE>..."
-        for _, r in bills_df.iterrows():
-            dt = str(r['inv_date']).replace("-", "")
-            xml += f"..."
-        xml += "</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>"
-        st.download_button(...)
+        st.subheader(f"Tally.ERP 9 – {active_firm}")
+        bills_df = load_sheet(bills_tab)
+        if not bills_df.empty:
+            xml = "<ENVELOPE>..."
+            for _, r in bills_df.iterrows():
+                dt = str(r['inv_date']).replace("-", "")
+                xml += f"..."
+            xml += "</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>"
+            st.download_button(...)
 # ================= SINGLE FIXED BOTTOM NAVIGATION BAR =================
 def _go_tab(tab_name):
     st.session_state.nav_tab = tab_name
