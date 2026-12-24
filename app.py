@@ -1971,15 +1971,15 @@ else:
             view_df = df
         st.dataframe(view_df, use_container_width=True)
     elif menu == "📄 Tally.ERP 9 Data & XML":
-    st.subheader(f"Tally.ERP 9 – {active_firm}")
-    bills_df = load_sheet(bills_tab)
-    if not bills_df.empty:
-        xml = "<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>"
-        for _, r in bills_df.iterrows():
-            dt = str(r['inv_date']).replace("-", "")
-            xml += f"<TALLYMESSAGE><VOUCHER VCHTYPE='Sales' ACTION='Create'><DATE>{dt}</DATE><VOUCHERNUMBER>{r['inv_no']}</VOUCHERNUMBER>"
-        xml += "</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>"
-        st.download_button(f"📥 Download {f_code} Tally XML", data=xml.encode('utf-8'), file_name=f"{f_code}_Tally_ERP9.xml")
+        st.subheader(f"Tally.ERP 9 – {active_firm}")
+        bills_df = load_sheet(bills_tab)
+        if not bills_df.empty:
+            xml = "<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>"
+            for _, r in bills_df.iterrows():
+                dt = str(r['inv_date']).replace("-", "")
+                xml += f"<TALLYMESSAGE><VOUCHER VCHTYPE='Sales' ACTION='Create'><DATE>{dt}</DATE><VOUCHERNUMBER>{r['inv_no']}</VOUCHERNUMBER>"
+            xml += "</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>"
+            st.download_button(f"📥 Download {f_code} Tally XML", data=xml.encode('utf-8'), file_name=f"{f_code}_Tally_ERP9.xml")
 # ================= SINGLE FIXED BOTTOM NAVIGATION BAR =================
 def _go_tab(tab_name):
     st.session_state.nav_tab = tab_name
