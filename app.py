@@ -1064,7 +1064,7 @@ def upload_photo_to_drive(file_bytes, filename, mime_type="image/jpeg"):
     except Exception as e:
         st.warning(f"Drive upload failed: {e}")
     return ""
-    @st.dialog("📷 Photo")
+@st.dialog("📷 Photo")
 def show_lu_photo_dialog(photo_val, title_txt):
     p_str = str(photo_val or "").strip()
     if p_str.startswith("http"):
@@ -1073,21 +1073,7 @@ def show_lu_photo_dialog(photo_val, title_txt):
         st.image(os.path.join("loading_slips", p_str), use_container_width=True)
     else:
         st.error("No photo found")
-def show_lu_photo_dialog(photo_val, title_txt):
-    st.markdown(f"**{title_txt}**")
-    p_str = str(photo_val or "").strip()
-    if not p_str:
-        st.info("Is entry mein koi photo attach nahi hai.")
-    elif p_str.startswith("http"):
-        st.image(p_str, use_container_width=True)
-        st.markdown(f"[🔗 Open Full Photo]({p_str})")
-    else:
-        full_path = os.path.join("loading_slips", p_str)
-        if os.path.exists(full_path):
-            st.image(full_path, use_container_width=True)
-        else:
-            st.warning(f"Photo file nahi mili: `{p_str}`")
-
+        
 @st.dialog("⚠️ Entry Confirm Karein")
 def confirm_loading_popup(entry_data):
     st.markdown("Aage badhne ke liye **Item** aur **Entry Type** dono select karna zaroori hai:")
