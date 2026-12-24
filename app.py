@@ -1703,7 +1703,11 @@ else:
             st.session_state.active_work_menu = None
         if "active_srv_cat" not in st.session_state:
             st.session_state.active_srv_cat = None
+        def _set_cat(c):
+            st.session_state.active_srv_cat = c
 
+        def _set_menu(m):
+            st.session_state.active_work_menu = m
         if st.session_state.active_work_menu is None or st.session_state.active_work_menu not in allowed_menus:
             _acc_items = [m for m in allowed_menus if any(k in m for k in ["Invoice", "Purchase", "Banking", "Ledger", "CMR", "Day Book", "Tally", "I-Form", "AI Letter"])]
             _lu_items = [m for m in allowed_menus if any(k in m for k in ["Loading", "Unloading"])]
@@ -1722,15 +1726,11 @@ else:
                             c_key, c_lbl = cats[i + j]
                             with cols[j]:
                                 st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
-                                if st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}"):
-                                    st.session_state.active_srv_cat = c_key
-                                    st.rerun()
+                                st.button(c_lbl, use_container_width=True, key=f"cat_{c_key}", on_click=_set_cat, args=(c_key,))
             else:
                 if st.button(tr("back_srv"), key="back_to_cats"):
                     st.session_state.active_srv_cat = None
-                    st.rerun()
-
-                if st.session_state.active_srv_cat == "Accounts":
+                    st.button(tr("back_srv"), key="back_to_cats", on_click=_set_cat, args=(None,))
                     st.markdown(tr("cat_acc_h"))
                     show_items = _acc_items
                 elif st.session_state.active_srv_cat == "Loading":
@@ -1747,9 +1747,7 @@ else:
                             m_label = show_items[i + j]
                             with cols[j]:
                                 st.markdown('<span id="srv-grid-anchor"></span>', unsafe_allow_html=True)
-                                if st.button(m_label, use_container_width=True, key=f"srv_box_{i+j}"):
-                                    st.session_state.active_work_menu = m_label
-                                    st.rerun()
+                                st.button(m_label, use_container_width=True, key=f"srv_box_{i+j}", on_click=_set_menu, args=(m_label,))
         else:
             if st.button(tr("back_srv"), key="back_to_services"):
                 st.session_state.active_work_menu = None
