@@ -749,10 +749,16 @@ def load_sheet(sheet_name, firm_filter=None):
         if len(data) > 1:
             df = pd.DataFrame(data[1:], columns=data[0])
             if firm_filter and 'firm' in df.columns:
-                return df[df['firm'].astype(str).str.strip().str.upper() == firm_filter.strip().upper()].reset_index(drop=True)
+                df = df[df['firm'].astype(str).str.strip().str.upper() == firm_filter.strip().upper()].reset_index(drop=True)
+            date_cols = [c for c in df.columns if "date" in str(c).lower() or "तारीख" in str(c)]
+            if not df.empty and date_cols:
+                dcol = date_cols[0]
+                df["_sort_dt"] = pd.to_datetime(df[dcol], errors="coerce")
+                df = df.sort_values(by="_sort_dt", ascending=True, na_position="last").drop(columns=["_sort_dt"]).reset_index(drop=True)
             return df
     except Exception:
         pass
+    return pd.DataFrame()
     return pd.DataFrame()
 
 if "offline_queue" not in st.session_state:
