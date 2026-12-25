@@ -765,10 +765,6 @@ def load_sheet(sheet_name, firm_filter=None):
         df["_sort_dt"] = pd.to_datetime(df[dcol], errors="coerce")
         df = df.sort_values(by="_sort_dt", ascending=True, na_position="last").drop(columns=["_sort_dt"]).reset_index(drop=True)
     return df
-    except Exception:
-        pass
-    return pd.DataFrame()
-    return pd.DataFrame()
 
 if "offline_queue" not in st.session_state:
     st.session_state.offline_queue = []
