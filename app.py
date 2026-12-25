@@ -1094,6 +1094,21 @@ def show_lu_photo_dialog(photo_val, title_txt):
         
 @st.dialog("⚠️ Entry Confirm Karein")
 def confirm_loading_popup(entry_data):
+    st.markdown("""
+        <style>
+        div[role="dialog"] {
+            background-color: #ffffff !important;
+            color: #111111 !important;
+        }
+        div[role="dialog"] label,
+        div[role="dialog"] p,
+        div[role="dialog"] span,
+        div[role="dialog"] h2,
+        div[role="dialog"] h3 {
+            color: #111111 !important;
+        }
+        </style>
+    """, unsafe_allow_html=True)
     st.markdown("Aage badhne ke liye **Item** aur **Entry Type** dono select karna zaroori hai:")
     item_options = ["Rice", "Paddy", "Polish", "PDS Rice", "CMR Rice"]
     raw_item = str(entry_data.get("item", "")).strip()
