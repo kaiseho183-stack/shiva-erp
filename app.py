@@ -1084,6 +1084,8 @@ def upload_photo_to_drive(file_bytes, filename, mime_type="image/jpeg"):
         data = res.json()
         if data.get("status") == "ok":
             return data.get("url", "")
+        else:
+            st.warning(f"Drive error: {data.get('msg', data)}")
     except Exception as e:
         st.warning(f"Drive upload failed: {e}")
     return ""
