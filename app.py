@@ -1328,7 +1328,84 @@ def render_attendance_portal(firm_name):
     cur_type = "Monthly" if "Monthly" in entry_type else entry_type
     saved_names = sorted(firm_df['Staff Name'].dropna().astype(str).str.strip().unique().tolist()) if (not firm_df.empty and 'Staff Name' in firm_df.columns) else []
     add_new_mode = st.toggle("➕ Add New Name", value=False, key=f"att_add_{cur_type}")
+# --- HajariBook Style Bulk Attendance Mode (Sirf Monthly Staff ke liye) ---
+    if cur_type == "Monthly" and saved_names and not add_new_mode:
+        st.markdown("#### 📋 Bulk Daily Attendance (HajariBook Style)")
+        b_date = st.date_input("Attendance Date", value=date.today(), key=f"bulk_att_date_{firm_name}")
+        b_date_str = str(b_date)
 
+        # Har staff ki latest Monthly Salary nikal lo
+        monthly_only = firm_df[firm_df['Type'] == 'Monthly'].copy() if (not firm_df.empty and 'Type' in firm_df.columns) else firm_df.copy()
+        staff_salary_map = {}
+        if not monthly_only.empty and 'Staff Name' in monthly_only.columns and 'Monthly Salary' in monthly_only.columns:
+            for nm, grp in monthly_only.groupby(monthly_only['Staff Name'].astype(str).str.strip()):
+                sal_vals = pd.to_numeric(grp['Monthly Salary'], errors='coerce').dropna()
+                staff_salary_map[nm] = float(sal_vals.iloc[0]) if not sal_vals.empty else 0.0
+
+        # Aaj ki date par jo staff ALREADY mark ho chuke hain unka status nikalo
+        already_marked = {}
+        if not monthly_only.empty and 'Date' in monthly_only.columns:
+            today_df = monthly_only[monthly_only['Date'].astype(str).str.slice(0, 10) == b_date_str]
+            for _, r in today_df.iterrows():
+                nm = str(r.get('Staff Name', '')).strip()
+                if nm:
+                    already_marked[nm] = str(r.get('Status', 'Present')).strip()
+
+        all_monthly_staff = sorted(list(staff_salary_map.keys())) if staff_salary_map else saved_names
+        total_cnt = len(all_monthly_staff)
+        marked_cnt = sum(1 for s in all_monthly_staff if s in already_marked)
+        pending_cnt = total_cnt - marked_cnt
+
+        # Live Counter
+        mc1, mc2, mc3 = st.columns(3)
+        mc1.metric("Total Staff", total_cnt)
+        mc2.metric("✅ Marked", marked_cnt)
+        mc3.metric("⏳ Pending", pending_cnt)
+
+        # Pending wale sabse upar dikhenge taaki koi chhoote nahi
+        ordered_staff = [s for s in all_monthly_staff if s not in already_marked] + [s for s in all_monthly_staff if s in already_marked]
+
+        if pending_cnt == 0 and total_cnt > 0:
+            st.success(f"🎉 {b_date_str} ki sabhi {total_cnt} staff ki attendance complete ho chuki hai!")
+
+        selections = {}
+        for s_name in ordered_staff:
+            sal = staff_salary_map.get(s_name, 0.0)
+            col_n, col_s = st.columns([2, 3])
+            if s_name in already_marked:
+                with col_n:
+                    st.markdown(f"**{s_name}**  \n`✅ {already_marked[s_name]}` (₹{sal:,.0f})")
+                with col_s:
+                    st.caption("Already saved for this date")
+            else:
+                with col_n:
+                    st.markdown(f"**{s_name}**  \n`⏳ Pending` (₹{sal:,.0f})")
+                with col_s:
+                    selections[s_name] = st.radio(
+                        f"Status {s_name}",
+                        ["Pending", "Present", "Absent", "Half Day"],
+                        horizontal=True,
+                        label_visibility="collapsed",
+                        key=f"blk_{firm_name}_{b_date_str}_{s_name}"
+                    )
+
+        if selections:
+            if st.button("💾 Save All Marked Attendance", type="primary", use_container_width=True, key=f"blk_save_{firm_name}"):
+                saved_now = 0
+                for s_name, st_val in selections.items():
+                    if st_val != "Pending":
+                        sal = staff_salary_map.get(s_name, 0.0)
+                        per_day = round(sal / 30.0, 2) if sal > 0 else 0.0
+                        amt = per_day if st_val == "Present" else (round(per_day / 2.0, 2) if st_val == "Half Day" else 0.0)
+                        append_sheet(att_tab, [b_date_str, firm_name, s_name, sal, st_val, "", st.session_state.user, "Monthly", 1, amt])
+                        saved_now += 1
+                if saved_now > 0:
+                    st.success(f"✅ {saved_now} staff ki attendance save ho gayi!")
+                    st.rerun()
+                else:
+                    st.warning("Pehle kam se kam 1 staff ka Present / Absent / Half Day select karo.")
+        st.divider()
+        
     # Owner check (Vivek Sharma)
     is_vivek_owner = "vivek sharma" in str(st.session_state.get("user", "")).lower()
 
