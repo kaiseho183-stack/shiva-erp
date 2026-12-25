@@ -1442,6 +1442,7 @@ def render_attendance_portal(firm_name):
                     selections[s_name] = st.radio(
                         f"Status {s_name}",
                         ["Pending", "Present", "Absent", "Half Day"],
+                        index=0,
                         horizontal=True,
                         label_visibility="collapsed",
                         key=f"blk_{firm_name}_{b_date_str}_{s_name}"
@@ -1464,45 +1465,46 @@ def render_attendance_portal(firm_name):
         st.divider()
         
     # Owner check (Vivek Sharma)
+    if cur_type != "Monthly" or add_new_mode:
     is_vivek_owner = "vivek sharma" in str(st.session_state.get("user", "")).lower()
 
     # Form ki jagah direct columns taaki Name change hote hi Rate/Salary auto-fill ho sake
-    att_date = st.date_input("Date", value=date.today(), disabled=not is_vivek_owner, key=f"att_dt_{cur_type}")
-    staff_name = st.text_input("Name", key=f"att_new_name_{cur_type}") if (add_new_mode or not saved_names) else st.selectbox("Select Name", saved_names, key=f"att_sel_{cur_type}")
-
-    # Selected bande ka pichhla saved Rate/Salary sheet se auto-fetch karo
-    default_rate = 500.0 if cur_type != "Milk" else 60.0
-    if not add_new_mode and not firm_df.empty and staff_name:
-        prev_rows = firm_df[firm_df['Staff Name'].astype(str).str.strip() == str(staff_name).strip()]
-        if 'Type' in prev_rows.columns:
-            prev_rows = prev_rows[prev_rows['Type'].astype(str).str.strip().str.lower() == cur_type.lower()]
-        if not prev_rows.empty:
-            rate_col = 'Rate' if 'Rate' in prev_rows.columns else ('Amount' if 'Amount' in prev_rows.columns else None)
-            if rate_col:
-                try:
-                    default_rate = float(prev_rows.iloc[-1][rate_col])
-                except Exception:
-                    pass
-
-    rate_val = st.number_input(
-        "Rate / Amount (₹)",
-        min_value=0.0,
-        step=50.0,
-        value=default_rate,
-        key=f"att_rate_{cur_type}_{staff_name}"
-    )
-    qty_val = st.number_input("Qty", min_value=0.25, step=0.25, value=1.0, key=f"att_qty_{cur_type}") if cur_type in ["Dihadi", "Milk"] else 1.0
-
-    clean_status = st.radio("Status", ["Present", "Half Day", "Absent"], horizontal=True, key=f"att_st_{cur_type}") if cur_type == "Monthly" else ("Advance" if cur_type == "Advance" else cur_type)
-    amount = round(rate_val / 30, 2) if (cur_type == "Monthly" and clean_status == "Present") else (round((rate_val / 30) * 0.5, 2) if (cur_type == "Monthly" and clean_status == "Half Day") else (0.0 if cur_type == "Monthly" else round(rate_val * qty_val, 2)))
-    note = st.text_input("Note", key=f"att_note_{cur_type}")
-
-    if st.button("✅ Save Entry", use_container_width=True, type="primary", key=f"att_save_{cur_type}"):
-        if staff_name.strip():
-            append_sheet(att_tab, [str(att_date), firm_name, staff_name.strip(), rate_val, clean_status, note, st.session_state.user, cur_type, qty_val, amount])
-            st.session_state[f"reset_{tgl_key}"] = True
-            st.success("✅ Saved!")
-            st.rerun()
+        att_date = st.date_input("Date", value=date.today(), disabled=not is_vivek_owner, key=f"att_dt_{cur_type}")
+        staff_name = st.text_input("Name", key=f"att_new_name_{cur_type}") if (add_new_mode or not saved_names) else st.selectbox("Select Name", saved_names, key=f"att_sel_{cur_type}")
+    
+        # Selected bande ka pichhla saved Rate/Salary sheet se auto-fetch karo
+        default_rate = 500.0 if cur_type != "Milk" else 60.0
+        if not add_new_mode and not firm_df.empty and staff_name:
+            prev_rows = firm_df[firm_df['Staff Name'].astype(str).str.strip() == str(staff_name).strip()]
+            if 'Type' in prev_rows.columns:
+                prev_rows = prev_rows[prev_rows['Type'].astype(str).str.strip().str.lower() == cur_type.lower()]
+            if not prev_rows.empty:
+                rate_col = 'Rate' if 'Rate' in prev_rows.columns else ('Amount' if 'Amount' in prev_rows.columns else None)
+                if rate_col:
+                    try:
+                        default_rate = float(prev_rows.iloc[-1][rate_col])
+                    except Exception:
+                        pass
+    
+        rate_val = st.number_input(
+            "Rate / Amount (₹)",
+            min_value=0.0,
+            step=50.0,
+            value=default_rate,
+            key=f"att_rate_{cur_type}_{staff_name}"
+        )
+        qty_val = st.number_input("Qty", min_value=0.25, step=0.25, value=1.0, key=f"att_qty_{cur_type}") if cur_type in ["Dihadi", "Milk"] else 1.0
+    
+        clean_status = st.radio("Status", ["Present", "Half Day", "Absent"], horizontal=True, key=f"att_st_{cur_type}") if cur_type == "Monthly" else ("Advance" if cur_type == "Advance" else cur_type)
+        amount = round(rate_val / 30, 2) if (cur_type == "Monthly" and clean_status == "Present") else (round((rate_val / 30) * 0.5, 2) if (cur_type == "Monthly" and clean_status == "Half Day") else (0.0 if cur_type == "Monthly" else round(rate_val * qty_val, 2)))
+        note = st.text_input("Note", key=f"att_note_{cur_type}")
+    
+        if st.button("✅ Save Entry", use_container_width=True, type="primary", key=f"att_save_{cur_type}"):
+            if staff_name.strip():
+                append_sheet(att_tab, [str(att_date), firm_name, staff_name.strip(), rate_val, clean_status, note, st.session_state.user, cur_type, qty_val, amount])
+                st.session_state[f"reset_{tgl_key}"] = True
+                st.success("✅ Saved!")
+                st.rerun()
 
     if not firm_df.empty:
         st.dataframe(firm_df, use_container_width=True)
