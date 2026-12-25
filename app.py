@@ -1094,8 +1094,14 @@ def show_lu_photo_dialog(photo_val, title_txt):
     if p_str.startswith("http"):
         if "drive.google.com" in p_str and "/d/" in p_str:
             file_id = p_str.split("/d/")[1].split("/")[0]
-            p_str = f"https://drive.google.com/uc?export=view&id={file_id}"
-        st.image(p_str, use_container_width=True)
+            img_url = f"https://drive.google.com/thumbnail?id={file_id}&sz=w1000"
+        elif "drive.google.com" in p_str and "id=" in p_str:
+            file_id = p_str.split("id=")[1].split("&")[0]
+            img_url = f"https://drive.google.com/thumbnail?id={file_id}&sz=w1000"
+        else:
+            img_url = p_str
+        st.image(img_url, use_container_width=True)
+        st.markdown(f"[🔗 Open Photo in New Tab]({p_str})")
     elif p_str and os.path.exists(os.path.join("loading_slips", p_str)):
         st.image(os.path.join("loading_slips", p_str), use_container_width=True)
     else:
