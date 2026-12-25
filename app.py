@@ -1467,11 +1467,8 @@ def render_attendance_portal(firm_name):
     is_vivek_owner = "vivek sharma" in str(st.session_state.get("user", "")).lower()
 
     # Form ki jagah direct columns taaki Name change hote hi Rate/Salary auto-fill ho sake
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        att_date = st.date_input("Date", value=date.today(), disabled=not is_vivek_owner, key=f"att_dt_{cur_type}")
-    with c2:
-        staff_name = st.text_input("Name", key=f"att_new_name_{cur_type}") if (add_new_mode or not saved_names) else st.selectbox("Select Name", saved_names, key=f"att_sel_name_{cur_type}")
+    att_date = st.date_input("Date", value=date.today(), disabled=not is_vivek_owner, key=f"att_dt_{cur_type}")
+    staff_name = st.text_input("Name", key=f"att_new_name_{cur_type}") if (add_new_mode or not saved_names) else st.selectbox("Select Name", saved_names, key=f"att_sel_{cur_type}")
 
     # Selected bande ka pichhla saved Rate/Salary sheet se auto-fetch karo
     default_rate = 500.0 if cur_type != "Milk" else 60.0
@@ -1487,15 +1484,14 @@ def render_attendance_portal(firm_name):
                 except Exception:
                     pass
 
-    with c3:
-        rate_val = st.number_input(
-            "Rate / Amount (₹)",
-            min_value=0.0,
-            step=50.0,
-            value=default_rate,
-            key=f"att_rate_{cur_type}_{staff_name}"
-        )
-        qty_val = st.number_input("Qty", min_value=0.25, step=0.25, value=1.0, key=f"att_qty_{cur_type}") if cur_type in ["Dihadi", "Milk"] else 1.0
+    rate_val = st.number_input(
+        "Rate / Amount (₹)",
+        min_value=0.0,
+        step=50.0,
+        value=default_rate,
+        key=f"att_rate_{cur_type}_{staff_name}"
+    )
+    qty_val = st.number_input("Qty", min_value=0.25, step=0.25, value=1.0, key=f"att_qty_{cur_type}") if cur_type in ["Dihadi", "Milk"] else 1.0
 
     clean_status = st.radio("Status", ["Present", "Half Day", "Absent"], horizontal=True, key=f"att_st_{cur_type}") if cur_type == "Monthly" else ("Advance" if cur_type == "Advance" else cur_type)
     amount = round(rate_val / 30, 2) if (cur_type == "Monthly" and clean_status == "Present") else (round((rate_val / 30) * 0.5, 2) if (cur_type == "Monthly" and clean_status == "Half Day") else (0.0 if cur_type == "Monthly" else round(rate_val * qty_val, 2)))
