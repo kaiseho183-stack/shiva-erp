@@ -741,21 +741,30 @@ with st.popover("💬", help="AI Help Assistant"):
 # --- LANGUAGE HELPER ---
 
 # --- SHEET HELPERS ---
-@st.cache_data(ttl=120, show_spinner=False)
-def load_sheet(sheet_name, firm_filter=None):
+@st.cache_data(ttl=300, show_spinner=False)
+def _fetch_raw_sheet(sheet_name):
     try:
         res = requests.get(SHEET_API_URL, params={"action": "read", "sheet": sheet_name}, timeout=15)
         data = res.json()
         if len(data) > 1:
-            df = pd.DataFrame(data[1:], columns=data[0])
-            if firm_filter and 'firm' in df.columns:
-                df = df[df['firm'].astype(str).str.strip().str.upper() == firm_filter.strip().upper()].reset_index(drop=True)
-            date_cols = [c for c in df.columns if "date" in str(c).lower() or "तारीख" in str(c)]
-            if not df.empty and date_cols:
-                dcol = date_cols[0]
-                df["_sort_dt"] = pd.to_datetime(df[dcol], errors="coerce")
-                df = df.sort_values(by="_sort_dt", ascending=True, na_position="last").drop(columns=["_sort_dt"]).reset_index(drop=True)
-            return df
+            return pd.DataFrame(data[1:], columns=data[0])
+    except Exception:
+        pass
+    return pd.DataFrame()
+
+def load_sheet(sheet_name, firm_filter=None):
+    df = _fetch_raw_sheet(sheet_name)
+    if df.empty:
+        return df
+    df = df.copy()
+    if firm_filter and 'firm' in df.columns:
+        df = df[df['firm'].astype(str).str.strip().str.upper() == firm_filter.strip().upper()].reset_index(drop=True)
+    date_cols = [c for c in df.columns if "date" in str(c).lower() or "तारीख" in str(c)]
+    if not df.empty and date_cols:
+        dcol = date_cols[0]
+        df["_sort_dt"] = pd.to_datetime(df[dcol], errors="coerce")
+        df = df.sort_values(by="_sort_dt", ascending=True, na_position="last").drop(columns=["_sort_dt"]).reset_index(drop=True)
+    return df
     except Exception:
         pass
     return pd.DataFrame()
