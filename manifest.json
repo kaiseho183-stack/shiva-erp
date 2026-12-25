@@ -1,1 +1,15 @@
-
+{
+  "name": "Shiva Group ERP",
+  "short_name": "Shiva ERP",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#064e35",
+  "theme_color": "#064e35",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/kaiseho183-stack/shiva-erp/main/paddy_bg.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
