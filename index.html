@@ -1,1 +1,23 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Shiva Group ERP</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#064e35">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #064e35; }
+    iframe { width: 100%; height: 100%; border: none; display: block; }
+  </style>
+</head>
+<body>
+  <!-- Yahan apna live Apps Script /exec URL daalo -->
+  <iframe src="https://script.google.com/macros/s/AKfycbzkluwNirA_OjHKZilqK8B7zfl57xW7Pyfpexm2imWEqoxRIzZLOsTouLv43J8wrbrw/exec" allow="microphone; camera"></iframe>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
