@@ -1504,6 +1504,7 @@ def render_attendance_portal(firm_name):
     if st.button("✅ Save Entry", use_container_width=True, type="primary", key=f"att_save_{cur_type}"):
         if staff_name.strip():
             append_sheet(att_tab, [str(att_date), firm_name, staff_name.strip(), rate_val, clean_status, note, st.session_state.user, cur_type, qty_val, amount])
+            st.session_state[f"reset_{tgl_key}"] = True
             st.success("✅ Saved!")
             st.rerun()
 
