@@ -1465,9 +1465,10 @@ def render_attendance_portal(firm_name):
         st.divider()
         
     # Owner check (Vivek Sharma)
-    if cur_type != "Monthly" or add_new_mode:
     is_vivek_owner = "vivek sharma" in str(st.session_state.get("user", "")).lower()
 
+    if cur_type != "Monthly" or add_new_mode:
+        
     # Form ki jagah direct columns taaki Name change hote hi Rate/Salary auto-fill ho sake
         att_date = st.date_input("Date", value=date.today(), disabled=not is_vivek_owner, key=f"att_dt_{cur_type}")
         staff_name = st.text_input("Name", key=f"att_new_name_{cur_type}") if (add_new_mode or not saved_names) else st.selectbox("Select Name", saved_names, key=f"att_sel_{cur_type}")
