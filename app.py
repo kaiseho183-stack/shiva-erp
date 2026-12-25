@@ -1326,8 +1326,27 @@ def render_attendance_portal(firm_name):
     firm_df = df[df['Firm Name'] == firm_name].copy() if (df is not None and not df.empty and 'Firm Name' in df.columns) else (df.copy() if df is not None else pd.DataFrame())
     entry_type = st.radio("Entry Type", ["Monthly Staff", "Dihadi", "Milk", "Advance"], horizontal=True)
     cur_type = "Monthly" if "Monthly" in entry_type else entry_type
-    saved_names = sorted(firm_df['Staff Name'].dropna().astype(str).str.strip().unique().tolist()) if (not firm_df.empty and 'Staff Name' in firm_df.columns) else []
-    add_new_mode = st.toggle("➕ Add New Name", value=False, key=f"att_add_{cur_type}")
+    # Toggle ko save ke baad auto-OFF karne ke liye flag
+    tgl_key = f"att_add_{cur_type}"
+    if st.session_state.get(f"reset_{tgl_key}", False):
+        st.session_state[tgl_key] = False
+        st.session_state[f"reset_{tgl_key}"] = False
+
+    # Sirf usi tab (Monthly / Dihadi / Milk / Advance) ke saved naam dikhao
+    if not firm_df.empty and 'Staff Name' in firm_df.columns:
+        t_low = firm_df['Type'].astype(str).str.strip().str.lower() if 'Type' in firm_df.columns else pd.Series('', index=firm_df.index)
+        s_low = firm_df['Status'].astype(str).str.strip().str.lower() if 'Status' in firm_df.columns else pd.Series('', index=firm_df.index)
+        if cur_type == "Monthly":
+            cat_df = firm_df[(~t_low.isin(['milk', 'dihadi', 'advance'])) & (~s_low.isin(['milk', 'dihadi', 'advance']))]
+        else:
+            cat_key = cur_type.lower()
+            cat_df = firm_df[(t_low == cat_key) | (s_low == cat_key)]
+        saved_names = sorted([n for n in cat_df['Staff Name'].dropna().astype(str).str.strip().unique().tolist() if n])
+    else:
+        saved_names = []
+
+    add_new_mode = st.toggle("➕ Add New Name", value=False, key=tgl_key)
+    is_vivek_owner = "vivek sharma" in str(st.session_state.get("user", "")).strip().lower()
 # --- Bulk Daily Attendance (Monthly Staff Only) ---
     if cur_type == "Monthly" and saved_names and not add_new_mode:
         st.markdown("#### 📋 Bulk Daily Attendance")
@@ -1450,7 +1469,7 @@ def render_attendance_portal(firm_name):
     # Form ki jagah direct columns taaki Name change hote hi Rate/Salary auto-fill ho sake
     c1, c2, c3 = st.columns(3)
     with c1:
-        att_date = st.date_input("Date", value=date.today(), disabled=not is_att_owner, key=f"att_dt_{cur_type}")
+        att_date = st.date_input("Date", value=date.today(), disabled=not is_vivek_owner, key=f"att_dt_{cur_type}")
     with c2:
         staff_name = st.text_input("Name", key=f"att_new_name_{cur_type}") if (add_new_mode or not saved_names) else st.selectbox("Select Name", saved_names, key=f"att_sel_name_{cur_type}")
 
