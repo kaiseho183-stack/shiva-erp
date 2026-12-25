@@ -1328,30 +1328,36 @@ def render_attendance_portal(firm_name):
     cur_type = "Monthly" if "Monthly" in entry_type else entry_type
     saved_names = sorted(firm_df['Staff Name'].dropna().astype(str).str.strip().unique().tolist()) if (not firm_df.empty and 'Staff Name' in firm_df.columns) else []
     add_new_mode = st.toggle("➕ Add New Name", value=False, key=f"att_add_{cur_type}")
-# --- HajariBook Style Bulk Attendance Mode (Sirf Monthly Staff ke liye) ---
+# --- Bulk Daily Attendance (Monthly Staff Only) ---
     if cur_type == "Monthly" and saved_names and not add_new_mode:
-        st.markdown("#### 📋 Bulk Daily Attendance (HajariBook Style)")
+        st.markdown("#### 📋 Bulk Daily Attendance")
         b_date = st.date_input("Attendance Date", value=date.today(), key=f"bulk_att_date_{firm_name}")
         b_date_str = str(b_date)
 
-        # Har staff ki latest Monthly Salary nikal lo
-        # Sirf asli Monthly Staff (Milk / Dihadi / Advance ko hata do)
-        # Sirf asli Monthly Staff (Milk / Dihadi / Advance / Reena ladies nahi)
+        # Sirf asli Monthly Staff (Milk, Dihadi, Advance ko 100% hata kar)
         staff_salary_map = {}
-        if not firm_df.empty and 'Staff Name' in firm_df.columns and 'Monthly Salary' in firm_df.columns:
+        if not firm_df.empty and 'Staff Name' in firm_df.columns:
             t_col = firm_df['Type'].astype(str).str.strip().str.lower() if 'Type' in firm_df.columns else pd.Series('', index=firm_df.index)
             s_col = firm_df['Status'].astype(str).str.strip().str.lower() if 'Status' in firm_df.columns else pd.Series('', index=firm_df.index)
+            bad_words = ['milk', 'dihadi', 'advance']
             monthly_only = firm_df[
-                (t_col == 'monthly') &
-                (~s_col.isin(['milk', 'dihadi', 'advance']))
+                (~t_col.isin(bad_words)) &
+                (~s_col.isin(bad_words))
             ].copy()
         else:
             monthly_only = firm_df.iloc[0:0].copy()
-        if not monthly_only.empty and 'Staff Name' in monthly_only.columns and 'Monthly Salary' in monthly_only.columns:
+
+        if not monthly_only.empty and 'Staff Name' in monthly_only.columns:
             for nm, grp in monthly_only.groupby(monthly_only['Staff Name'].astype(str).str.strip()):
-                sal_vals = pd.to_numeric(grp['Monthly Salary'], errors='coerce').dropna()
-                staff_salary_map[nm] = float(sal_vals.iloc[0]) if not sal_vals.empty else 0.0
-            # Aaj ki date par jo staff ALREADY mark ho chuke hain unka status nikalo
+                if not nm:
+                    continue
+                if 'Monthly Salary' in monthly_only.columns:
+                    sal_vals = pd.to_numeric(grp['Monthly Salary'], errors='coerce').dropna()
+                    staff_salary_map[nm] = float(sal_vals.iloc[0]) if not sal_vals.empty else 0.0
+                else:
+                    staff_salary_map[nm] = 0.0
+
+        # Aaj ki date par jo staff ALREADY mark ho chuke hain unka status nikalo
         already_marked = {}
         if not monthly_only.empty and 'Date' in monthly_only.columns:
             today_df = monthly_only[monthly_only['Date'].astype(str).str.slice(0, 10) == b_date_str]
@@ -1365,7 +1371,7 @@ def render_attendance_portal(firm_name):
         marked_cnt = sum(1 for s in all_monthly_staff if s in already_marked)
         pending_cnt = total_cnt - marked_cnt
 
-        # Live Counter
+        # Clean Live Counter
         mc1, mc2, mc3 = st.columns(3)
         mc1.metric("Total Staff", total_cnt)
         mc2.metric("✅ Marked", marked_cnt)
