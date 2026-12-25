@@ -1335,7 +1335,11 @@ def render_attendance_portal(firm_name):
         b_date_str = str(b_date)
 
         # Har staff ki latest Monthly Salary nikal lo
-        monthly_only = firm_df[firm_df['Type'] == 'Monthly'].copy() if (not firm_df.empty and 'Type' in firm_df.columns) else firm_df.copy()
+        # Sirf asli Monthly Staff (Milk / Dihadi / Advance ko hata do)
+        monthly_only = firm_df[
+            (firm_df['Type'].astype(str).str.strip() == 'Monthly') &
+            (~firm_df['Status'].astype(str).str.strip().isin(['Milk', 'Dihadi', 'Advance']))
+        ].copy() if (not firm_df.empty and 'Type' in firm_df.columns and 'Status' in firm_df.columns) else firm_df.copy()
         staff_salary_map = {}
         if not monthly_only.empty and 'Staff Name' in monthly_only.columns and 'Monthly Salary' in monthly_only.columns:
             for nm, grp in monthly_only.groupby(monthly_only['Staff Name'].astype(str).str.strip()):
@@ -1351,7 +1355,7 @@ def render_attendance_portal(firm_name):
                 if nm:
                     already_marked[nm] = str(r.get('Status', 'Present')).strip()
 
-        all_monthly_staff = sorted(list(staff_salary_map.keys())) if staff_salary_map else saved_names
+        all_monthly_staff = sorted(list(staff_salary_map.keys()))
         total_cnt = len(all_monthly_staff)
         marked_cnt = sum(1 for s in all_monthly_staff if s in already_marked)
         pending_cnt = total_cnt - marked_cnt
