@@ -1087,10 +1087,14 @@ def upload_photo_to_drive(file_bytes, filename, mime_type="image/jpeg"):
     except Exception as e:
         st.warning(f"Drive upload failed: {e}")
     return ""
-@st.dialog("📷 Photo")
+
+@st.dialog("📸 Photo")
 def show_lu_photo_dialog(photo_val, title_txt):
     p_str = str(photo_val or "").strip()
     if p_str.startswith("http"):
+        if "drive.google.com" in p_str and "/d/" in p_str:
+            file_id = p_str.split("/d/")[1].split("/")[0]
+            p_str = f"https://drive.google.com/uc?export=view&id={file_id}"
         st.image(p_str, use_container_width=True)
     elif p_str and os.path.exists(os.path.join("loading_slips", p_str)):
         st.image(os.path.join("loading_slips", p_str), use_container_width=True)
