@@ -7,17 +7,34 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#064e35">
   <style>
-    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #064e35; }
-    iframe { width: 100%; height: 100%; border: none; display: block; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #064e35;
+      color: #ffffff;
+      font-family: sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    a { color: #a7f3d0; }
   </style>
-</head>
-<body>
-  <!-- Yahan apna live Apps Script /exec URL daalo -->
-  <iframe src=https://script.google.com/macros/s/AKfycbzkIuwNirA_OjHKZiIqK8B7zfl57xW7Pyfpexm2imWEqoxRIzZLOsTouLv43J8wrbrw/exec
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
+    // Yahan apna exact live /exec URL check kar lena
+    window.location.replace("https://script.google.com/macros/s/AKfycbzkluwNirA_OjHKZilqK8B7zfl57xW7Pyfpexm2imWEqoxRIzZLOsTouLv43J8wrbrw/exec");
   </script>
+</head>
+<body>
+  <div>
+    <h2>Shiva Group ERP</h2>
+    <p>Opening app... <br><br>
+      <a href="https://script.google.com/macros/s/AKfycbzkluwNirA_OjHKZilqK8B7zfl57xW7Pyfpexm2imWEqoxRIzZLOsTouLv43J8wrbrw/exec">Tap here if it doesn't open</a>
+    </p>
+  </div>
 </body>
 </html>
