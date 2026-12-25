@@ -1508,8 +1508,12 @@ def render_attendance_portal(firm_name):
                 st.rerun()
 
     if not firm_df.empty:
-        st.dataframe(firm_df, use_container_width=True)
-
+        disp_df = firm_df.copy()
+        if 'Date' in disp_df.columns:
+            raw_d = disp_df['Date'].astype(str).str.strip()
+            ist_d = pd.to_datetime(raw_d, errors='coerce', utc=True)
+            disp_df['Date'] = ist_d.dt.tz_convert('Asia/Kolkata').dt.strftime('%Y-%m-%d').fillna(raw_d.str.slice(0, 10))
+            st.dataframe(disp_df, use_container_width=True)
         # --- Owner-Only Edit Access (Vivek Sharma) — Old Attendance / Monthly Salary / All Entries ---
         if is_vivek_owner:
             with st.expander("🔐 Owner Edit Panel (Old Attendance / Monthly Salary / All Entries)"):
