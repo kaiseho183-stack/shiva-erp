@@ -1096,16 +1096,20 @@ def show_lu_photo_dialog(photo_val, title_txt):
 def confirm_loading_popup(entry_data):
     st.markdown("""
         <style>
-        div[role="dialog"] {
+        div[data-testid="stDialog"] > div,
+        div[data-baseweb="modal"] > div,
+        div[role="dialog"],
+        div[role="dialog"] > div {
             background-color: #ffffff !important;
             color: #111111 !important;
         }
-        div[role="dialog"] label,
-        div[role="dialog"] p,
-        div[role="dialog"] span,
-        div[role="dialog"] h2,
-        div[role="dialog"] h3 {
+        div[role="dialog"] *,
+        div[data-testid="stDialog"] * {
             color: #111111 !important;
+        }
+        div[role="dialog"] button[kind="primary"],
+        div[role="dialog"] button[kind="primary"] * {
+            color: #ffffff !important;
         }
         </style>
     """, unsafe_allow_html=True)
