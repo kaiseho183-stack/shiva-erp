@@ -1631,8 +1631,8 @@ def render_home_dashboard():
 
         is_rice = combined.str.contains("rice|chawal|चावल|sella|basmati|parmal|steam|pds|cmr|frk", na=False)
         is_paddy = combined.str.contains("paddy|jeeri|जीरी|धान", na=False)
-        is_unload = type_col.str.contains("unload|utrai|उतर|उत्त|in|आवक|received", na=False)
-        is_load = type_col.str.contains("load|ladai|लदा|out|निकासी|dispatch", na=False) & (~is_unload)
+        is_unload = type_col.str.contains(r"unload|utrai|उतर|उत्त|\bin\b|आवक|received", na=False)
+        is_load = type_col.str.contains(r"load|ladai|लदा|\bout\b|निकासी|dispatch", na=False) & (~is_unload)
 
         rice_rec = int(df_l[is_rice & is_unload]["bags_n"].sum())
         rice_disp = int(df_l[is_rice & is_load]["bags_n"].sum())
