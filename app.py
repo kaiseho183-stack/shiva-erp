@@ -1331,10 +1331,18 @@ def render_attendance_portal(firm_name):
 # --- Bulk Daily Attendance (Monthly Staff Only) ---
     if cur_type == "Monthly" and saved_names and not add_new_mode:
         st.markdown("#### 📋 Bulk Daily Attendance")
-        b_date = st.date_input("Attendance Date", value=date.today(), key=f"bulk_att_date_{firm_name}")
+
+        # Date sirf Vivek Sharma ko enable rahegi, baaki sabke liye aaj ki date locked
+        is_vivek_check = "vivek sharma" in str(st.session_state.get("user", "")).lower()
+        b_date = st.date_input(
+            "Attendance Date",
+            value=date.today(),
+            disabled=not is_vivek_check,
+            key=f"bulk_att_date_{firm_name}"
+        )
         b_date_str = str(b_date)
 
-        # Sirf asli Monthly Staff (Milk, Dihadi, Advance ko 100% hata kar)
+        # Sirf asli Monthly Staff (Milk, Dihadi, Advance aur Reena ladies ko hata kar)
         staff_salary_map = {}
         if not firm_df.empty and 'Staff Name' in firm_df.columns:
             t_col = firm_df['Type'].astype(str).str.strip().str.lower() if 'Type' in firm_df.columns else pd.Series('', index=firm_df.index)
@@ -1357,10 +1365,14 @@ def render_attendance_portal(firm_name):
                 else:
                     staff_salary_map[nm] = 0.0
 
-        # Aaj ki date par jo staff ALREADY mark ho chuke hain unka status nikalo
+        # UTC timestamp ko sahi IST Date (YYYY-MM-DD) mein convert karke check karo
         already_marked = {}
         if not monthly_only.empty and 'Date' in monthly_only.columns:
-            today_df = monthly_only[monthly_only['Date'].astype(str).str.slice(0, 10) == b_date_str]
+            raw_dates = monthly_only['Date'].astype(str).str.strip()
+            ist_dates = pd.to_datetime(raw_dates, errors='coerce', utc=True)
+            parsed_str = ist_dates.dt.tz_convert('Asia/Kolkata').dt.strftime('%Y-%m-%d')
+            final_dates = parsed_str.fillna(raw_dates.str.slice(0, 10))
+            today_df = monthly_only[final_dates == b_date_str]
             for _, r in today_df.iterrows():
                 nm = str(r.get('Staff Name', '')).strip()
                 if nm:
@@ -1368,31 +1380,43 @@ def render_attendance_portal(firm_name):
 
         all_monthly_staff = sorted(list(staff_salary_map.keys()))
         total_cnt = len(all_monthly_staff)
-        marked_cnt = sum(1 for s in all_monthly_staff if s in already_marked)
-        pending_cnt = total_cnt - marked_cnt
+        marked_staff = [s for s in all_monthly_staff if s in already_marked]
+        pending_staff = [s for s in all_monthly_staff if s not in already_marked]
 
-        # Clean Live Counter
-        mc1, mc2, mc3 = st.columns(3)
-        mc1.metric("Total Staff", total_cnt)
-        mc2.metric("✅ Marked", marked_cnt)
-        mc3.metric("⏳ Pending", pending_cnt)
+        # Clear dark-text Live Counter
+        st.markdown(
+            f"""
+            <div style="display:flex; gap:10px; margin:10px 0 16px 0;">
+                <div style="flex:1; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:10px; text-align:center;">
+                    <div style="font-size:12px; color:#334155; font-weight:600;">Total Staff</div>
+                    <div style="font-size:22px; color:#0f172a; font-weight:800;">{total_cnt}</div>
+                </div>
+                <div style="flex:1; background:#dcfce7; border:1px solid #86efac; border-radius:10px; padding:10px; text-align:center;">
+                    <div style="font-size:12px; color:#166534; font-weight:600;">✅ Marked</div>
+                    <div style="font-size:22px; color:#14532d; font-weight:800;">{len(marked_staff)}</div>
+                </div>
+                <div style="flex:1; background:#fef3c7; border:1px solid #fcd34d; border-radius:10px; padding:10px; text-align:center;">
+                    <div style="font-size:12px; color:#92400e; font-weight:600;">⏳ Pending</div>
+                    <div style="font-size:22px; color:#78350f; font-weight:800;">{len(pending_staff)}</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
-        # Pending wale sabse upar dikhenge taaki koi chhoote nahi
-        ordered_staff = [s for s in all_monthly_staff if s not in already_marked] + [s for s in all_monthly_staff if s in already_marked]
+        # Jinki mark ho gayi unka sirf summary message dikhega (list se gayab)
+        if marked_staff:
+            st.info(f"✅ **{b_date_str}** ko **{len(marked_staff)} / {total_cnt}** staff ki attendance mark ho chuki hai. *(Koi galti ho toh Owner Edit Panel se theek kar sakte hain.)*")
 
-        if pending_cnt == 0 and total_cnt > 0:
-            st.success(f"🎉 {b_date_str} ki sabhi {total_cnt} staff ki attendance complete ho chuki hai!")
-
-        selections = {}
-        for s_name in ordered_staff:
-            sal = staff_salary_map.get(s_name, 0.0)
-            col_n, col_s = st.columns([2, 3])
-            if s_name in already_marked:
-                with col_n:
-                    st.markdown(f"**{s_name}**  \n`✅ {already_marked[s_name]}` (₹{sal:,.0f})")
-                with col_s:
-                    st.caption("Already saved for this date")
-            else:
+        # Sirf Pending staff dikhenge — mark hote hi next day hi dikhenge
+        if not pending_staff:
+            if total_cnt > 0:
+                st.success(f"🎉 **{b_date_str}** ki sabhi **{total_cnt}** staff ki attendance complete ho chuki hai!")
+        else:
+            selections = {}
+            for s_name in pending_staff:
+                sal = staff_salary_map.get(s_name, 0.0)
+                col_n, col_s = st.columns([2, 3])
                 with col_n:
                     st.markdown(f"**{s_name}**  \n`⏳ Pending` (₹{sal:,.0f})")
                 with col_s:
@@ -1404,7 +1428,6 @@ def render_attendance_portal(firm_name):
                         key=f"blk_{firm_name}_{b_date_str}_{s_name}"
                     )
 
-        if selections:
             if st.button("💾 Save All Marked Attendance", type="primary", use_container_width=True, key=f"blk_save_{firm_name}"):
                 saved_now = 0
                 for s_name, st_val in selections.items():
