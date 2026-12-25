@@ -1067,7 +1067,6 @@ def render_purchase_portal(firm_name):
     if not df_p.empty:
         st.dataframe(df_p, use_container_width=True)
 
-@st.dialog("📷 Loading / Unloading Photo")
 def upload_photo_to_drive(file_bytes, filename, mime_type="image/jpeg"):
     try:
         payload = {
